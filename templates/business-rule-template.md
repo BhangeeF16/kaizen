@@ -1,4 +1,4 @@
----
+﻿---
 id: TEMPLATE-BUSINESS-RULE
 title: "[TEMPLATE] Business Rule"
 type: TEMPLATE
@@ -9,7 +9,7 @@ tags:
   - documentation
   - template
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - $root/README.md
 last_updated: 2026-07-14
@@ -17,7 +17,7 @@ last_updated: 2026-07-14
 
 # Business Rule Template
 
-Use this template to create a Knowledge Object of type `BR`. Copy the shape below (see `product-knowledge/business-rules/BR-001-global-tenant-and-audit-rules.md` for a filled example) — do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type.
+Use this template to create a Knowledge Object of type `BR`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type.
 
 ```markdown
 ---
@@ -31,7 +31,7 @@ tags:
   - documentation
   - business-rules
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - <capability docs, ADRs, or user stories this rule affects>
 last_updated: <date>

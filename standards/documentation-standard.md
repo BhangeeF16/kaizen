@@ -16,9 +16,8 @@ depends_on:
   - $root/AGENTS.md
   - $root/repository.manifest.yaml
 related:
-  - $root/ai-orchestration/standards/README.md
-  - $root/product-knowledge/references/source-code-context.md
-last_updated: 2026-07-06
+  - $root/standards/README.md
+last_updated: 2026-07-15
 ---
 
 # Documentation Standard
@@ -26,8 +25,6 @@ last_updated: 2026-07-06
 ## Purpose
 
 This standard defines how this knowledge base's documents are written, linked, named, typed, validated, and kept canonical.
-
-Use this file as the active standard for Markdown documentation under `$root/`. Product-specific coding and engineering conventions live in `product-knowledge/architecture/` by topic (see [Capability Service Architecture](../../product-knowledge/architecture/services.md)) — `ai-orchestration/` does not own product facts. Source aliases and source entrypoints live in [Source Code Context](../../product-knowledge/references/source-code-context.md). Shared-library architecture lives in [Shared Libraries And Hosting](../../product-knowledge/architecture/shared-libraries-and-hosting.md).
 
 ## Retrieval Hints
 
@@ -177,7 +174,6 @@ Acceptance rule: if a feature design includes async messaging, orchestration, au
 - Section references should use anchors when the target section is stable.
 - Plain paths are allowed only in command examples, validation scans, source-code entrypoint lists, or alias documentation.
 - Use source aliases for source-root references: `@backend` for backend source, `@frontend` for frontend source, and `@product-knowledge` for the requirement knowledge base.
-- Source-code aliases are documented in [Source Code Context](../../product-knowledge/references/source-code-context.md).
 - Do not repeat physical source-root folder names in `$root/`; use aliases in source entrypoint lists and command examples.
 - Link to the canonical owner for details and summarize only what the current document needs.
 - Do not link active documents to removed top-level folders such as old `adr/`, `design/`, `execution-plans/`, `features/`, `standards/`, `maps/`, or `archive/`.
@@ -220,14 +216,10 @@ Every topic has one canonical owner. The Owns/Must-Not-Own table and the knowled
 
 Business rules are not engineering constraints. "No MassTransit", "no controllers", and "Kafka commands are non-replayable by default" are engineering constraints, not business rules.
 
-| Rule Type                                                       | Destination                                                   |
-| --------------------------------------------------------------- | ------------------------------------------------------------- |
-| Actual domain or business rule                                  | `business-rules/` and relevant capability docs                |
-| Durable technical decision                                      | `decisions/` ADR or DEC                                       |
-| System boundary, messaging, persistence, or security constraint | `architecture/`                                               |
-| Coding or engineering preference specific to this product       | `architecture/` by topic                                      |
-| Documentation rule                                              | this document                                                 |
-| Delivery or test acceptance rule                                | [Documentation Quality Gates](../governance/quality-gates.md) |
+| Rule Type                        | Destination                                                   |
+| -------------------------------- | ------------------------------------------------------------- |
+| Documentation rule               | this document                                                 |
+| Delivery or test acceptance rule | [Documentation Quality Gates](../governance/quality-gates.md) |
 
 ## Source-Code Alias Rules
 
@@ -242,7 +234,7 @@ When a command example contains a source alias, the executor must resolve the al
 Good documentation reference:
 
 ```markdown
-Read the [Knowledge Map](../README.md) before creating a new canonical document.
+Read the [Quality Gates](../governance/quality-gates.md) before marking complete.
 ```
 
 Good repeated reference:
@@ -268,7 +260,7 @@ Capability endpoints live under `@backend/solution/src/Product.CapabilityName/Pr
 Bad documentation reference:
 
 ```markdown
-See `$root/ai-orchestration/README.md`.
+See `$root/README.md`.
 ```
 
 Bad source-code reference:
@@ -300,4 +292,3 @@ Expected:
 - [Engineering Standards](README.md)
 - [Documentation Governance](../governance/documentation-governance.md)
 - [Documentation Playbook](../playbooks/documentation.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)

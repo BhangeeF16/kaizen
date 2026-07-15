@@ -1,4 +1,4 @@
----
+﻿---
 id: GUIDE-PROCESS-DEFINITIONS
 title: "[GUIDE] Process Definitions"
 type: GUIDE
@@ -11,12 +11,12 @@ tags:
   - automation
   - process
 depends_on:
-  - $root/ai-orchestration/manifests/process.manifest.yaml
-  - $root/ai-orchestration/manifests/stage.manifest.yaml
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
+  - $root/manifests/process.manifest.yaml
+  - $root/manifests/stage.manifest.yaml
+  - $root/manifests/execution-role.manifest.yaml
 related:
   - $root/AGENTS.md
-  - $root/ai-orchestration/stages/README.md
+  - $root/stages/README.md
 last_updated: 2026-07-14
 ---
 
@@ -35,7 +35,7 @@ Processes orchestrate stages over targets. They do not redefine stage steps, exe
 | Discovery        | [Discovery](discovery.process.yaml)               | feature, documentation area      | Gather requirements and design without implementation.                                                                                                                                                       |
 | Documentation    | [Documentation](documentation.process.yaml)       | feature, documentation area      | Canonicalize docs, manifests, links, state, and vector context.                                                                                                                                              |
 | Verification     | [Verification](verification.process.yaml)         | feature, bug, documentation area | Prove existing work without adding new scope.                                                                                                                                                                |
-| Knowledge Update | [Knowledge Update](knowledge-update.process.yaml) | feature, documentation area      | Business Analyst structures and promotes a requirement (draft); Solution Architect clears its own questions and finalizes it into product-knowledge — no feature slice, technical design, or implementation. |
+| Knowledge Update | [Knowledge Update](knowledge-update.process.yaml) | feature, documentation area      | Business Analyst structures and promotes a requirement (draft); Solution Architect clears its own questions and finalizes it — no feature slice, technical design, or implementation.                       |
 
 ## Rules
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-OPERATIONS
 title: "[COMPETENCY] Operations"
 type: COMPETENCY
@@ -10,9 +10,9 @@ tags:
   - competencies
   - operations
 depends_on:
-  - $root/product-knowledge/architecture/deployment.md
+  - $root/AGENTS.md
 related:
-  - $root/product-knowledge/architecture/messaging.md
+  - $root/README.md
 last_updated: 2026-07-03
 ---
 
@@ -32,11 +32,7 @@ Load this for:
 
 ## Required Context
 
-- [HTTP Contract Conventions](../../product-knowledge/references/api/http-contract-conventions.md)
-- [Accounting roadmap](../../product-knowledge/capabilities/accounting/roadmap.md) for salary orchestration status
-- [Deployment Architecture](../../product-knowledge/architecture/deployment.md)
-- [Messaging Architecture](../../product-knowledge/architecture/messaging.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
+- relevant capability roadmap for orchestration status, under that capability's roadmap.md
 
 ## Source Paths To Inspect
 

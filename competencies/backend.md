@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-BACKEND
 title: "[COMPETENCY] Backend"
 type: COMPETENCY
@@ -10,9 +10,9 @@ tags:
   - competencies
   - backend
 depends_on:
-  - $root/product-knowledge/architecture/services.md
+  - $root/AGENTS.md
 related:
-  - $root/product-knowledge/capabilities/
+  - $root/README.md
 last_updated: 2026-07-03
 ---
 
@@ -32,10 +32,7 @@ Load this for:
 
 ## Required Context
 
-- [API references](../../product-knowledge/references/api/README.md)
-- relevant capability documents under [capabilities](../../product-knowledge/capabilities/README.md)
 - relevant feature implementation plan under each capability's roadmap.md
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 - backend agent rules at `@backend/AGENTS.md`
 - backend active plan at `@backend/plans.md`
 
@@ -59,8 +56,6 @@ Load this for:
 - Is idempotency enforced by database uniqueness, not only pre-insert checks?
 - Are commands non-replayable by default?
 - Is shared code still a convention package, or is capability logic leaking into it?
-
-The non-negotiable rules and folder/DI layout for this are product facts, not agent instructions — they are owned by [Capability Service Architecture](../../product-knowledge/architecture/services.md), [Messaging Architecture](../../product-knowledge/architecture/messaging.md), and [Shared Libraries And Hosting](../../product-knowledge/architecture/shared-libraries-and-hosting.md). Read those before answering the questions below; this competency does not restate them.
 
 ## Common Failure Modes
 

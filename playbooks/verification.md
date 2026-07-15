@@ -12,11 +12,11 @@ tags:
   - testing
   - evidence
 depends_on:
-  - $root/ai-orchestration/stages/verification.stage.yaml
+  - $root/stages/verification.stage.yaml
 related:
-  - $root/ai-orchestration/competencies/testing.md
-  - $root/ai-orchestration/competencies/security.md
-  - $root/ai-orchestration/governance/quality-gates.md
+  - $root/competencies/testing.md
+  - $root/competencies/security.md
+  - $root/governance/quality-gates.md
 last_updated: 2026-07-03
 ---
 

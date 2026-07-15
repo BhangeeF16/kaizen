@@ -11,11 +11,11 @@ tags:
   - debugging
   - troubleshooting
 depends_on:
-  - $root/ai-orchestration/stages/debugging.stage.yaml
+  - $root/stages/debugging.stage.yaml
 related:
-  - $root/ai-orchestration/competencies/backend.md
-  - $root/ai-orchestration/competencies/testing.md
-  - $root/ai-orchestration/competencies/operations.md
+  - $root/competencies/backend.md
+  - $root/competencies/testing.md
+  - $root/competencies/operations.md
 last_updated: 2026-07-03
 ---
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: TEMPLATE-ADR
 title: "[TEMPLATE] Adr"
 type: TEMPLATE
@@ -9,7 +9,7 @@ tags:
   - documentation
   - template
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - $root/README.md
 last_updated: 2026-07-14
@@ -17,7 +17,7 @@ last_updated: 2026-07-14
 
 # ADR Template
 
-Use this template to create a Knowledge Object of type `ADR` (or `DEC` for a non-architectural decision). Copy the shape below (see `product-knowledge/decisions/ADR-001-backend-only-dotnet-azure-functions.md` for a filled example) — do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type.
+Use this template to create a Knowledge Object of type `ADR` (or `DEC` for a non-architectural decision). Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type.
 
 ```markdown
 ---
@@ -31,7 +31,7 @@ tags:
   - documentation
   - decision
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - <capability docs, business rules, or other ADRs this decision affects or supersedes>
 last_updated: <date>

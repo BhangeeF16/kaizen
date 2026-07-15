@@ -17,11 +17,11 @@ tags:
   - debugging
   - knowledge-maintenance
 depends_on:
-  - $root/ai-orchestration/manifests/stage.manifest.yaml
-  - $root/ai-orchestration/stages/README.md
+  - $root/manifests/stage.manifest.yaml
+  - $root/stages/README.md
 related:
   - $root/AGENTS.md
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
+  - $root/manifests/execution-role.manifest.yaml
 last_updated: 2026-07-03
 ---
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-UX
 title: "[COMPETENCY] UX"
 type: COMPETENCY
@@ -10,7 +10,7 @@ tags:
   - competencies
   - ux
 depends_on:
-  - $root/product-knowledge/capabilities/ui/README.md
+  - $root/AGENTS.md
 related:
 last_updated: 2026-07-03
 ---
@@ -25,12 +25,9 @@ Load this for workflow discovery, role/persona analysis, current-user route desi
 
 ## Required Context
 
-- relevant capability docs under [capabilities](../../product-knowledge/capabilities/README.md)
 - relevant feature docs under each capability's roadmap.md
-- [Authorization And Permissions](../../product-knowledge/references/api/authorization-and-permissions.md)
-- [Platform roadmap](../../product-knowledge/capabilities/platform/roadmap.md) for Auth and RBAC delivery status
-- [UI roadmap](../../product-knowledge/capabilities/ui/roadmap.md) for UI client design integration status
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
+- relevant platform capability roadmap for auth/RBAC delivery status, under that capability's roadmap.md
+- relevant UI capability roadmap for design integration status, under that capability's roadmap.md
 
 ## Source Paths To Inspect
 

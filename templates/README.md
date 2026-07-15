@@ -9,9 +9,9 @@ tags:
   - documentation
   - templates
 depends_on:
-  - $root/ai-orchestration/standards/documentation-standard.md
+  - $root/standards/documentation-standard.md
 related:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 last_updated: 2026-07-09
 ---
 

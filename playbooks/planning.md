@@ -12,12 +12,12 @@ tags:
   - requirements
   - business-analysis
 depends_on:
-  - $root/ai-orchestration/stages/planning.stage.yaml
+  - $root/stages/planning.stage.yaml
 related:
-  - $root/ai-orchestration/manifests/process.manifest.yaml
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
-  - $root/ai-orchestration/competencies/business-analysis.md
-  - $root/ai-orchestration/competencies/security.md
+  - $root/manifests/process.manifest.yaml
+  - $root/manifests/execution-role.manifest.yaml
+  - $root/competencies/business-analysis.md
+  - $root/competencies/security.md
 last_updated: 2026-07-14
 ---
 
@@ -33,7 +33,7 @@ Planning establishes the problem, users, scope, functional requirements, nonfunc
 
 ## The Where
 
-Capability-wide facts belong in `capabilities/<capability>/`. Durable domain truths belong in `business-rules/`.
+Planning outputs — planning.md, the requirement register, and open questions — live with the feature. Resolved rows are promoted to their canonical destination in another repository; do not restate that repository's folder names here.
 
 ## The Who
 
@@ -66,7 +66,7 @@ The `planning` stage is shared across processes; which of its steps actually run
 ## Outputs
 
 - Planning document or updated feature README.
-- Requirement register — every atomic requirement/rule/decision/story extracted from the request, classified per [Documentation Standard](../standards/documentation-standard.md#canonical-ownership-rules)'s ownership table (business-rules/, decisions/, capabilities/, architecture/, user-stories/), each row carrying a status of `draft` / `questioned` / `resolved` / `promoted`.
+- Requirement register — every atomic requirement/rule/decision/story extracted from the request, classified by canonical destination, each row carrying a status of `draft` / `questioned` / `resolved` / `promoted`.
 - Functional requirements.
 - Business rules or links to canonical business rules.
 - Acceptance criteria.
@@ -93,7 +93,6 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Do not hide unknowns behind assumptions.
 - Do not move to design below the minimum stage score.
 - Do not move to design while any requirement-register row is still `draft` or `questioned`.
-- Do not leave a resolved row unfiled in `product-knowledge/` — a resolved requirement that never reaches its canonical folder is not done.
 
 ## Evidence Required
 
@@ -111,7 +110,6 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Acceptance criteria cannot be tested.
 - The user has not answered a required material question.
 - Any requirement-register row is unresolved (`draft` or `questioned`).
-- A `resolved` row has not been promoted into its canonical `product-knowledge/` folder.
 
 ## Related Stage
 

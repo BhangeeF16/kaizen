@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-DOCUMENTATION
 title: "[COMPETENCY] Documentation"
 type: COMPETENCY
@@ -9,7 +9,7 @@ tags:
   - documentation
   - competencies
 depends_on:
-  - $root/ai-orchestration/standards/documentation-standard.md
+  - $root/standards/documentation-standard.md
 related:
   - $root/AGENTS.md
 last_updated: 2026-07-03
@@ -38,7 +38,6 @@ Load this for:
 - [Context Map](../README.md)
 - [Documentation Standard](../standards/documentation-standard.md)
 - [Acceptance Playbook](../playbooks/acceptance.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 
 ## Source Paths To Inspect
 
