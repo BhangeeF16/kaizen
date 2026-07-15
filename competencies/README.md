@@ -9,7 +9,7 @@ tags:
   - documentation
   - competencies
 depends_on:
-  - $root/ai-orchestration/manifests/stage.manifest.yaml
+  - $root/manifests/stage.manifest.yaml
 related:
   - $root/AGENTS.md
 last_updated: 2026-07-15

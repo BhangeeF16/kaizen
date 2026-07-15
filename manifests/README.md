@@ -11,7 +11,7 @@ tags:
 depends_on:
   - $root/repository.manifest.yaml
 related:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 last_updated: 2026-07-09
 ---
 

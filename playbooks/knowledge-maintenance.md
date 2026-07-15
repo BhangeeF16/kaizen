@@ -11,10 +11,10 @@ tags:
   - knowledge-maintenance
   - retrieval
 depends_on:
-  - $root/ai-orchestration/stages/knowledge-maintenance.stage.yaml
+  - $root/stages/knowledge-maintenance.stage.yaml
 related:
   - $root/repository.manifest.yaml
-  - $root/ai-orchestration/README.md
+  - $root/README.md
   - $root/vector/README.md
 last_updated: 2026-07-03
 ---

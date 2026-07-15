@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-BUSINESS-ANALYSIS
 title: "[COMPETENCY] Business Analysis"
 type: COMPETENCY
@@ -10,10 +10,9 @@ tags:
   - competencies
   - business-analysis
 depends_on:
-  - $root/product-knowledge/business-rules/
+  - $root/AGENTS.md
 related:
-  - $root/product-knowledge/capabilities/
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 last_updated: 2026-07-03
 ---
 
@@ -37,17 +36,12 @@ Load this for:
 
 ## Required Context
 
-- [business rules](../../product-knowledge/business-rules/README.md)
 - feature plans under each capability's roadmap.md
-- [capabilities](../../product-knowledge/capabilities/README.md)
 - [Role Profiles And Stage Sequencing](../README.md)
-- relevant decisions under [decisions](../../product-knowledge/decisions/README.md)
 
 ## Source Paths To Inspect
 
 - Feature plans under each capability's roadmap.md
-- Capability docs under [capabilities](../../product-knowledge/capabilities/README.md)
-- Business rules under [business-rules](../../product-knowledge/business-rules/README.md)
 - Backend source only when validating implemented behavior.
 
 ## Questions To Challenge

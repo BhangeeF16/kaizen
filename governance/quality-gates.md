@@ -9,7 +9,7 @@ tags:
   - documentation
   - quality
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - $root/README.md
 last_updated: 2026-07-14

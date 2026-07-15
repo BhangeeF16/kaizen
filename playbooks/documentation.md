@@ -11,10 +11,10 @@ tags:
   - canonicalization
   - markdown
 depends_on:
-  - $root/ai-orchestration/stages/documentation.stage.yaml
+  - $root/stages/documentation.stage.yaml
 related:
-  - $root/ai-orchestration/standards/documentation-standard.md
-  - $root/ai-orchestration/competencies/documentation.md
+  - $root/standards/documentation-standard.md
+  - $root/competencies/documentation.md
 last_updated: 2026-07-06
 ---
 

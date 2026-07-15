@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-FRONTEND
 title: "[COMPETENCY] Frontend"
 type: COMPETENCY
@@ -11,7 +11,7 @@ tags:
   - frontend
 depends_on:
 related:
-  - $root/product-knowledge/capabilities/ui/README.md
+  - $root/README.md
 last_updated: 2026-07-03
 ---
 
@@ -25,12 +25,9 @@ Load this only for UI discovery, frontend architecture planning, frontend docume
 
 ## Required Context
 
-- [UI roadmap](../../product-knowledge/capabilities/ui/roadmap.md) for UI client design integration status
-- [API references](../../product-knowledge/references/api/README.md)
+- UI roadmap for design integration status, under each capability's roadmap.md
 - [UX Competency](ux.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 - relevant capability docs for the workflow being designed.
-- [Authorization And Permissions](../../product-knowledge/references/api/authorization-and-permissions.md) before designing protected screens.
 
 ## Source Paths To Inspect
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: GUIDE-PLAYBOOK-DESIGN
 title: "[GUIDE] Design Playbook"
 type: GUIDE
@@ -12,12 +12,12 @@ tags:
   - architecture
   - security
 depends_on:
-  - $root/ai-orchestration/stages/design.stage.yaml
+  - $root/stages/design.stage.yaml
 related:
-  - $root/ai-orchestration/manifests/process.manifest.yaml
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
-  - $root/ai-orchestration/competencies/architecture.md
-  - $root/ai-orchestration/competencies/security.md
+  - $root/manifests/process.manifest.yaml
+  - $root/manifests/execution-role.manifest.yaml
+  - $root/competencies/architecture.md
+  - $root/competencies/security.md
 last_updated: 2026-07-15
 ---
 
@@ -33,7 +33,7 @@ Design turns accepted planning inputs into technical boundaries, APIs, data owne
 
 ## The Where
 
-System-wide decisions belong in `product-knowledge/architecture/`, `product-knowledge/decisions/`, or `ai-orchestration/standards/`.
+Design outputs — design.md, diagrams, NFR decisions, and validation strategy — live with the feature. System-wide architecture or decision facts belong to another repository; link to them instead of restating their content or folder names here.
 
 ## The Who
 

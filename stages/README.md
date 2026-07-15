@@ -11,12 +11,12 @@ tags:
   - stages
   - automation
 depends_on:
-  - $root/ai-orchestration/manifests/process.manifest.yaml
-  - $root/ai-orchestration/manifests/stage.manifest.yaml
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
+  - $root/manifests/process.manifest.yaml
+  - $root/manifests/stage.manifest.yaml
+  - $root/manifests/execution-role.manifest.yaml
 related:
   - $root/AGENTS.md
-  - $root/ai-orchestration/governance/quality-gates.md
+  - $root/governance/quality-gates.md
 last_updated: 2026-07-06
 ---
 

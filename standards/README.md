@@ -9,10 +9,10 @@ tags:
   - documentation
   - governance
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-02
+last_updated: 2026-07-15
 ---
 
 # Engineering Standards
@@ -20,14 +20,7 @@ last_updated: 2026-07-02
 This directory contains active engineering and documentation standards.
 
 - [Documentation Standard](documentation-standard.md): metadata, taxonomy, naming, Markdown, cross-reference, table, and canonical ownership rules.
-
-Product-specific coding/architecture/validation/rejected-pattern preferences are not a `guides/` topic — `guides/` is instructions-only and portable. They are owned by [architecture/](../../product-knowledge/architecture/README.md), by topic (see `services.md`, `messaging.md`, `authentication.md`).
-
-## Related Architecture
-
-Shared library and SDK boundaries live in [Shared Libraries And Hosting](../../product-knowledge/architecture/shared-libraries-and-hosting.md).
-
-Source-code aliases live in [Source Code Context](../../product-knowledge/references/source-code-context.md).
+- [Execution Plans Standard](exec-plans-standard.md): requirements, formatting, and skeleton for authoring and maintaining ExecPlans.
 
 ## Maintenance
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-SECURITY
 title: "[COMPETENCY] Security"
 type: COMPETENCY
@@ -10,7 +10,7 @@ tags:
   - competencies
   - security
 depends_on:
-  - $root/product-knowledge/architecture/authentication.md
+  - $root/AGENTS.md
 related:
 last_updated: 2026-07-03
 ---
@@ -31,11 +31,7 @@ Load this for:
 
 ## Required Context
 
-- [Authorization And Permissions](../../product-knowledge/references/api/authorization-and-permissions.md)
-- [Platform roadmap](../../product-knowledge/capabilities/platform/roadmap.md) for Auth and RBAC delivery status
-- [Authentication Architecture](../../product-knowledge/architecture/authentication.md)
-- [Integration Readiness](../../product-knowledge/references/integrations/integration-readiness.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
+- relevant platform capability roadmap for auth/RBAC delivery status, under that capability's roadmap.md
 - relevant capability docs for protected resources.
 
 ## Source Paths To Inspect
@@ -54,8 +50,6 @@ Load this for:
 - Are feature/subscription gates hard denies?
 - Is the resource scope explicit enough for farm/house/batch-specific access?
 - Are secrets stored as references instead of plaintext values?
-
-The authorization precedence order and permission vocabulary are product facts, not agent instructions — they are owned by [Authentication And Authorization](../../product-knowledge/architecture/authentication.md). Read it before answering the questions below; this competency does not restate it.
 
 ## Common Failure Modes
 

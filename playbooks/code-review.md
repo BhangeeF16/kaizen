@@ -11,12 +11,12 @@ tags:
   - code-review
   - quality
 depends_on:
-  - $root/ai-orchestration/stages/code-review.stage.yaml
+  - $root/stages/code-review.stage.yaml
 related:
-  - $root/ai-orchestration/competencies/backend.md
-  - $root/ai-orchestration/competencies/frontend.md
-  - $root/ai-orchestration/competencies/testing.md
-  - $root/ai-orchestration/competencies/security.md
+  - $root/competencies/backend.md
+  - $root/competencies/frontend.md
+  - $root/competencies/testing.md
+  - $root/competencies/security.md
 last_updated: 2026-07-08
 ---
 

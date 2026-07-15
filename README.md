@@ -12,18 +12,20 @@ tags:
   - strategy
   - execution
 depends_on:
-  - $root/AGENTS.md
-  - $root/repository.manifest.yaml
-  - $root/ai-orchestration/manifests/stage.manifest.yaml
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
+  - AGENTS.md
+  - repository.manifest.yaml
+  - manifests/stage.manifest.yaml
+  - manifests/execution-role.manifest.yaml
 related:
-  - $root/README.md
+  - AGENTS.md
 last_updated: 2026-07-15
 ---
 
 # Guides Index & Orchestration Manual
 
 This directory contains repository governance, standards, playbooks, process definitions, templates, maps, manifests, competencies, and retrieval strategy for this knowledge base.
+
+> This repository may be one component composed by an external orchestrator on the maintainer's machine. Treat this document as complete and sufficient on its own.
 
 ## 1. Directory Index
 
@@ -46,7 +48,7 @@ This directory contains repository governance, standards, playbooks, process def
 
 ## 2. Knowledge and Repository Entrypoints
 
-The repository operating entrypoints are `AGENTS.md`, `repository.manifest.yaml`, and `ai-orchestration/manifests/stage.manifest.yaml`.
+The repository operating entrypoints are `AGENTS.md`, `repository.manifest.yaml`, and `manifests/stage.manifest.yaml`.
 
 - **Internal Workings:** Internal messaging, commands, queries, and tests remain canonical in architecture, capability, feature, source, and competency documents unless promoted to an accepted external integration contract.
 - **Non-active summary files:** Memory is not an active canonical owner. Current facts belong to the canonical owner folders. Generated local search infrastructure lives in `vector/`.

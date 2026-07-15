@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-ARCHITECTURE
 title: "[COMPETENCY] Architecture"
 type: COMPETENCY
@@ -10,10 +10,9 @@ tags:
   - competencies
   - architecture
 depends_on:
-  - $root/product-knowledge/architecture/
+  - $root/AGENTS.md
 related:
-  - $root/ai-orchestration/README.md
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 last_updated: 2026-07-03
 ---
 
@@ -38,11 +37,6 @@ Load this for:
 
 ## Required Context
 
-- [architecture](../../product-knowledge/architecture/README.md)
-- [decisions](../../product-knowledge/decisions/README.md)
-- relevant capability documents under [capabilities](../../product-knowledge/capabilities/README.md)
-- [Shared Libraries And Hosting](../../product-knowledge/architecture/shared-libraries-and-hosting.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 - [Documentation Standard](../standards/documentation-standard.md#mermaid-sequence-diagram-rules)
 - [Role Profiles And Stage Sequencing](../README.md)
 

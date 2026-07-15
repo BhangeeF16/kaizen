@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-PERFORMANCE
 title: "[COMPETENCY] Performance"
 type: COMPETENCY
@@ -10,9 +10,9 @@ tags:
   - competencies
   - performance
 depends_on:
-  - $root/product-knowledge/architecture/services.md
+  - $root/AGENTS.md
 related:
-  - $root/product-knowledge/architecture/messaging.md
+  - $root/README.md
 last_updated: 2026-07-03
 ---
 
@@ -32,10 +32,6 @@ Load this for:
 ## Required Context
 
 - relevant capability docs.
-- [Services Architecture](../../product-knowledge/architecture/services.md)
-- [Messaging Architecture](../../product-knowledge/architecture/messaging.md)
-- [HTTP Contract Conventions](../../product-knowledge/references/api/http-contract-conventions.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 - active feature performance or acceptance criteria.
 
 ## Source Paths To Inspect

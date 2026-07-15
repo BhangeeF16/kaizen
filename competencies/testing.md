@@ -1,4 +1,4 @@
----
+﻿---
 id: COMPETENCY-TESTING
 title: "[COMPETENCY] Testing"
 type: COMPETENCY
@@ -10,9 +10,9 @@ tags:
   - competencies
   - testing
 depends_on:
-  - $root/ai-orchestration/governance/quality-gates.md
+  - $root/governance/quality-gates.md
 related:
-  - $root/ai-orchestration/manifests/stage.manifest.yaml
+  - $root/manifests/stage.manifest.yaml
 last_updated: 2026-07-03
 ---
 
@@ -34,8 +34,6 @@ Load this for:
 - relevant implementation plan under each capability's roadmap.md
 - [Quality Gates](../governance/quality-gates.md)
 - [Acceptance Playbook](../playbooks/acceptance.md)
-- relevant API reference under [API references](../../product-knowledge/references/api/README.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 - backend `@backend/plans.md` when code changes are involved.
 
 ## Source Paths To Inspect

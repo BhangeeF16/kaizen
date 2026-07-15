@@ -9,10 +9,10 @@ tags:
   - documentation
   - governance
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
-  - $root/ai-orchestration/README.md
-last_updated: 2026-07-09
+  - $root/README.md
+last_updated: 2026-07-15
 ---
 
 # Governance
@@ -26,7 +26,8 @@ This directory holds the operating rules for humans and AI agents working inside
 | [documentation-governance.md](documentation-governance.md) | Canonical ownership boundaries, knowledge-layer/reference-direction rules, lifecycle statuses, stage-state drift handling, and the business-rule/engineering-rule split | Approved |
 | [quality-gates.md](quality-gates.md)                       | Acceptance-blocking audits (structure, metadata, old-path, manifest, vector) and stop conditions for documentation changes                                              | Approved |
 | [ai-contributor-guide.md](ai-contributor-guide.md)         | Context-loading order and stage/role resolution sequence for an AI agent working in this repository                                                                     | Approved |
+| [agent-conduct.md](agent-conduct.md)                        | Tool-agnostic contributor behavior rules: clarification, sub-agent-per-role isolation, script-first automation, lazy file reading, narrow search, precision edits, terse CLI output, and durable state pointers | Approved |
 
 ## Usage Rule
 
-`documentation-governance.md` is the canonical owner for ownership/lifecycle policy; `quality-gates.md` is the canonical owner for acceptance-blocking checks; `ai-contributor-guide.md` is the canonical owner for load order. Do not restate one document's rules inside another — link instead.
+`documentation-governance.md` is the canonical owner for ownership/lifecycle policy; `quality-gates.md` is the canonical owner for acceptance-blocking checks; `ai-contributor-guide.md` is the canonical owner for load order; `agent-conduct.md` is the canonical owner for contributor behavior rules. Do not restate one document's rules inside another — link instead.

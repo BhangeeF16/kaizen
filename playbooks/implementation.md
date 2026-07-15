@@ -1,4 +1,4 @@
----
+﻿---
 id: GUIDE-PLAYBOOK-IMPLEMENTATION
 title: "[GUIDE] Implementation Playbook"
 type: GUIDE
@@ -11,13 +11,13 @@ tags:
   - implementation
   - delivery
 depends_on:
-  - $root/ai-orchestration/stages/implementation.stage.yaml
+  - $root/stages/implementation.stage.yaml
 related:
-  - $root/ai-orchestration/manifests/process.manifest.yaml
-  - $root/ai-orchestration/manifests/execution-role.manifest.yaml
-  - $root/ai-orchestration/competencies/backend.md
-  - $root/ai-orchestration/competencies/frontend.md
-  - $root/ai-orchestration/competencies/testing.md
+  - $root/manifests/process.manifest.yaml
+  - $root/manifests/execution-role.manifest.yaml
+  - $root/competencies/backend.md
+  - $root/competencies/frontend.md
+  - $root/competencies/testing.md
 last_updated: 2026-07-06
 ---
 
@@ -94,6 +94,5 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Documents
 
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)
 - [Quality Gates](../governance/quality-gates.md)
 - [Documentation Standard](../standards/documentation-standard.md)

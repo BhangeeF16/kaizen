@@ -1,6 +1,6 @@
----
+﻿---
 id: GUIDE-AGENTS
-title: "[GUIDE] Requirement Specs Agent Operating System"
+title: "[GUIDE] AI Orchestration Agent Operating System"
 type: GUIDE
 status: Approved
 owner: FlockFlow
@@ -9,18 +9,21 @@ tags:
   - documentation
   - governance
 depends_on:
-  - $root/repository.manifest.yaml
-  - $root/manifests/process.manifest.yaml
-  - $root/manifests/stage.manifest.yaml
-  - $root/README.md
+  - repository.manifest.yaml
+  - manifests/process.manifest.yaml
+  - manifests/stage.manifest.yaml
+  - README.md
 related:
-  - $root/README.md
-last_updated: 2026-07-06
+  - README.md
+  - scripts/README.md
+last_updated: 2026-07-15
 ---
 
-# Requirement Specs Agent Operating System
+# AI Orchestration Agent Operating System
 
 This file governs work inside current directory. It answers how an agent or engineer should operate inside the Engineering Knowledge Base. It does not replace capability docs, feature plans, decisions, or backend engineering rules.
+
+> This repository may be one component composed by an external orchestrator on the maintainer's machine. Treat this document as complete and sufficient on its own.
 
 ## Core Operating Principle
 
@@ -41,8 +44,7 @@ Prioritize correctness, evidence, and repository truth over agreement. Challenge
 11. Load [Execution Role Manifest](manifests/execution-role.manifest.yaml) and then the competencies for the current role.
 12. Read [Context Map](README.md) to confirm canonical owners.
 13. Load the relevant capability, feature, architecture, decision, business rule, and reference documents.
-14. Load [Source Code Context](product-knowledge/references/source-code-context.md) when source aliases or source entrypoints are needed.
-15. Use vector search only after loading canonical handwritten context.
+14. Use vector search only after loading canonical handwritten context.
 
 ## Knowledge Loading Rules
 
@@ -50,7 +52,7 @@ Search before creating new files. Preserve canonical owners and update links whe
 
 ## Retired Concepts
 
-A concept is not retired until every reference to it is removed — in manifests, process/stage files, competency docs, skills, and prose — in the same change that removes its backing files or folders. Do not leave a manifest, process definition, or document describing a retired concept as still usable.
+A concept is not retired until every reference to it is removed — in manifests, process/stage files, competency docs, skills, and prose — in the same change that removes its backing files or folders. Do not leave a manifest, process definition, or document describing a retired concept as still usable. Use [Scripts](scripts/README.md)'s `find-references.ps1` to locate every reference to the retired concept, deleted file, or hardcoded sibling-repo name, `remove-matching-content.ps1` to bulk-remove a repeated retired pattern (line, section, table row, or YAML key) in one pass, and `find-references.ps1` again afterward to confirm none remain before calling the retirement complete.
 
 When two documents disagree, prefer the canonical owner recorded in [Repository Manifest](repository.manifest.yaml). Decisions explain why choices were made. Architecture explains current system shape. Feature docs explain delivery scope. Capability docs explain bounded-context knowledge. Former summary-style documents are not canonical owners.
 
@@ -78,17 +80,17 @@ Use only declared stage IDs, step IDs, role IDs, and transition actions. Do not 
 
 Security-sensitive planning, design, implementation, verification, or acceptance steps must record security evidence before scoring above 80.
 
+For contributor conduct rules (clarification behavior, sub-agent instantiation per role, script-first automation, file-reading and search discipline, terse CLI output, and durable state pointers), see [Agent Conduct](governance/agent-conduct.md).
+
 ## Repository Structure Rules
 
-Do not create top-level templates/ or knowledge-map/ folders. Repository-level templates, maps, standards, playbooks, and governance documents live under .
+Do not create top-level templates/ or knowledge-map/ folders. Repository-level templates, maps, standards, playbooks, and governance documents live under `$root/`.
 
-Only [Repository Manifest](repository.manifest.yaml) is a top-level machine-readable manifest; it is the entrypoint registry and stays at the repository root alongside [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [PLANS.md](PLANS.md). [Process Manifest](manifests/process.manifest.yaml), [Stage Manifest](manifests/stage.manifest.yaml), and [Execution Role Manifest](manifests/execution-role.manifest.yaml) live under [Manifests](manifests/README.md). Competency documents live under [Competencies](competencies/README.md).
+Only [Repository Manifest](repository.manifest.yaml) is a top-level machine-readable manifest; it is the entrypoint registry and stays at the repository root alongside [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md). [Process Manifest](manifests/process.manifest.yaml), [Stage Manifest](manifests/stage.manifest.yaml), and [Execution Role Manifest](manifests/execution-role.manifest.yaml) live under [Manifests](manifests/README.md). Competency documents live under [Competencies](competencies/README.md).
 
 ## Portable Links And Paths
 
-Documentation must not depend on one developer's local filesystem. Use Markdown links for prose references to documentation, reference-style links for repeated references, and anchor links for stable sections. Plain paths are allowed only in command examples, validation scans, source-code entrypoint lists, or alias documentation. Do not add Windows drive-root paths, user-profile paths, or Unix home paths anywhere under `$root/`, including generated indexes. Do not add active links to missing `archive/` documentation paths.
-
-Use source aliases instead of repeating physical source-root folder names: `@backend` means the backend source root, `@frontend` means the frontend source root, and `@product-knowledge` means this knowledge-base root. These aliases are documented in [Source Code Context](product-knowledge/references/source-code-context.md). If a command example contains an alias, resolve it to the local source root before execution or run the command from that source root with relative paths. Local machines may use ignored `.agent/source.manifest.local.yaml` bindings, but tracked docs define the vocabulary.
+Documentation must not depend on one developer's local filesystem. Use Markdown links for prose references to documentation, reference-style links for repeated references, and anchor links for stable sections. Plain paths are allowed only in command examples and validation scans. Do not add Windows drive-root paths, user-profile paths, or Unix home paths anywhere under `$root/`, including generated indexes. Do not add active links to missing `archive/` documentation paths.
 
 ## Critical Reasoning Policy
 
@@ -116,18 +118,3 @@ Before accepting documentation or implementation work as complete, include or pe
 ## Completion Checklist
 
 A documentation change is not complete until relevant maps, manifests, metadata, cross-references, and vector indexes are refreshed or explicitly reported as not run. Do not claim the knowledge base is accurate without fresh validation evidence.
-
-### Operational Notes
-
-- **Ask Questions:** To clarify requirements or ask questions, always use the `ask_question` tool. If a required output is expected by the user, record the questions and the answers in the final output document.
-- **Sub-agents Instance per Role:** Always instantiate a new sub-agent whenever a different **[Execution Role](manifests/execution-role.manifest.yaml)** is assigned. Because every step within a stage requires its own isolated execution permissions, a new sub-agent must be spun up for each individual step to ensure strict role-based access. Each individual sub-agents progress must be tracked via tasks in active implementation-plan.
-  - **Context Isolation:** Sub-agents operate with distinct context windows; spinning up a fresh agent per step prevents state leak and execution errors.
-  - **Strict Permissioning:** Enforcing role-based boundaries guarantees that the agent only has the exact permissions mandated by the active step's **Execution Role**.
-- **Use scripts where you can:** Whenever a task is repetitive, deterministic, or can be automated, prefer creating or updating a reusable script under `$root/scripts` (documented in `/scripts/README.md`) instead of performing the work manually.
-  - Scripts can be (included but not limited to): `bash`, `powershell`, `python` (can be run in `wsl` on local windows machine), `cmd`, etc.
-  - Examples include but are not limited to: link validation, markdown linting, dead link detection, index generation, and event inventory generation. Always execute the script instead of repeating manual reasoning.
-- **Lazy File Reading:** For files longer than 150 lines, avoid reading the whole file. Use targeted `StartLine` and `EndLine` ranges in `view_file` to load only what is required.
-- **Narrow Grep Search:** Avoid broad regex searches over the entire repository root. Use `grep_search` with specific `Includes` filters (e.g. `*.md` or specific folders) to minimize search results.
-- **Precision Code Edits:** Use `replace_file_content` (for contiguous blocks) or `multi_replace_file_content` (for non-contiguous blocks) instead of full-file overwrites (`write_to_file`) to keep diffs minimal and save input tokens.
-- **Terse CLI Commands:** Limit output verbosity in terminal commands (e.g., compile with errors-only, or limit query results like `git log -n 5`) to prevent build outputs from flooding the agent's context.
-- **Durable State Pointers:** Do not re-summarize or print large plans/code blocks in the chat response. Point the user to generated artifacts (like `implementation_plan.md` or `walkthrough.md`) to save response tokens.

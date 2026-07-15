@@ -1,9 +1,9 @@
-id: knowledge_update
+﻿id: knowledge_update
 version: 1
 applies_to:
   - feature
   - documentation_area
-purpose: Capture a requirement update, have Business Analyst and Solution Architect both clear it, and promote it into product-knowledge only — no feature slice, technical design, or implementation.
+purpose: Capture a requirement update, have Business Analyst and Solution Architect both clear it, and promote it into its canonical knowledge destination — no feature slice, technical design, or implementation.
 step_scope: >
   Runs only gather_requirements, resolve_open_questions, and promote_to_product_knowledge from the
   planning stage, then only clarify_requirements and finalize_promoted_knowledge from the design
@@ -21,7 +21,7 @@ completion:
   requires:
     - requirement register recorded with every row classified (Business Analyst)
     - Business-Analyst open questions resolved and blocking_questions cleared
-    - every resolved row promoted into its product-knowledge canonical folder in draft (Requirements) status
+    - every resolved row promoted into its canonical folder in draft (Requirements) status
     - Solution-Architect open questions raised against the promoted register and resolved, or explicitly recorded that none were raised
     - every promoted document finalized — lifecycle status flipped from Requirements to Approved — and its destination folder README index updated
     - requirement-register rows marked finalized

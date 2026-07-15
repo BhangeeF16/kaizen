@@ -1,4 +1,4 @@
----
+﻿---
 id: GUIDE-DOCUMENTATION-GOVERNANCE
 title: "[GUIDE] Documentation Governance"
 type: GUIDE
@@ -9,7 +9,7 @@ tags:
   - documentation
   - governance
 depends_on:
-  - $root/ai-orchestration/README.md
+  - $root/README.md
 related:
   - $root/README.md
 last_updated: 2026-07-09
@@ -49,51 +49,23 @@ Mermaid sequence diagram rules are owned by [Documentation Standard](../standard
 
 ## Ownership Boundaries
 
-| Owner                               | Owns                                                                              | Must Not Own                                        |
-| ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `product-knowledge/business-rules/` | domain truths, business policies, business invariants                             | framework choices, broker choices, deployment rules |
-| `product-knowledge/architecture/`   | system shape, technical boundaries, messaging, persistence, security architecture | feature task lists, volatile test evidence          |
-| `product-knowledge/decisions/`      | why a choice was made or rejected                                                 | mutable task checklists                             |
-| `product-knowledge/references/`     | stable contracts, catalogs, source aliases, integration references                | broad design rationale                              |
-| `ai-orchestration/`                 | standards, governance, playbooks, review procedures                               | product facts or bounded-context business rules     |
+This repository (`ai-orchestration/`) owns standards, governance, playbooks, and review procedures. It does not own product facts or bounded-context business rules.
 
 ## Knowledge Layers And Reference Direction
 
-This knowledge base has two layers. Every folder in the Ownership Boundaries table above belongs to exactly one of them.
-
-- **Project Knowledge** (`product-knowledge/`, containing `architecture/`, `business-rules/`, `capabilities/`, `decisions/`, `user-stories/`, `references/`): durable product/domain facts. Non-portable — specific to this product.
-- **Guides** (`ai-orchestration/`): AI-agent operating instructions only — process, standards, templates, governance. Portable — must contain no product facts, brand name, or tech-stack specifics.
-
-FlockFlow currently has no Progress Tracking documentation layer.
+This knowledge base is composed from separate repositories orchestrated together, each self-describing its own scope in its own README and AGENTS/CLAUDE files. This repository is the instructions layer — portable, containing no product facts, brand name, or tech-stack specifics. Do not restate another repository's contents or structure here; read that repository's own README/AGENTS instead.
 
 Reference direction:
 
-- A Project Knowledge document references other Project Knowledge documents only. The narrative status of a Project Knowledge document must be self-contained.
-- A Guides document's own definitional content — its procedures, required outputs, or rules — must not depend on a specific Project Knowledge document to complete its meaning; that content must be self-contained within Guides. A Guides document whose job is context-loading order or navigation (for example, `README.md`) may still name or link to Project Knowledge indexes as loading targets for the broader task — that is instructing the agent where to go next, not the Guides document depending on that content for its own definition.
+- This repository's own definitional content — its procedures, required outputs, or rules — must not depend on an external document to complete its meaning; that content must be self-contained here. A document whose job is context-loading order or navigation (for example, `README.md`) may still link out to another repository's index as a loading target for the broader task — that is instructing the agent where to go next, not this repository depending on that content for its own definition.
 
 Update timing:
 
-- Project Knowledge updates when a feature slice reaches acceptance and touches a fact it owns, during the `documentation` stage's `canonicalize_documents` step or the `knowledge_maintenance` stage's canonical fact sync check.
-- Guides updates when the operating process or governance itself changes, independent of any single feature.
-
-## Capability Doc / Business Rule Split
-
-A capability doc (`product-knowledge/capabilities/<name>/overview.md`) must not restate a business rule's rule statements. Link to the owning `BR-###` instead. A capability doc keeps:
-
-- a bounded-context model list (the aggregates/records it owns);
-- an ownership boundary (what this capability does, and what it hands off to another capability);
-- a self-contained "Achieved / To Do / Not To Do" status summary, written in the capability doc's own prose.
+- This repository updates when the operating process or governance itself changes, independent of any single feature.
 
 ## Business Rule And Engineering Rule Split
 
-| Rule Type                                                       | Destination                                                                                          |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Actual domain or business rule                                  | `product-knowledge/business-rules/` and relevant capability docs                                     |
-| Durable technical decision                                      | `product-knowledge/decisions/` ADR or DEC                                                            |
-| System boundary, messaging, persistence, or security constraint | `product-knowledge/architecture/`                                                                    |
-| Coding or engineering preference specific to this product       | `product-knowledge/architecture/` (e.g. `services.md`, `messaging.md`, `authentication.md` by topic) |
-| Documentation rule                                              | `ai-orchestration/standards/documentation-standard.md`                                               |
-| Delivery or test acceptance rule                                | `ai-orchestration/governance/quality-gates.md`                                                       |
+Documentation rules live in this repository's [Documentation Standard](../standards/documentation-standard.md). Delivery or test acceptance rules live in this repository's [Documentation Quality Gates](quality-gates.md).
 
 "No MassTransit", "no controllers", and "Kafka commands are non-replayable by default" are engineering constraints, not business rules.
 
@@ -124,7 +96,7 @@ Do not preserve stale content just because it is large. Do not delete content un
 
 The knowledge base does not maintain a documentation `archive/` directory. Retired documents are deleted only after unique knowledge is moved into the correct canonical owner.
 
-Historical rationale that must remain discoverable belongs in `decisions/`, the relevant implementation plan retrospective, or the current canonical owner. Active docs must not point to missing `archive/` paths.
+Historical rationale that must remain discoverable belongs in another repository's decision records, the relevant implementation plan retrospective, or the current canonical owner. Active docs must not point to missing `archive/` paths.
 
 Product-domain statuses such as "Archived vendor" or "Archived employee" are allowed when they describe business state. Do not remove domain status language while cleaning documentation archive paths.
 
@@ -137,8 +109,6 @@ Exact validation evidence belongs in the completed implementation plan's `Outcom
 ## Portable Path Policy
 
 Documentation must be portable across workstations. Use Markdown links for prose references to documentation, reference-style links for repeated documentation references, and anchors for stable sections. Plain paths are allowed only in command examples, validation scans, source-code entrypoint lists, or alias documentation. Do not write Windows drive-root paths, user-profile paths, or Unix home paths anywhere under `$root/`, including generated vector indexes. Historical references should use repository-relative paths or symbolic labels such as "external reference checkout".
-
-Source-root references use aliases: `@backend` for backend source, `@frontend` for frontend source, and `@product-knowledge` for the requirement knowledge base. [Source Code Context](../../product-knowledge/references/source-code-context.md) owns the alias vocabulary. This keeps documentation stable even if local checkout names or folder names change. New executable command examples should prefer a stated working directory and relative command paths; if an existing command uses an alias, the executor must resolve the alias before running it.
 
 ## Acceptance Playbook
 
@@ -190,4 +160,3 @@ Bad governance behavior:
 
 - [Documentation Playbook](../playbooks/documentation.md)
 - [Documentation Standard](../standards/documentation-standard.md)
-- [Source Code Context](../../product-knowledge/references/source-code-context.md)

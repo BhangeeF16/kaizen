@@ -1,8 +1,8 @@
 version: 1
-stage_registry: $root/ai-orchestration/manifests/stage.manifest.yaml
-execution_roles: $root/ai-orchestration/manifests/execution-role.manifest.yaml
-process_state_template: $root/ai-orchestration/processes/process-state-template.yaml
-processes_root: $root/ai-orchestration/processes/
+stage_registry: $root/manifests/stage.manifest.yaml
+execution_roles: $root/manifests/execution-role.manifest.yaml
+process_state_template: $root/processes/process-state-template.yaml
+processes_root: $root/processes/
 target_types:
   - id: feature
     pattern: XXA-feature-slug
@@ -47,7 +47,7 @@ resolution_rules:
   multiple_matches: ask_user_required_question
   completed_target_default: ask_before_rerun
 state_rules:
-  schema_owner: $root/ai-orchestration/processes/process-state-template.yaml
+  schema_owner: $root/processes/process-state-template.yaml
   update_required_with_transition: true
 tool_policy:
   local_docs: required
@@ -72,32 +72,32 @@ tool_policy:
     browser: when_interactive_web_validation_is_required
 processes:
   - id: development
-    path: $root/ai-orchestration/processes/development.process.yaml
+    path: $root/processes/development.process.yaml
     applies_to:
       - feature
   - id: bug_fix
-    path: $root/ai-orchestration/processes/bug-fix.process.yaml
+    path: $root/processes/bug-fix.process.yaml
     applies_to:
       - bug
       - feature
   - id: discovery
-    path: $root/ai-orchestration/processes/discovery.process.yaml
+    path: $root/processes/discovery.process.yaml
     applies_to:
       - feature
       - documentation_area
   - id: documentation
-    path: $root/ai-orchestration/processes/documentation.process.yaml
+    path: $root/processes/documentation.process.yaml
     applies_to:
       - feature
       - documentation_area
   - id: verification
-    path: $root/ai-orchestration/processes/verification.process.yaml
+    path: $root/processes/verification.process.yaml
     applies_to:
       - feature
       - bug
       - documentation_area
   - id: knowledge_update
-    path: $root/ai-orchestration/processes/knowledge-update.process.yaml
+    path: $root/processes/knowledge-update.process.yaml
     applies_to:
       - feature
       - documentation_area

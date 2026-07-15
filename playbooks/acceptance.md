@@ -11,9 +11,9 @@ tags:
   - acceptance
   - audit
 depends_on:
-  - $root/ai-orchestration/stages/acceptance.stage.yaml
+  - $root/stages/acceptance.stage.yaml
 related:
-  - $root/ai-orchestration/governance/quality-gates.md
+  - $root/governance/quality-gates.md
   - $root/AGENTS.md
 last_updated: 2026-07-03
 ---
