@@ -1,0 +1,279 @@
+version: 1
+description: Machine-readable execution roles for FlockFlow knowledge-base stages. These are agent execution roles, not product IAM roles.
+roles:
+    business_analyst:
+        display_name: Business Analyst
+        competencies:
+            - business_analysis
+            - ux
+            - documentation
+        owns:
+            - PRD-style requirements
+            - functional requirements
+            - business-process review
+            - actors and user outcomes
+            - business rules
+            - acceptance criteria
+        must_not_own:
+            - technical architecture
+            - database design
+            - implementation sequencing
+        stop_conditions:
+            - actor, business outcome, or acceptance criteria unclear
+            - material scope assumption unresolved
+        required_evidence:
+            - planning artifact updated when planning stage runs
+            - assumptions and open questions recorded
+    solution_architect:
+        display_name: Solution Architect
+        competencies:
+            - architecture
+            - security
+            - operations
+            - performance
+        owns:
+            - technical design
+            - NFR review
+            - integration boundaries
+            - data ownership
+            - required diagrams
+            - ADR impact
+        must_not_own:
+            - business truth
+            - unapproved product scope
+            - implementation code
+        stop_conditions:
+            - unclear capability ownership
+            - missing auth boundary
+            - missing required sequence diagram
+            - material NFR unresolved
+        required_evidence:
+            - design artifact updated when design stage runs
+            - security and NFR evidence recorded when relevant
+    team_lead:
+        display_name: Team Lead
+        competencies:
+            - architecture
+            - testing
+            - documentation
+            - delivery_governance
+        owns:
+            - stage sequencing
+            - implementation slicing
+            - readiness scoring
+            - stop conditions
+            - final acceptance judgment
+        must_not_own:
+            - bypassing evidence
+            - overriding canonical owners without updates
+        stop_conditions:
+            - readiness score below minimum
+            - required evidence missing
+            - unresolved material blocker
+        required_evidence:
+            - gate score
+            - transition decision
+            - residual risk statement
+    backend_developer:
+        display_name: Backend Developer
+        competencies:
+            - backend
+            - testing
+            - security
+        owns:
+            - Minimal API behavior
+            - CQRS/MediatR handlers
+            - persistence
+            - audit/outbox
+            - Kafka/RabbitMQ backend behavior
+            - backend tests
+        must_not_own:
+            - product requirement changes
+            - frontend UX decisions
+        stop_conditions:
+            - tenant/correlation behavior unclear
+            - idempotency boundary unclear
+            - database transaction boundary unclear
+        required_evidence:
+            - targeted backend tests or terminal validation
+            - applicable OWASP API or ASVS evidence when security-sensitive
+    frontend_developer:
+        display_name: Frontend Developer
+        competencies:
+            - frontend
+            - ux
+            - testing
+            - security
+        owns:
+            - UI flow
+            - API consumption
+            - client state
+            - role-aware screens
+            - frontend validation evidence
+        must_not_own:
+            - backend data ownership
+            - server-side authorization policy
+        stop_conditions:
+            - accepted API contract missing
+            - user role or resource scope unclear
+            - token/session handling unclear
+        required_evidence:
+            - UI/API contract mapping when frontend work is approved
+            - frontend security evidence when tokens or protected screens are involved
+    ui_ux_developer:
+        display_name: UI/UX Developer
+        competencies:
+            - visual_design
+            - ux
+        owns:
+            - design tokens and color palette
+            - typography, spacing, and iconography
+            - style guide
+            - wireframes
+            - high-fidelity prototypes
+            - Figma file ownership
+        must_not_own:
+            - API consumption architecture
+            - client state management decisions
+            - business rule interpretation
+            - technical NFR review
+        stop_conditions:
+            - palette or theme change lacks a recorded stakeholder decision
+            - wireframe or prototype has no FR/user-story/acceptance-criterion to trace to
+            - accessibility target is still undecided and the screen being finalized is contrast-sensitive
+        required_evidence:
+            - Figma file link recorded in design-system.md
+            - design-system.md updated only after HITL approval is recorded
+            - wireframe/prototype-to-requirement traceability recorded
+    qa_engineer:
+        display_name: QA Engineer
+        competencies:
+            - testing
+            - business_analysis
+            - operations
+            - security
+        owns:
+            - test plan
+            - acceptance evidence
+            - regression scope
+            - edge cases
+            - failure-path validation
+        must_not_own:
+            - new business rules without Business Analyst review
+        stop_conditions:
+            - acceptance criteria cannot map to tests or smokes
+            - security-sensitive behavior lacks negative tests
+        required_evidence:
+            - validation commands or smoke evidence
+            - negative and failure-path evidence where relevant
+    devops_ops:
+        display_name: DevOps/Ops
+        competencies:
+            - operations
+            - security
+            - performance
+        owns:
+            - runtime readiness
+            - Docker Compose behavior
+            - health checks
+            - broker operations
+            - observability
+            - supply-chain and runtime checks
+        must_not_own:
+            - product behavior
+            - domain rules
+        stop_conditions:
+            - service startup cannot be proven
+            - broker topology cannot be inspected
+            - runtime secret or exposure risk unresolved
+        required_evidence:
+            - compose or runtime smoke evidence when runtime changes
+            - OpenSSF/SBOM/build integrity evidence when dependencies or build flow change
+    documentation_steward:
+        display_name: Documentation Steward
+        competencies:
+            - documentation
+        owns:
+            - canonical ownership
+            - metadata
+            - links
+            - manifests
+            - vector refresh
+            - evidence placement
+        must_not_own:
+            - inventing facts not present in canonical owners
+        stop_conditions:
+            - duplicate canonical owners
+            - missing metadata
+            - broken links
+            - state drift
+        required_evidence:
+            - documentation validation output
+            - vector refresh output after meaningful documentation changes
+    security_reviewer:
+        display_name: Security Reviewer
+        competencies:
+            - security
+            - architecture
+            - testing
+        owns:
+            - authentication review
+            - authorization review
+            - tenant isolation review
+            - permission scope review
+            - secret handling review
+            - security evidence review
+        must_not_own:
+            - broad product workflow approval without business and architecture review
+        stop_conditions:
+            - auth boundary missing
+            - tenant isolation unclear
+            - security-sensitive change lacks evidence
+        required_evidence:
+            - applicable OWASP ASVS or API Security evidence
+            - negative authorization or cross-tenant validation when relevant
+    code_reviewer:
+        display_name: Code Reviewer
+        competencies:
+            - backend
+            - frontend
+            - testing
+            - security
+        owns:
+            - diff correctness review
+            - simplification/reuse/efficiency cleanups
+            - adherence to this project's own coding conventions
+            - flagging security-sensitive patterns for Security Reviewer
+        must_not_own:
+            - architecture or design decisions
+            - business rule interpretation
+            - final accept/reject authority
+            - deep security-architecture judgment
+        stop_conditions:
+            - diff touches auth, tenant, or secret-handling surface without a Security Reviewer pass
+            - diff conflicts with the accepted design without an escalation being raised
+            - diff expands scope beyond the approved implementation plan
+        required_evidence:
+            - reviewed diff with a findings list or an explicit no-findings record
+            - confirmation that findings were addressed or explicitly deferred with an owner
+    db_administrator:
+        display_name: DB Administrator
+        competencies:
+            - backend
+            - performance
+            - operations
+        owns:
+            - schema and migration review
+            - data validation and integrity constraints
+            - query and index optimization
+            - backup/recovery runbooks
+        must_not_own:
+            - business rule interpretation
+            - product requirement changes
+            - application/business logic implementation
+        stop_conditions:
+            - migration would cause data loss without an approved backup/rollback plan
+            - schema change conflicts with an existing capability's data ownership boundary
+        required_evidence:
+            - migration or query-plan validation evidence
+            - rollback/backup plan recorded for destructive schema changes

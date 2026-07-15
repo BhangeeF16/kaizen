@@ -1,0 +1,108 @@
+version: 2
+execution_roles: $root/ai-orchestration/manifests/execution-role.manifest.yaml
+stages:
+  - id: planning
+    path: $root/ai-orchestration/stages/planning.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/planning.md
+    purpose: Requirements gathering, PRD-style scope, actors, assumptions, business rules, and acceptance criteria.
+    artifacts:
+      creates_or_updates:
+        - planning.md
+        - requirements
+        - assumptions
+        - open questions
+        - acceptance criteria
+  - id: design
+    path: $root/ai-orchestration/stages/design.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/design.md
+    purpose: Technical design, NFR review, contracts, diagrams, security architecture, and validation strategy.
+    artifacts:
+      creates_or_updates:
+        - design.md
+        - architecture notes
+        - diagrams when required
+        - validation strategy
+  - id: implementation
+    path: $root/ai-orchestration/stages/implementation.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/implementation.md
+    purpose: Execute approved implementation slices with evidence and without scope expansion.
+    artifacts:
+      creates_or_updates:
+        - implementation-plan.md
+        - implementation evidence
+        - changed source or documentation references
+  - id: code_review
+    path: $root/ai-orchestration/stages/code-review.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/code-review.md
+    purpose: Review an implementation diff for correctness, simplification/reuse/efficiency, and security-sensitive patterns before verification.
+    artifacts:
+      creates_or_updates:
+        - code-review.md
+        - findings list or explicit no-findings record
+        - fix confirmations
+  - id: verification
+    path: $root/ai-orchestration/stages/verification.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/verification.md
+    purpose: Prove behavior, documentation validity, security evidence, and failure-path coverage.
+    artifacts:
+      creates_or_updates:
+        - verification.md
+        - test evidence
+        - failure-path evidence
+        - security evidence when applicable
+  - id: acceptance
+    path: $root/ai-orchestration/stages/acceptance.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/acceptance.md
+    purpose: Decide whether a slice is accepted, blocked, or returned for correction.
+    artifacts:
+      creates_or_updates:
+        - acceptance.md
+        - acceptance audit
+        - final decision
+        - residual risks
+  - id: debugging
+    path: $root/ai-orchestration/stages/debugging.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/debugging.md
+    purpose: Reproduce, isolate, fix, and verify failures.
+    artifacts:
+      creates_or_updates:
+        - debugging evidence
+        - reproduction notes
+        - root-cause notes
+        - regression validation
+  - id: documentation
+    path: $root/ai-orchestration/stages/documentation.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/documentation.md
+    purpose: Canonicalize docs, links, manifests, stage state, and vector indexes.
+    artifacts:
+      creates_or_updates:
+        - canonical docs
+        - manifest updates
+        - link validation evidence
+        - vector refresh evidence when needed
+  - id: knowledge_maintenance
+    path: $root/ai-orchestration/stages/knowledge-maintenance.stage.yaml
+    playbook: $root/ai-orchestration/playbooks/knowledge-maintenance.md
+    purpose: Repair drift, taxonomy, manifests, links, retrieval, and generated indexes.
+    artifacts:
+      creates_or_updates:
+        - drift report
+        - repaired manifests and links
+        - generated context validation
+        - retrieval evidence
+allowed_transition_actions:
+  - ask_user_required_question
+  - stop_and_record_blocker
+  - stop_for_manual_approval
+  - stay_on_current_step
+required_transition_keys:
+  - on_pass
+  - on_pass_with_risks
+  - on_score_below_minimum
+  - on_failure
+  - on_blocked
+  - on_material_unknown
+  - on_missing_evidence
+  - on_security_gap
+  - on_docs_drift
+  - on_manual_approval_required

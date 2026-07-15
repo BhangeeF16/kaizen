@@ -1,0 +1,78 @@
+id: documentation
+version: 1
+purpose: Canonicalize docs, links, manifests, stage state, and vector indexes.
+gate_defaults: &gate_defaults
+  minimum_score: 80
+  preferred_score: 90
+  blocking_unknown_action: ask_user_required_question
+transition_defaults: &transition_defaults
+  on_pass:
+    stage: acceptance
+    step: record_outcome
+  on_pass_with_risks:
+    stage: acceptance
+    step: record_outcome
+  on_score_below_minimum:
+    stage: documentation
+    step: canonicalize_documents
+  on_failure:
+    stage: debugging
+    step: reproduce_failure
+  on_blocked:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_material_unknown:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_missing_evidence:
+    stage: documentation
+    step: validate_links_and_metadata
+  on_security_gap:
+    stage: verification
+    step: security_evidence_review
+  on_docs_drift:
+    stage: documentation
+    step: canonicalize_documents
+  on_manual_approval_required:
+    action: stop_for_manual_approval
+steps:
+  - id: canonicalize_documents
+    role: documentation_steward
+    action: update_canonical_owners
+    required_inputs:
+      - changed knowledge
+    required_outputs:
+      - updated canonical docs
+      - updated incoming links
+      - updated manifests when navigation changes
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: validate_links_and_metadata
+    role: documentation_steward
+    action: validate_documentation_integrity
+    required_inputs:
+      - changed docs
+    required_outputs:
+      - front matter validation
+      - metadata validation
+      - link validation
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: refresh_vector_index
+    role: documentation_steward
+    action: refresh_vector_context
+    required_inputs:
+      - meaningful documentation changes
+    required_outputs:
+      - vector refresh output
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: record_documentation_evidence
+    role: documentation_steward
+    action: record_documentation_evidence
+    required_inputs:
+      - validation output
+    required_outputs:
+      - validation evidence in active plan or audit
+    gate: *gate_defaults
+    transitions: *transition_defaults

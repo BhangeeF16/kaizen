@@ -1,0 +1,18 @@
+feature_id: FEAT-EXAMPLE
+stage_registry: $root/ai-orchestration/manifests/stage.manifest.yaml
+current:
+  stage: planning
+  step: gather_requirements
+  role: business_analyst
+status: in_progress
+last_gate:
+  score: 0
+  result: not_started
+  evidence: []
+blocking_questions: []
+assumptions: []
+risks: []
+next:
+  stage: planning
+  step: gather_requirements
+updated_at: 2026-07-03

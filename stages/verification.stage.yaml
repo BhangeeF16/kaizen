@@ -1,0 +1,92 @@
+id: verification
+version: 1
+purpose: Prove behavior, documentation validity, security evidence, and failure-path coverage.
+gate_defaults: &gate_defaults
+  minimum_score: 80
+  preferred_score: 90
+  blocking_unknown_action: ask_user_required_question
+transition_defaults: &transition_defaults
+  on_pass:
+    stage: acceptance
+    step: acceptance_audit
+  on_pass_with_risks:
+    stage: acceptance
+    step: acceptance_audit
+  on_score_below_minimum:
+    stage: implementation
+    step: implementation_review
+  on_failure:
+    stage: debugging
+    step: reproduce_failure
+  on_blocked:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_material_unknown:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_missing_evidence:
+    stage: verification
+    step: test_evidence_review
+  on_security_gap:
+    stage: verification
+    step: security_evidence_review
+  on_docs_drift:
+    stage: documentation
+    step: canonicalize_documents
+  on_manual_approval_required:
+    action: stop_for_manual_approval
+steps:
+  - id: test_evidence_review
+    role: qa_engineer
+    supporting_roles:
+      - db_administrator
+    action: review_test_evidence
+    required_inputs:
+      - implementation evidence
+    required_outputs:
+      - test results
+      - edge cases
+      - failure-path evidence
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: security_evidence_review
+    role: security_reviewer
+    action: review_security_evidence
+    required_inputs:
+      - security-sensitive changes
+    required_outputs:
+      - authorization or tenant validation evidence
+      - residual security risks
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: runtime_evidence_review
+    role: devops_ops
+    action: review_runtime_evidence
+    required_inputs:
+      - runtime validation output
+    required_outputs:
+      - compose or operational evidence
+      - runtime blockers
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: documentation_evidence_review
+    role: documentation_steward
+    action: review_documentation_evidence
+    required_inputs:
+      - changed docs
+    required_outputs:
+      - metadata validation
+      - link validation
+      - vector evidence
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: verification_review
+    role: team_lead
+    action: decide_verification_readiness
+    required_inputs:
+      - verification evidence
+    required_outputs:
+      - verification score
+      - transition decision
+    gate: *gate_defaults
+    transitions: *transition_defaults
