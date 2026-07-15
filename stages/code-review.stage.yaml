@@ -1,0 +1,71 @@
+id: code_review
+version: 1
+purpose: Review an implementation diff for correctness, simplification/reuse/efficiency, and security-sensitive patterns before verification.
+gate_defaults: &gate_defaults
+  minimum_score: 80
+  preferred_score: 90
+  blocking_unknown_action: ask_user_required_question
+transition_defaults: &transition_defaults
+  on_pass:
+    stage: verification
+    step: test_evidence_review
+  on_pass_with_risks:
+    stage: verification
+    step: test_evidence_review
+  on_score_below_minimum:
+    stage: implementation
+    step: implementation_review
+  on_failure:
+    stage: implementation
+    step: implementation_review
+  on_blocked:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_material_unknown:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_missing_evidence:
+    stage: code_review
+    step: diff_review
+  on_security_gap:
+    stage: code_review
+    step: security_pattern_review
+  on_docs_drift:
+    stage: documentation
+    step: canonicalize_documents
+  on_manual_approval_required:
+    action: stop_for_manual_approval
+steps:
+  - id: diff_review
+    role: code_reviewer
+    supporting_roles:
+      - db_administrator
+    action: review_diff_for_correctness_and_simplification
+    required_inputs:
+      - implementation diff
+      - implementation-plan.md
+    required_outputs:
+      - correctness findings or explicit no-findings
+      - simplification/reuse/efficiency notes
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: security_pattern_review
+    role: security_reviewer
+    action: review_diff_for_security_patterns
+    required_inputs:
+      - security-sensitive changes
+    required_outputs:
+      - security-sensitive findings or explicit no-findings
+    gate: *gate_defaults
+    transitions: *transition_defaults
+  - id: review_disposition
+    role: team_lead
+    action: decide_code_review_readiness
+    required_inputs:
+      - code review findings
+    required_outputs:
+      - code review score
+      - transition decision
+      - confirmation findings were addressed or explicitly deferred with an owner
+    gate: *gate_defaults
+    transitions: *transition_defaults

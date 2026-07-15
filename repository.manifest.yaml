@@ -1,0 +1,80 @@
+version: 1
+source_aliases:
+  local_resolver:
+    path: .agent/source.manifest.local.yaml
+    required: false
+    tracked: false
+    meaning: optional local mapping from logical source aliases to machine-specific folders
+  backend:
+    alias: "@backend"
+    meaning: backend source root
+  frontend:
+    alias: "@frontend"
+    meaning: frontend source root
+  product-knowledge:
+    alias: "@product-knowledge"
+    meaning: product-knowledge from knowledge-base root
+  instructions:
+    alias: "@instructions"
+    meaning: ai-orchestration from knowledge-base root
+entry:
+  readme: $root/README.md
+  agents: $root/AGENTS.md
+  repository_manifest: $root/repository.manifest.yaml
+  process_manifest: $root/ai-orchestration/manifests/process.manifest.yaml
+  stage_manifest: $root/ai-orchestration/manifests/stage.manifest.yaml
+ai_orchestration:
+  index: $root/ai-orchestration/README.md
+  knowledge_map: $root/ai-orchestration/README.md
+  context_map: $root/ai-orchestration/README.md
+  dependency_map: $root/ai-orchestration/README.md
+  role_profiles: $root/ai-orchestration/README.md
+  retrieval_strategy: $root/ai-orchestration/README.md
+  standards: $root/ai-orchestration/standards/README.md
+  documentation_standard: $root/ai-orchestration/standards/documentation-standard.md
+  playbooks: $root/ai-orchestration/playbooks/
+  playbooks_index: $root/ai-orchestration/playbooks/README.md
+  processes: $root/ai-orchestration/processes/
+  processes_index: $root/ai-orchestration/processes/README.md
+  templates: $root/ai-orchestration/templates/
+  competencies: $root/ai-orchestration/competencies/
+manifests:
+  repository: $root/repository.manifest.yaml
+  process: $root/ai-orchestration/manifests/process.manifest.yaml
+  stage: $root/ai-orchestration/manifests/stage.manifest.yaml
+  execution_roles: $root/ai-orchestration/manifests/execution-role.manifest.yaml
+processes:
+  root: $root/ai-orchestration/processes/
+  index: $root/ai-orchestration/processes/README.md
+  development: $root/ai-orchestration/processes/development.process.yaml
+  bug_fix: $root/ai-orchestration/processes/bug-fix.process.yaml
+  discovery: $root/ai-orchestration/processes/discovery.process.yaml
+  documentation: $root/ai-orchestration/processes/documentation.process.yaml
+  verification: $root/ai-orchestration/processes/verification.process.yaml
+  knowledge_update: $root/ai-orchestration/processes/knowledge-update.process.yaml
+stages:
+  root: $root/ai-orchestration/stages/
+  index: $root/ai-orchestration/stages/README.md
+  planning: $root/ai-orchestration/stages/planning.stage.yaml
+  design: $root/ai-orchestration/stages/design.stage.yaml
+  implementation: $root/ai-orchestration/stages/implementation.stage.yaml
+  verification: $root/ai-orchestration/stages/verification.stage.yaml
+  acceptance: $root/ai-orchestration/stages/acceptance.stage.yaml
+  debugging: $root/ai-orchestration/stages/debugging.stage.yaml
+  documentation: $root/ai-orchestration/stages/documentation.stage.yaml
+  knowledge_maintenance: $root/ai-orchestration/stages/knowledge-maintenance.stage.yaml
+competencies:
+  index: $root/ai-orchestration/competencies/README.md
+  architecture: $root/ai-orchestration/competencies/architecture.md
+  backend: $root/ai-orchestration/competencies/backend.md
+  frontend: $root/ai-orchestration/competencies/frontend.md
+  testing: $root/ai-orchestration/competencies/testing.md
+  security: $root/ai-orchestration/competencies/security.md
+  documentation: $root/ai-orchestration/competencies/documentation.md
+  business_analysis: $root/ai-orchestration/competencies/business-analysis.md
+  operations: $root/ai-orchestration/competencies/operations.md
+  performance: $root/ai-orchestration/competencies/performance.md
+  ux: $root/ai-orchestration/competencies/ux.md
+quality_gates:
+  documentation_standard: $root/ai-orchestration/standards/documentation-standard.md
+  acceptance_audit: $root/ai-orchestration/playbooks/acceptance.md

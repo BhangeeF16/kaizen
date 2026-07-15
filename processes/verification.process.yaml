@@ -1,0 +1,24 @@
+id: verification
+version: 1
+applies_to:
+  - feature
+  - bug
+  - documentation_area
+purpose: Prove existing work with tests, documentation checks, manifest checks, and acceptance evidence.
+entry:
+  stage: verification
+  step: test_evidence_review
+stages:
+  - id: verification
+  - id: acceptance
+  - id: knowledge_maintenance
+completion:
+  status: completed
+  requires:
+    - verification evidence recorded
+    - acceptance result recorded
+    - residual risks recorded
+stop_conditions:
+  - required evidence is missing
+  - verification target does not resolve uniquely
+  - security-sensitive behavior lacks negative validation

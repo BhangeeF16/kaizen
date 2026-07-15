@@ -1,0 +1,23 @@
+id: documentation
+version: 1
+applies_to:
+  - feature
+  - documentation_area
+purpose: Canonicalize documents, manifests, links, state, and vector context.
+entry:
+  stage: documentation
+  step: canonicalize_documents
+stages:
+  - id: documentation
+  - id: knowledge_maintenance
+  - id: acceptance
+completion:
+  status: completed
+  requires:
+    - documentation validation evidence recorded
+    - manifest path validation recorded when manifests changed
+    - vector refresh evidence recorded when meaningful docs changed
+stop_conditions:
+  - canonical owner cannot be determined
+  - active links would point to missing paths
+  - generated context cannot be refreshed when required
