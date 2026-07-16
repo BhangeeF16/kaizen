@@ -94,5 +94,5 @@ Stop and do not accept the change if:
 - a change recreates a documentation `archive/` directory without an approved plan
 - quick-load files direct agents to removed or stale summary documents as current truth
 - a design with async messaging, orchestration, authorization evaluation, external provider delivery, or multi-service state changes lacks both a Mermaid sequence diagram and a written exception
-- process-state evidence is stale after a process transition
+- a state record was edited outside `orchestrate transition` (detected by `orchestrate state check`)
 - a stage blocker or material unknown is unresolved

@@ -1,7 +1,6 @@
 version: 1
 stage_registry: $root/manifests/stage.manifest.yaml
 execution_roles: $root/manifests/execution-role.manifest.yaml
-process_state_template: $root/templates/process-state-template.yaml
 processes_root: $root/processes/
 target_types:
   - id: feature
@@ -38,7 +37,7 @@ invocations:
       feature: knowledge_update
       documentation_area: knowledge_update
 state_rules:
-  schema_owner: $root/templates/process-state-template.yaml
+  schema_owner: $root/tooling/orchestrate/src/orchestrate/schemas/process-state.schema.json
   update_required_with_transition: true
 processes:
   - id: development
