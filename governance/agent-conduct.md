@@ -27,7 +27,7 @@ Ask a clarifying question through your environment's clarification mechanism whe
 
 ## Sub-agents Instance Per Role
 
-When the conductor (`tooling/orchestrate/`) runs a step via `orchestrate run-step`, this is a mechanical fact rather than a guideline to follow: every node is a fresh, isolated Claude Code session containing only its assembled mission envelope (role identity, competencies, step contract) — there is no shared context between steps to leak.
+When the conductor (`tooling/orchestrate/`) runs a step via `orchestrate run-step`, this is a mechanical fact rather than a guideline to follow: every node is a fresh, isolated Agent session containing only its assembled mission envelope (role identity, competencies, step contract) — there is no shared context between steps to leak.
 
 In an interactive session without the conductor, apply the same discipline by hand: whenever a different execution role (see [Execution Role Manifest](../manifests/execution-role.manifest.yaml)) is assigned, instantiate a new, isolated sub-agent for that role or step rather than continuing in the same context, and track its progress via tasks in the active implementation plan.
 
