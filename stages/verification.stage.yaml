@@ -1,11 +1,11 @@
 id: verification
 version: 1
 purpose: Prove behavior, documentation validity, security evidence, and failure-path coverage.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: acceptance
     step: acceptance_audit
@@ -47,8 +47,6 @@ steps:
       - test results
       - edge cases
       - failure-path evidence
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: security_evidence_review
     role: security_reviewer
     action: review_security_evidence
@@ -57,8 +55,6 @@ steps:
     required_outputs:
       - authorization or tenant validation evidence
       - residual security risks
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: runtime_evidence_review
     role: devops_ops
     action: review_runtime_evidence
@@ -67,8 +63,6 @@ steps:
     required_outputs:
       - compose or operational evidence
       - runtime blockers
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: documentation_evidence_review
     role: documentation_steward
     action: review_documentation_evidence
@@ -78,8 +72,6 @@ steps:
       - metadata validation
       - link validation
       - vector evidence
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: verification_review
     role: team_lead
     action: decide_verification_readiness
@@ -88,5 +80,3 @@ steps:
     required_outputs:
       - verification score
       - transition decision
-    gate: *gate_defaults
-    transitions: *transition_defaults

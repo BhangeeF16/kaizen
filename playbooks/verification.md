@@ -17,7 +17,7 @@ related:
   - $root/competencies/testing.md
   - $root/competencies/security.md
   - $root/governance/quality-gates.md
-last_updated: 2026-07-03
+last_updated: 2026-07-16
 ---
 
 # Verification Playbook
@@ -32,7 +32,7 @@ Verification proves behavior, failure paths, documentation validity, security ch
 
 ## The Where
 
-Verification evidence belongs in the active implementation plan, stage-state file, validation audit, or feature evidence section.
+Verification evidence belongs in the active implementation plan, validation audit, or feature evidence section.
 
 ## The Who
 
@@ -55,7 +55,6 @@ Load `verification.stage.yaml`, run the narrowest meaningful tests first, then b
 - Smoke evidence.
 - Metadata/link/manifest validation results.
 - Failure analysis when checks fail.
-- Stage-state update.
 
 ## Todo List
 

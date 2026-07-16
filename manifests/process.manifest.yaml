@@ -1,7 +1,7 @@
 version: 1
 stage_registry: $root/manifests/stage.manifest.yaml
 execution_roles: $root/manifests/execution-role.manifest.yaml
-process_state_template: $root/processes/process-state-template.yaml
+process_state_template: $root/templates/process-state-template.yaml
 processes_root: $root/processes/
 target_types:
   - id: feature
@@ -37,39 +37,9 @@ invocations:
     targets:
       feature: knowledge_update
       documentation_area: knowledge_update
-resolution_rules:
-  feature_code_format: two_digit_group_plus_letter
-  accepted_feature_aliases:
-    - feature XXA
-    - feature-XXA
-    - XXA when prompt context explicitly requests a feature
-  zero_matches: ask_user_required_question
-  multiple_matches: ask_user_required_question
-  completed_target_default: ask_before_rerun
 state_rules:
-  schema_owner: $root/processes/process-state-template.yaml
+  schema_owner: $root/templates/process-state-template.yaml
   update_required_with_transition: true
-tool_policy:
-  local_docs: required
-  source_code: when_implementation_or_verification_requires_it
-  browser: when_ui_or_external_runtime_inspection_is_required
-  web: when_current_external_information_is_required
-  skills:
-    exec-plans: when_authoring_or_executing_an_ExecPlan
-    architecture: when_design_stage_runs_or_a_change_crosses_capability_broker_or_auth_boundaries
-    business-analysis: when_planning_stage_runs_or_a_requirement_or_business_rule_needs_scoping
-    backend: when_backend_implementation_or_review_touches_api_persistence_or_broker_behavior
-    frontend: when_frontend_implementation_or_review_touches_ui_flow_or_client_state
-    testing: when_test_plan_acceptance_evidence_or_regression_scope_is_defined
-    security: when_auth_tenant_secret_or_permission_surfaces_change
-    operations: when_runtime_compose_or_broker_health_changes
-    performance: when_query_shape_index_or_broker_throughput_changes
-    documentation: when_documentation_or_knowledge_maintenance_stage_runs
-    ux: when_user_journey_or_role_specific_workspace_design_is_needed
-    code-review: when_code_review_stage_runs
-  mcp:
-    github: when_issue_pr_or_remote_repo_context_is_required
-    browser: when_interactive_web_validation_is_required
 processes:
   - id: development
     path: $root/processes/development.process.yaml

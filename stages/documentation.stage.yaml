@@ -1,11 +1,11 @@
 id: documentation
 version: 1
-purpose: Canonicalize docs, links, manifests, stage state, and vector indexes.
-gate_defaults: &gate_defaults
+purpose: Canonicalize docs, links, manifests, and vector indexes.
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: acceptance
     step: record_outcome
@@ -45,8 +45,6 @@ steps:
       - updated canonical docs
       - updated incoming links
       - updated manifests when navigation changes
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: validate_links_and_metadata
     role: documentation_steward
     action: validate_documentation_integrity
@@ -56,8 +54,6 @@ steps:
       - front matter validation
       - metadata validation
       - link validation
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: refresh_vector_index
     role: documentation_steward
     action: refresh_vector_context
@@ -65,8 +61,6 @@ steps:
       - meaningful documentation changes
     required_outputs:
       - vector refresh output
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: record_documentation_evidence
     role: documentation_steward
     action: record_documentation_evidence
@@ -74,5 +68,3 @@ steps:
       - validation output
     required_outputs:
       - validation evidence in active plan or audit
-    gate: *gate_defaults
-    transitions: *transition_defaults

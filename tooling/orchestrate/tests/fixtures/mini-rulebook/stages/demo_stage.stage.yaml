@@ -1,0 +1,57 @@
+id: demo_stage
+version: 1
+purpose: Demo stage for fixture testing.
+gate_defaults:
+  minimum_score: 80
+  preferred_score: 90
+  blocking_unknown_action: ask_user_required_question
+transition_defaults:
+  on_pass:
+    stage: demo_stage
+    step: step_two
+  on_pass_with_risks:
+    stage: demo_stage
+    step: step_two
+  on_score_below_minimum:
+    stage: demo_stage
+    step: step_one
+  on_failure:
+    stage: demo_stage
+    step: step_one
+  on_blocked:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_material_unknown:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_missing_evidence:
+    stage: demo_stage
+    step: step_one
+  on_security_gap:
+    stage: demo_stage
+    step: step_one
+  on_docs_drift:
+    stage: demo_stage
+    step: step_one
+  on_manual_approval_required:
+    action: stop_for_manual_approval
+steps:
+  - id: step_one
+    role: demo_role
+    action: do_step_one
+    required_inputs:
+      - demo input
+    required_outputs:
+      - demo.md
+  - id: step_two
+    role: demo_role
+    action: do_step_two
+    required_inputs:
+      - demo.md
+    required_outputs:
+      - demo evidence
+    transitions:
+      on_pass:
+        action: stop_for_manual_approval
+      on_pass_with_risks:
+        action: stop_for_manual_approval

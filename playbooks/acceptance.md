@@ -15,7 +15,7 @@ depends_on:
 related:
   - $root/governance/quality-gates.md
   - $root/AGENTS.md
-last_updated: 2026-07-03
+last_updated: 2026-07-16
 ---
 
 # Acceptance Playbook
@@ -44,7 +44,6 @@ Load `acceptance.stage.yaml`, review evidence, separate facts from assumptions, 
 
 - Verification evidence.
 - Implementation plan evidence.
-- Stage state.
 - User acceptance criteria.
 
 ## Outputs
@@ -60,7 +59,7 @@ Load `acceptance.stage.yaml`, review evidence, separate facts from assumptions, 
 - Confirm scope was completed.
 - Confirm validation evidence is enough.
 - Audit assumptions and edge cases.
-- Confirm docs and stage state are updated.
+- Confirm docs and target state are updated.
 - Decide accepted, blocked, or return-to-step.
 
 ## Not Todo List

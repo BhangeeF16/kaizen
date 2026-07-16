@@ -15,7 +15,7 @@ depends_on:
 related:
   - $root/standards/documentation-standard.md
   - $root/competencies/documentation.md
-last_updated: 2026-07-06
+last_updated: 2026-07-16
 ---
 
 # Documentation Playbook
@@ -26,7 +26,7 @@ Use this playbook when the current stage is `documentation`.
 
 ## The What
 
-Documentation updates canonical knowledge objects, links, metadata, manifests, stage state, and generated indexes after product or architecture changes.
+Documentation updates canonical knowledge objects, links, metadata, manifests, and generated indexes after product or architecture changes.
 
 ## The Where
 
@@ -45,14 +45,12 @@ Load `documentation.stage.yaml`, update canonical owners first, repair links, up
 - Completed implementation or design change.
 - Canonical ownership map.
 - Documentation standard.
-- Current stage state.
 
 ## Outputs
 
 - Updated knowledge objects.
 - Valid links and metadata.
 - Updated manifests.
-- Updated stage state.
 - Refreshed vector indexes when meaningful.
 
 ## Todo List

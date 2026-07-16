@@ -12,7 +12,7 @@ depends_on:
   - $root/manifests/stage.manifest.yaml
 related:
   - $root/AGENTS.md
-last_updated: 2026-07-15
+last_updated: 2026-07-16
 ---
 
 # Competencies
@@ -36,6 +36,7 @@ Execution role composition is defined in `execution-role.manifest.yaml`. Compete
 - [performance](performance.md): backend/runtime performance risk, database indexes, broker throughput, and smoke bottlenecks.
 - [ux](ux.md): role-aware journeys, current-user/self-service flows, operational usability, and future UI discovery.
 - [visual-design](visual-design.md): design tokens, color palette, typography, iconography, style guides, wireframes, and prototypes for the UI capability.
+- [delivery-governance](delivery-governance.md): the README `## Status` block contract, `process-state.yaml` authority, and the transition journal.
 
 ## Standard Sections
 

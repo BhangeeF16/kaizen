@@ -16,7 +16,7 @@ related:
   - $root/repository.manifest.yaml
   - $root/README.md
   - $root/vector/README.md
-last_updated: 2026-07-03
+last_updated: 2026-07-16
 ---
 
 # Knowledge Maintenance Playbook
@@ -54,7 +54,6 @@ Load `knowledge-maintenance.stage.yaml`, scan first, classify findings, update c
 - Repaired links, metadata, manifests, and indexes.
 - Updated knowledge maps.
 - Validation evidence.
-- Stage-state update.
 
 ## Todo List
 

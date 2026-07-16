@@ -13,7 +13,7 @@ depends_on:
   - $root/AGENTS.md
 related:
   - $root/README.md
-last_updated: 2026-07-03
+last_updated: 2026-07-16
 ---
 
 # Architecture Competency
@@ -29,7 +29,7 @@ Load this for:
 - Functional feasibility review without taking ownership of business truth.
 - Nonfunctional requirement review and tradeoff decisions.
 - Integration design across capabilities, brokers, or external providers.
-- Kafka/RabbitMQ, outbox, inbox, replay, DLQ, orchestration, or stage-state design.
+- Kafka/RabbitMQ, outbox, inbox, replay, DLQ, or orchestration design.
 - Minimal API host and shared `Platform.Hosting` convention changes.
 - Database ownership, migration, cross-capability read, or reporting design.
 - ADR, technical design, component diagram, deployment diagram, data-flow diagram, and sequence diagram review.

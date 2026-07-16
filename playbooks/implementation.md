@@ -18,7 +18,7 @@ related:
   - $root/competencies/backend.md
   - $root/competencies/frontend.md
   - $root/competencies/testing.md
-last_updated: 2026-07-06
+last_updated: 2026-07-16
 ---
 
 # Implementation Playbook
@@ -33,7 +33,7 @@ Implementation executes an approved design and implementation plan without expan
 
 ## The Where
 
-Work happens in source code, feature documents, stage-state files, tests, and implementation evidence sections.
+Work happens in source code, feature documents, tests, and implementation evidence sections.
 
 ## The Who
 
@@ -49,7 +49,6 @@ When a process run is active, update the target README's `## Status` block along
 
 - Approved planning and design outputs.
 - Implementation plan.
-- Current stage state.
 - Relevant source-code context.
 
 ## Outputs
@@ -57,7 +56,6 @@ When a process run is active, update the target README's `## Status` block along
 - Code or documentation changes.
 - Tests or validation scripts.
 - Evidence in the implementation plan.
-- Updated stage state.
 
 ## Todo List
 
@@ -79,7 +77,6 @@ When a process run is active, update the target README's `## Status` block along
 - Changed files match the approved scope.
 - Tests or validation commands prove the change.
 - Documentation drift is corrected.
-- Stage state reflects the current step and score.
 
 ## Stop Conditions
 

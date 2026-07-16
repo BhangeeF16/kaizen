@@ -1,11 +1,11 @@
 id: acceptance
 version: 1
 purpose: Decide whether a slice is accepted, blocked, or returned for correction.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: knowledge_maintenance
     step: detect_drift
@@ -48,8 +48,6 @@ steps:
       - edge cases
       - validation checklist
       - residual risks
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: final_decision
     role: team_lead
     action: issue_acceptance_decision
@@ -58,8 +56,6 @@ steps:
     required_outputs:
       - accepted, blocked, or returned decision
       - outstanding questions
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: record_outcome
     role: documentation_steward
     action: record_acceptance_outcome
@@ -67,7 +63,4 @@ steps:
       - final decision
     required_outputs:
       - updated feature status
-      - updated stage state
       - evidence links
-    gate: *gate_defaults
-    transitions: *transition_defaults

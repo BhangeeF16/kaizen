@@ -18,7 +18,7 @@ related:
   - $root/manifests/execution-role.manifest.yaml
   - $root/competencies/architecture.md
   - $root/competencies/security.md
-last_updated: 2026-07-15
+last_updated: 2026-07-16
 ---
 
 # Design Playbook
@@ -67,7 +67,6 @@ When a process run is active, update the target README's `## Status` block along
 - Sequence/component/deployment diagrams where useful.
 - Every promoted requirement's lifecycle status finalized from `Requirements` to `Approved`.
 - Validation strategy.
-- Stage-state update.
 - `design-system.md` created or updated (UI-bearing capabilities only), with recorded HITL approval.
 
 ## Todo List

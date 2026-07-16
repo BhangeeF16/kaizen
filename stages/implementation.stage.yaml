@@ -1,11 +1,11 @@
 id: implementation
 version: 1
 purpose: Execute approved implementation slices with evidence and without scope expansion.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: verification
     step: test_evidence_review
@@ -46,8 +46,6 @@ steps:
       - prerequisites
       - validation gate
       - stop conditions
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: backend_implementation
     role: backend_developer
     supporting_roles:
@@ -58,8 +56,6 @@ steps:
     required_outputs:
       - source or documentation changes
       - targeted backend validation
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: frontend_implementation
     role: frontend_developer
     action: implement_frontend_slice
@@ -68,8 +64,6 @@ steps:
     required_outputs:
       - UI/API contract mapping
       - visual or browser validation
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: security_review
     role: security_reviewer
     action: review_changed_security_surface
@@ -78,8 +72,6 @@ steps:
     required_outputs:
       - applicable OWASP/OpenSSF/SBOM/security evidence
       - security residual risk statement
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: runtime_validation
     role: devops_ops
     action: validate_runtime
@@ -88,19 +80,15 @@ steps:
     required_outputs:
       - runtime validation evidence
       - operational risk notes
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: documentation_update
     role: documentation_steward
     action: update_canonical_docs
     required_inputs:
-      - changed behavior or stage state
+      - changed behavior
     required_outputs:
       - updated docs
       - updated manifests
       - vector refresh when needed
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: implementation_review
     role: team_lead
     action: review_implementation_evidence
@@ -109,5 +97,3 @@ steps:
     required_outputs:
       - go to verification decision
       - residual risks
-    gate: *gate_defaults
-    transitions: *transition_defaults

@@ -1,11 +1,11 @@
 id: code_review
 version: 1
 purpose: Review an implementation diff for correctness, simplification/reuse/efficiency, and security-sensitive patterns before verification.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: verification
     step: test_evidence_review
@@ -47,8 +47,6 @@ steps:
     required_outputs:
       - correctness findings or explicit no-findings
       - simplification/reuse/efficiency notes
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: security_pattern_review
     role: security_reviewer
     action: review_diff_for_security_patterns
@@ -56,8 +54,6 @@ steps:
       - security-sensitive changes
     required_outputs:
       - security-sensitive findings or explicit no-findings
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: review_disposition
     role: team_lead
     action: decide_code_review_readiness
@@ -67,5 +63,3 @@ steps:
       - code review score
       - transition decision
       - confirmation findings were addressed or explicitly deferred with an owner
-    gate: *gate_defaults
-    transitions: *transition_defaults

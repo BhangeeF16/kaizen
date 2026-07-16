@@ -1,11 +1,11 @@
 id: knowledge_maintenance
 version: 1
 purpose: Repair drift, taxonomy, manifests, links, retrieval, and generated indexes.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: acceptance
     step: record_outcome
@@ -46,8 +46,6 @@ steps:
     required_outputs:
       - drift report
       - canonical fact sync check
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: repair_manifest_and_links
     role: documentation_steward
     action: repair_manifest_and_links
@@ -56,8 +54,6 @@ steps:
     required_outputs:
       - updated manifests
       - repaired links
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: refresh_generated_context
     role: devops_ops
     action: refresh_generated_context
@@ -66,8 +62,6 @@ steps:
     required_outputs:
       - generated index validation
       - vector refresh output
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: record_maintenance_evidence
     role: documentation_steward
     action: record_maintenance_evidence
@@ -75,5 +69,3 @@ steps:
       - maintenance validation output
     required_outputs:
       - evidence in active plan or audit
-    gate: *gate_defaults
-    transitions: *transition_defaults

@@ -1,11 +1,11 @@
 id: planning
 version: 1
 purpose: Requirements gathering, PRD-style scope, actors, assumptions, business rules, functional-security needs, and acceptance criteria.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: design
     step: technical_design
@@ -52,8 +52,6 @@ steps:
       - identify actors and protected actions
       - identify tenant and resource scope
       - identify abuse cases for sensitive workflows
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: planning_security_scope
     role: security_reviewer
     action: review_functional_security_scope
@@ -63,8 +61,6 @@ steps:
       - security-sensitive actors and actions
       - abuse cases
       - access assumptions
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: resolve_open_questions
     role: business_analyst
     action: ask_required_question_and_record_answer
@@ -73,8 +69,6 @@ steps:
     required_outputs:
       - answered question recorded in planning.md (interactively with the user and in writing) and blocking_questions cleared in the target README's Status block
       - every requirement-register row moved from questioned to resolved
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: promote_to_product_knowledge
     role: business_analyst
     supporting_roles:
@@ -86,8 +80,6 @@ steps:
       - a created or updated file in the destination canonical folder (business-rules/, decisions/, capabilities/, user-stories/, architecture/) for every resolved row, written with lifecycle status `Requirements` (draft) — not `Approved`
       - the destination folder's README index updated to list the new/changed entry
       - requirement-register rows marked promoted with a link to the filed document
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: planning_review
     role: team_lead
     action: score_planning_readiness
@@ -98,5 +90,3 @@ steps:
       - readiness score
       - transition decision
       - residual risks
-    gate: *gate_defaults
-    transitions: *transition_defaults

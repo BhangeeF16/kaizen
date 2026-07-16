@@ -1,11 +1,6 @@
 version: 1
 ai_orchestration:
   index: $root/README.md
-  knowledge_map: $root/README.md
-  context_map: $root/README.md
-  dependency_map: $root/README.md
-  role_profiles: $root/README.md
-  retrieval_strategy: $root/README.md
   standards: $root/standards/README.md
   documentation_standard: $root/standards/documentation-standard.md
   exec_plans_standard: $root/standards/exec-plans-standard.md
@@ -13,6 +8,8 @@ ai_orchestration:
   playbooks_index: $root/playbooks/README.md
   processes: $root/processes/
   processes_index: $root/processes/README.md
+  stages: $root/stages/
+  stages_index: $root/stages/README.md
   templates: $root/templates/
   competencies: $root/competencies/
   scripts: $root/scripts/
@@ -24,39 +21,6 @@ manifests:
   process: $root/manifests/process.manifest.yaml
   stage: $root/manifests/stage.manifest.yaml
   execution_roles: $root/manifests/execution-role.manifest.yaml
-processes:
-  root: $root/processes/
-  index: $root/processes/README.md
-  development: $root/processes/development.process.yaml
-  bug_fix: $root/processes/bug-fix.process.yaml
-  discovery: $root/processes/discovery.process.yaml
-  documentation: $root/processes/documentation.process.yaml
-  verification: $root/processes/verification.process.yaml
-  knowledge_update: $root/processes/knowledge-update.process.yaml
-stages:
-  root: $root/stages/
-  index: $root/stages/README.md
-  planning: $root/stages/planning.stage.yaml
-  design: $root/stages/design.stage.yaml
-  implementation: $root/stages/implementation.stage.yaml
-  code_review: $root/stages/code-review.stage.yaml
-  verification: $root/stages/verification.stage.yaml
-  acceptance: $root/stages/acceptance.stage.yaml
-  debugging: $root/stages/debugging.stage.yaml
-  documentation: $root/stages/documentation.stage.yaml
-  knowledge_maintenance: $root/stages/knowledge-maintenance.stage.yaml
-competencies:
-  index: $root/competencies/README.md
-  architecture: $root/competencies/architecture.md
-  backend: $root/competencies/backend.md
-  frontend: $root/competencies/frontend.md
-  testing: $root/competencies/testing.md
-  security: $root/competencies/security.md
-  documentation: $root/competencies/documentation.md
-  business_analysis: $root/competencies/business-analysis.md
-  operations: $root/competencies/operations.md
-  performance: $root/competencies/performance.md
-  ux: $root/competencies/ux.md
 quality_gates:
   documentation_standard: $root/standards/documentation-standard.md
   exec_plans_standard: $root/standards/exec-plans-standard.md

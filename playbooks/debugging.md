@@ -16,7 +16,7 @@ related:
   - $root/competencies/backend.md
   - $root/competencies/testing.md
   - $root/competencies/operations.md
-last_updated: 2026-07-03
+last_updated: 2026-07-16
 ---
 
 # Debugging Playbook
@@ -31,7 +31,7 @@ Debugging reproduces a failure, isolates the cause, applies the smallest correct
 
 ## The Where
 
-Debugging evidence belongs in the active implementation plan, validation audit, issue notes, or feature stage-state file.
+Debugging evidence belongs in the active implementation plan, validation audit, or issue notes.
 
 ## The Who
 
@@ -54,7 +54,6 @@ Load `debugging.stage.yaml`, reproduce first, form one hypothesis at a time, tes
 - Root cause or narrowed cause.
 - Minimal fix.
 - Regression validation.
-- Stage-state update.
 
 ## Todo List
 

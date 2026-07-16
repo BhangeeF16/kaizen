@@ -16,7 +16,7 @@ depends_on:
 related:
   - README.md
   - scripts/README.md
-last_updated: 2026-07-15
+last_updated: 2026-07-16
 ---
 
 # AI Orchestration Agent Operating System
@@ -36,7 +36,7 @@ Prioritize correctness, evidence, and repository truth over agreement. Challenge
 3. Read [Repository Manifest](repository.manifest.yaml) for the machine-readable location registry.
 4. If the user asks to develop, fix, discover, document, verify, continue, or otherwise run work against a target, read [Process Manifest](manifests/process.manifest.yaml) as the execution entrypoint.
 5. Resolve the target type and target path from the process manifest rules.
-6. Read the target's own `README.md` `## Status` block before choosing the next stage — see [Delivery Governance](.claude/skills/delivery-governance/SKILL.md).
+6. Read the target's own `README.md` `## Status` block before choosing the next stage — see [Delivery Governance](competencies/delivery-governance.md).
 7. Read [Stage Manifest](manifests/stage.manifest.yaml) as the stage registry and artifact contract.
 8. If the task belongs to a feature folder, read that feature's README `## Status` block when present.
 9. Load the current stage YAML from [Stage Definitions](stages/README.md).
@@ -68,7 +68,7 @@ Stage YAML under [Stage Definitions](stages/README.md) is canonical for orchestr
 
 Use [Process Manifest](manifests/process.manifest.yaml) to select processes and resolve feature, bug, or documentation targets. Use [Stage Manifest](manifests/stage.manifest.yaml) and [Stage](stages/README.md) (`stages/*.stage.yaml`) only after the process and target are known.
 
-Use the target's own README.md `## Status` block as current stage/step/role memory, per [Delivery Governance](.claude/skills/delivery-governance/SKILL.md). If a `process-state.yaml` or `stage-state.yaml` file is present, treat it only as supplementary — the README `## Status` block is authoritative, and a disagreement between them means the state is stale and the work routes to the documentation stage before advancing.
+Use the target's own README.md `## Status` block as current stage/step/role memory, per [Delivery Governance](competencies/delivery-governance.md). If a `process-state.yaml` file is present, treat it only as supplementary — the README `## Status` block is authoritative, and a disagreement between them means the state is stale and the work routes to the documentation stage before advancing.
 
 Use the target's README `## Status` block as the current-state memory for active feature work. Do not rely on chat history when it exists.
 

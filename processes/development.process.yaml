@@ -19,7 +19,6 @@ completion:
   requires:
     - acceptance result recorded
     - process-state.yaml updated
-    - stage-state.yaml updated when stage execution occurred
     - documentation validation evidence recorded
 stop_conditions:
   - target feature does not resolve uniquely

@@ -1,11 +1,11 @@
 id: design
 version: 1
 purpose: Technical design, NFR review, contracts, diagrams, security architecture, and validation strategy.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: implementation
     step: kickoff_readiness
@@ -45,9 +45,7 @@ steps:
     required_outputs:
       - Solution-Architect open questions recorded in design.md (technical/architectural gaps the Business Analyst would not have surfaced — ownership, integration boundary, NFR feasibility, contradiction with an existing ADR/BR)
       - every recorded question answered interactively with the user and in writing, or an explicit statement that none were raised
-    gate: *gate_defaults
     transitions:
-      <<: *transition_defaults
       on_score_below_minimum:
         stage: design
         step: clarify_requirements
@@ -64,9 +62,7 @@ steps:
       - each promoted document's lifecycle status flipped from `Requirements` (draft) to `Approved`
       - requirement-register rows marked finalized
       - target README's `## Status` block Result set to pass or pass_with_risks, with Blocking Questions confirmed empty
-    gate: *gate_defaults
     transitions:
-      <<: *transition_defaults
       on_score_below_minimum:
         stage: design
         step: clarify_requirements
@@ -82,9 +78,7 @@ steps:
     required_outputs:
       - design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, and Figma file link
       - wireframe index mapping each in-scope screen to its Figma wireframe node/link
-    gate: *gate_defaults
     transitions:
-      <<: *transition_defaults
       on_pass:
         action: stop_for_manual_approval
       on_pass_with_risks:
@@ -101,8 +95,6 @@ steps:
     required_outputs:
       - high-fidelity Figma prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
       - mock/API-gap annotations for any screen designed ahead of its backend contract
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: technical_design
     role: solution_architect
     supporting_roles:
@@ -121,8 +113,6 @@ steps:
       - auth_boundary_review
       - tenant_isolation_review
       - owasp_asvs_mapping
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: security_architecture_review
     role: security_reviewer
     action: review_security_architecture
@@ -132,8 +122,6 @@ steps:
       - security NFR evidence
       - tenant and auth boundary review
       - security gaps
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: testability_review
     role: qa_engineer
     action: review_testability
@@ -143,8 +131,6 @@ steps:
       - testability notes
       - failure-path coverage
       - validation strategy
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: delivery_slice
     role: team_lead
     action: define_delivery_slice
@@ -155,8 +141,6 @@ steps:
       - smallest useful implementation slice
       - stop conditions
       - readiness score
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: design_review
     role: team_lead
     action: decide_design_readiness
@@ -167,5 +151,3 @@ steps:
       - design readiness decision
       - residual risks
       - next implementation step
-    gate: *gate_defaults
-    transitions: *transition_defaults
