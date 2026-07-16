@@ -50,6 +50,8 @@ steps:
       - demo.md
     required_outputs:
       - demo evidence
+    security_checks:
+      - demo security check
     transitions:
       on_pass:
         action: stop_for_manual_approval
