@@ -34,10 +34,6 @@ Code review reviews an implementation diff — after implementation, before veri
 
 Code-review evidence belongs in the active implementation plan or a review notes section.
 
-## The Who
-
-Primary role: Code Reviewer. Supporting role: Security Reviewer, required whenever the diff touches authentication, authorization, tenant isolation, secrets, or external-provider integration. Final disposition: Team Lead.
-
 ## The How
 
 Load `code-review.stage.yaml`. Review the diff against the implementation plan it claims to satisfy, not against an idealized rewrite. Flag findings with a concrete failure scenario, not a stylistic preference. Route anything with security impact to the Security Reviewer rather than adjudicating it as a correctness finding.
@@ -55,33 +51,12 @@ Load `code-review.stage.yaml`. Review the diff against the implementation plan i
 - Security-sensitive findings from the Security Reviewer, or an explicit no-findings record, when the diff is security-sensitive.
 - Confirmation that findings were addressed, or explicitly deferred with a named owner.
 
-## Todo List
-
-- Diff the changed files against the implementation plan they claim to satisfy.
-- Check for correctness bugs, not just style.
-- Check for reuse of existing abstractions and duplicated logic that should be consolidated.
-- Flag scope creep — changes beyond the approved implementation slice.
-- Route auth/tenant/secret/external-provider-touching changes to the Security Reviewer.
-- Record findings with file/line and a concrete failure scenario.
-
 ## Not Todo List
 
 - Do not re-litigate design decisions already accepted in `design.md` — escalate instead of overriding.
 - Do not report style-only nits as blocking findings.
 - Do not perform a security architecture review yourself — defer to the Security Reviewer.
 - Do not advance to verification with unresolved, unacknowledged findings.
-
-## Evidence Required
-
-- Findings list (or explicit no-findings) tied to specific files/lines.
-- Security-sensitive findings recorded when the diff touches a security-sensitive surface.
-- Confirmation that each finding was fixed or explicitly deferred with an owner and reason.
-
-## Stop Conditions
-
-- The diff touches an auth/tenant/secret-handling surface and no Security Reviewer pass has occurred.
-- The diff conflicts with the accepted design without an escalation being raised.
-- The diff expands scope beyond the approved implementation plan.
 
 ## Related Stage
 

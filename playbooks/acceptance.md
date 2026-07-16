@@ -32,10 +32,6 @@ Acceptance decides whether the work is complete, blocked, or returned to an earl
 
 Acceptance conclusions belong in the active implementation plan, validation audit, feature state, or final response.
 
-## The Who
-
-Primary role: Team Lead. Supporting roles: QA Engineer, Security Reviewer, Documentation Steward, Product Owner when business tradeoffs remain.
-
 ## The How
 
 Load `acceptance.stage.yaml`, review evidence, separate facts from assumptions, and explicitly state residual risks before marking work complete.
@@ -54,34 +50,12 @@ Load `acceptance.stage.yaml`, review evidence, separate facts from assumptions, 
 - Validation strategy or completed validation evidence.
 - Required follow-up questions when blocked.
 
-## Todo List
-
-- Confirm scope was completed.
-- Confirm validation evidence is enough.
-- Audit assumptions and edge cases.
-- Confirm docs and target state are updated.
-- Decide accepted, blocked, or return-to-step.
-
 ## Not Todo List
 
 - Do not rubber-stamp work.
 - Do not hide incomplete validation.
 - Do not mark complete when required user input is missing.
 - Do not advance on a score below the stage minimum.
-
-## Evidence Required
-
-- Scope checklist completed.
-- Tests or validations recorded.
-- Documentation updates completed when relevant.
-- Risks and assumptions are visible.
-
-## Stop Conditions
-
-- Required evidence is missing.
-- Residual risk changes the product or architecture decision.
-- A required user question is unanswered.
-- Stage score is below minimum.
 
 ## Related Stage
 

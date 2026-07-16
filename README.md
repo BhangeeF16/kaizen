@@ -109,16 +109,11 @@ Use `vector/` only after loading the relevant canonical documents or when target
 
 ### Stage Automation Context Load Order
 
-For process and stage automation, load context in this order:
+For process and stage automation, when the user requests a process (e.g. develop, fix, discover, document, verify, or continue):
 
-1. [Process Manifest](manifests/process.manifest.yaml) when the user requests a process (e.g. develop, fix, discover, document, verify, or continue).
-2. Current target's README `## Status` block when present (see [Delivery Governance](competencies/delivery-governance.md)).
-3. [Process Definitions](processes/README.md) for the selected process.
-4. [Stage Manifest](manifests/stage.manifest.yaml).
-5. [Execution Role Manifest](manifests/execution-role.manifest.yaml).
-6. Current stage YAML under [Stage Definitions](stages/README.md).
-7. Current role competencies under [competencies](competencies/README.md).
-8. Canonical feature, capability, architecture, decision, business-rule, and reference owners.
+1. When the conductor (`tooling/orchestrate/`) is installed: run `orchestrate state show --target <path>` (or, in a conductor-driven `run-step`, read the mission envelope it assembles) — this resolves the process, current target Status, stage, step, role, and competencies to load in one step, since the envelope carries all of it already.
+2. Without the conductor: [Process Manifest](manifests/process.manifest.yaml) for the selected process, then [Process Definitions](processes/README.md); the current target's README `## Status` block when present (see [Delivery Governance](competencies/delivery-governance.md)); [Stage Manifest](manifests/stage.manifest.yaml) and the current stage YAML under [Stage Definitions](stages/README.md); [Execution Role Manifest](manifests/execution-role.manifest.yaml) and the current role's competencies under [competencies](competencies/README.md).
+3. Canonical feature, capability, architecture, decision, business-rule, and reference owners.
 
 ---
 

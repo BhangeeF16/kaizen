@@ -69,6 +69,8 @@ If a document is deleted, the implementation plan must record why deletion was s
 
 A process transition is not complete unless the target README's `## Status` block is updated in the same change set as the related documents or evidence.
 
+Where the conductor (`tooling/orchestrate/`) is installed, every condition listed below is mechanically refused by `orchestrate transition` rather than something to check by hand — see [Delivery Governance](../competencies/delivery-governance.md). In a conductor-less environment, verify each by hand.
+
 A stage transition is invalid when:
 
 - the current stage or step does not exist

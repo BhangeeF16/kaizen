@@ -12,10 +12,15 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-15
+last_updated: 2026-07-16
 ---
 
 # Knowledge Base Changelog
+
+## 2026-07-16
+
+- Type: Tooling
+- Summary: Added `tooling/orchestrate/`, a deterministic Python conductor (Phases 0-2) that executes the process/stage rulebook as code instead of leaving it to prose interpretation: `orchestrate lint` (schema + cross-reference validation — caught three real pre-existing rulebook defects on first run: two dangling `process-state-template` paths and a missing `delivery-governance` competency), `orchestrate state show/check`/`init`/`transition` (an atomic checkpointer that makes the README `## Status` block and `process-state.yaml` impossible to disagree, backed by an append-only journal), and `orchestrate run-step` (assembles a mission envelope, runs one step through a headless Claude Code session, and evaluates the result deterministically against a gate — proven with a real live pilot). Removed the rulebook machinery that existed only to compensate for having no executor: the never-instantiated stage-state concept and its template, `child_runs`, `tool_policy`/`resolution_rules`, `repository.manifest.yaml`'s per-file registry mirrors, and per-step `gate`/`transitions` YAML boilerplate (now stage-level defaults with step-level partial overrides only where genuinely needed). Authored `competencies/delivery-governance.md` as the canonical state contract. Slimmed all nine stage playbooks to judgment-only content (mechanical restatements of stage YAML removed) now that the conductor injects each stage's playbook into every node run. `AGENTS.md`'s Startup Algorithm and `README.md`'s Stage Automation Context Load Order are now conductor-first, with a one-line manual fallback for conductor-less environments.
 
 ## 2026-07-15
 
