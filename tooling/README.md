@@ -26,12 +26,16 @@ The conductor is portable: because it lives inside this repository rather than a
 
 From `ai-orchestration/tooling/orchestrate/`:
 
+```powershell
     python -m venv .venv
     .venv\Scripts\python -m pip install -e ".[dev]"
+```
 
 This installs the `orchestrate` console script into the venv plus `pytest` for the test suite. The optional Claude Agent SDK adapter needs one more package:
 
+```powershell
     .venv\Scripts\python -m pip install -e ".[sdk]"
+```
 
 The venv is disposable — if Python or the venv breaks, delete `.venv` and re-run the two setup commands; nothing of lasting value lives in it. All durable state is: tracked files in this git repository, the append-only journal, and scratch run directories under `.agent/runs/`.
 
