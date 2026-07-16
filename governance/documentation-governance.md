@@ -12,7 +12,7 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-09
+last_updated: 2026-07-16
 ---
 
 # Documentation Governance
@@ -37,11 +37,11 @@ Before marking implementation or documentation work `Completed`, update every di
 
 Do not copy full evidence into every summary document. Summary documents should state the current status, date, and link to the completed implementation plan evidence.
 
-## Stage State Drift
+## State Records
 
 The target README's `## Status` block must be updated with the same change set as the documents or implementation evidence that caused the transition. Review related canonical owners before marking a stage step complete.
 
-If a README `## Status` block says a feature advanced but the related documents, evidence, or canonical owners were not updated, treat the status as stale and route the work to the documentation stage.
+Where the conductor (`tooling/orchestrate/`) is installed and initialized against a target, `process-state.yaml` is the authoritative state record and the README `## Status` block is a generated projection rendered from it — see [Delivery Governance](../competencies/delivery-governance.md). Neither record is hand-edited in that case; both are written together, atomically, by `orchestrate transition`, so the two records cannot disagree. An out-of-band edit to either file is a documentation defect, caught by `orchestrate state check`, not a "stale state" condition to route through the documentation stage.
 
 ## Diagram Governance
 

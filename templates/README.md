@@ -40,7 +40,7 @@ This directory holds reusable Knowledge Object templates. Each template is the s
 | [ui-component-template.md](ui-component-template.md)               | Skeleton for a `COMP` UI-component document          | Approved |
 | [ui-page-template.md](ui-page-template.md)                         | Skeleton for a `PAGE` UI-page document               | Approved |
 | [user-flow-template.md](user-flow-template.md)                     | Skeleton for a `FLOW` user-flow document             | Approved |
-| [process-state-template.yaml](process-state-template.yaml)         | Skeleton for a process's state memory                | Approved |
+
 ## Usage Rule
 
 Copy the matching template, fill every section, and give the new file real front matter (`id`, `title`, `type`, `status`, `owner`, `priority`, `tags`, `depends_on`, `related`, `last_updated`) before treating it as an active Knowledge Object. Do not leave placeholder text such as "Write the source-of-truth content here" in an active document.

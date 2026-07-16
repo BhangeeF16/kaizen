@@ -68,7 +68,7 @@ Stage YAML under [Stage Definitions](stages/README.md) is canonical for orchestr
 
 Use [Process Manifest](manifests/process.manifest.yaml) to select processes and resolve feature, bug, or documentation targets. Use [Stage Manifest](manifests/stage.manifest.yaml) and [Stage](stages/README.md) (`stages/*.stage.yaml`) only after the process and target are known.
 
-Use the target's own README.md `## Status` block as current stage/step/role memory, per [Delivery Governance](competencies/delivery-governance.md). If a `process-state.yaml` file is present, treat it only as supplementary — the README `## Status` block is authoritative, and a disagreement between them means the state is stale and the work routes to the documentation stage before advancing.
+Use the target's own README.md `## Status` block and, when present, `process-state.yaml` as current stage/step/role memory, per [Delivery Governance](competencies/delivery-governance.md). Where the conductor (`tooling/orchestrate/`) is installed and initialized against a target, `process-state.yaml` is authoritative and the README `## Status` block is a generated projection the conductor renders — never hand-edited. An out-of-band edit to either record is a documentation defect, detected by `orchestrate state check` rather than by cross-record disagreement routing work to the documentation stage. In a conductor-less environment, or before a target is initialized, update both records together by hand, in the same change set.
 
 Use the target's README `## Status` block as the current-state memory for active feature work. Do not rely on chat history when it exists.
 
