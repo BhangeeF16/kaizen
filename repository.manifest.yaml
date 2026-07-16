@@ -17,6 +17,8 @@ ai_orchestration:
   competencies: $root/competencies/
   scripts: $root/scripts/
   scripts_index: $root/scripts/README.md
+  tooling: $root/tooling/
+  tooling_index: $root/tooling/README.md
 manifests:
   repository: $root/repository.manifest.yaml
   process: $root/manifests/process.manifest.yaml
