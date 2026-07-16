@@ -1,11 +1,11 @@
 id: debugging
 version: 1
 purpose: Reproduce, isolate, fix, and verify failures.
-gate_defaults: &gate_defaults
+gate_defaults:
   minimum_score: 80
   preferred_score: 90
   blocking_unknown_action: ask_user_required_question
-transition_defaults: &transition_defaults
+transition_defaults:
   on_pass:
     stage: verification
     step: test_evidence_review
@@ -43,8 +43,6 @@ steps:
       - failing command output
     required_outputs:
       - reproduced failure or inspected failure evidence
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: isolate_root_cause
     role: team_lead
     action: isolate_root_cause
@@ -53,8 +51,6 @@ steps:
     required_outputs:
       - root-cause hypothesis
       - minimal fix target
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: apply_minimal_fix
     role: backend_developer
     action: apply_minimal_fix
@@ -63,8 +59,6 @@ steps:
     required_outputs:
       - minimal fix
       - regression validation target
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: verify_fix
     role: qa_engineer
     action: verify_fix
@@ -72,8 +66,6 @@ steps:
       - minimal fix
     required_outputs:
       - passing regression validation
-    gate: *gate_defaults
-    transitions: *transition_defaults
   - id: record_debugging_evidence
     role: documentation_steward
     action: record_debugging_evidence
@@ -81,5 +73,3 @@ steps:
       - fix validation evidence
     required_outputs:
       - updated plan or verification evidence
-    gate: *gate_defaults
-    transitions: *transition_defaults

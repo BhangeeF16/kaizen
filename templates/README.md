@@ -12,7 +12,7 @@ depends_on:
   - $root/standards/documentation-standard.md
 related:
   - $root/README.md
-last_updated: 2026-07-09
+last_updated: 2026-07-16
 ---
 
 # Templates
@@ -41,8 +41,6 @@ This directory holds reusable Knowledge Object templates. Each template is the s
 | [ui-page-template.md](ui-page-template.md)                         | Skeleton for a `PAGE` UI-page document               | Approved |
 | [user-flow-template.md](user-flow-template.md)                     | Skeleton for a `FLOW` user-flow document             | Approved |
 | [process-state-template.yaml](process-state-template.yaml)         | Skeleton for a process's state memory                | Approved |
-| [stage-state-template.yaml](stage-state-template.yaml)             | Skeleton for a process's -> stage's state memory     | Approved |
-
 ## Usage Rule
 
 Copy the matching template, fill every section, and give the new file real front matter (`id`, `title`, `type`, `status`, `owner`, `priority`, `tags`, `depends_on`, `related`, `last_updated`) before treating it as an active Knowledge Object. Do not leave placeholder text such as "Write the source-of-truth content here" in an active document.

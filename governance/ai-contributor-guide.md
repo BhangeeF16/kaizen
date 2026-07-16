@@ -13,12 +13,12 @@ depends_on:
   - README.md
 related:
   - AGENTS.md
-last_updated: 2026-07-06
+last_updated: 2026-07-16
 ---
 
 # AI Contributor Guide
 
-Load context in this order: [AGENTS](../AGENTS.md), [README](../README.md), [Repository Manifest](../repository.manifest.yaml), [Process Manifest](../manifests/process.manifest.yaml) when a process is requested, [Stage Manifest](../manifests/stage.manifest.yaml), the active target's README `## Status` block (see [Delivery Governance](../.claude/skills/delivery-governance/SKILL.md)), current process definition under [Process Definitions](../processes/README.md), current stage YAML under [Stage Definitions](../stages/README.md), [Guides](../README.md), [Knowledge Map](../README.md), [Context Map](../README.md), relevant competency docs, then the relevant capability, feature, decision, business rule, and reference documents.
+Load context in this order: [AGENTS](../AGENTS.md), [README](../README.md), [Repository Manifest](../repository.manifest.yaml), [Process Manifest](../manifests/process.manifest.yaml) when a process is requested, [Stage Manifest](../manifests/stage.manifest.yaml), the active target's README `## Status` block (see [Delivery Governance](../competencies/delivery-governance.md)), current process definition under [Process Definitions](../processes/README.md), current stage YAML under [Stage Definitions](../stages/README.md), [Guides](../README.md), [Knowledge Map](../README.md), [Context Map](../README.md), relevant competency docs, then the relevant capability, feature, decision, business rule, and reference documents.
 
 When a stage step names a role, load [Execution Role Manifest](../manifests/execution-role.manifest.yaml) and the competencies listed for that role. [Role Profiles And Stage Sequencing](../README.md) explains how to interpret role passes; it is not the machine-readable role registry. Execution roles are not product IAM roles or new canonical owners.
 

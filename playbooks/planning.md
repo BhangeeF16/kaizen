@@ -18,7 +18,7 @@ related:
   - $root/manifests/execution-role.manifest.yaml
   - $root/competencies/business-analysis.md
   - $root/competencies/security.md
-last_updated: 2026-07-14
+last_updated: 2026-07-16
 ---
 
 # Planning Playbook
@@ -61,7 +61,6 @@ The `planning` stage is shared across processes; which of its steps actually run
 - User request or product prompt.
 - Existing capability knowledge.
 - Relevant feature documents.
-- Current stage state when present.
 
 ## Outputs
 
@@ -71,7 +70,7 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Business rules or links to canonical business rules.
 - Acceptance criteria.
 - Open questions.
-- Stage-state update, including the target README's `Blocking Questions` field (see [Delivery Governance](../../.claude/skills/delivery-governance/SKILL.md)).
+- Target README `## Status` block update, including the `Blocking Questions` field (see [Delivery Governance](../competencies/delivery-governance.md)).
 
 ## Todo List
 

@@ -1,0 +1,16 @@
+id: demo
+version: 1
+applies_to:
+  - demo_target
+purpose: Demo process for fixture testing.
+entry:
+  stage: demo_stage
+  step: step_one
+stages:
+  - id: demo_stage
+completion:
+  status: completed
+  requires:
+    - demo evidence recorded
+stop_conditions:
+  - demo blocker unresolved

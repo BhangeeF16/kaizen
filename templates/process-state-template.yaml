@@ -9,7 +9,6 @@ current:
   stage: planning
   step: gather_requirements
   role: business_analyst
-child_runs: []
 last_transition:
   result: not_started
   evidence: []

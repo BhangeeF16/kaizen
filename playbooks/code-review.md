@@ -17,7 +17,7 @@ related:
   - $root/competencies/frontend.md
   - $root/competencies/testing.md
   - $root/competencies/security.md
-last_updated: 2026-07-08
+last_updated: 2026-07-16
 ---
 
 # Code Review Playbook
@@ -32,7 +32,7 @@ Code review reviews an implementation diff — after implementation, before veri
 
 ## The Where
 
-Code-review evidence belongs in the active implementation plan, a review notes section, or the feature's stage-state file.
+Code-review evidence belongs in the active implementation plan or a review notes section.
 
 ## The Who
 
@@ -54,7 +54,6 @@ Load `code-review.stage.yaml`. Review the diff against the implementation plan i
 - Simplification/reuse/efficiency notes where applicable.
 - Security-sensitive findings from the Security Reviewer, or an explicit no-findings record, when the diff is security-sensitive.
 - Confirmation that findings were addressed, or explicitly deferred with a named owner.
-- Stage-state update.
 
 ## Todo List
 

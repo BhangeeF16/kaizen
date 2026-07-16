@@ -17,7 +17,7 @@ depends_on:
 related:
   - $root/AGENTS.md
   - $root/governance/quality-gates.md
-last_updated: 2026-07-06
+last_updated: 2026-07-16
 ---
 
 # Stage Definitions
@@ -49,3 +49,7 @@ Processes choose which stages run for a target. Stages define how each stage run
 - Do not use prose next-step values.
 - Use `continue_without_answer: false` for blockers and material unknowns.
 - Keep explanation in playbooks and governance documents.
+
+### Gate And Transition Shape
+
+Each stage file declares its complete gate and transition rules exactly once, at the top level: `gate_defaults` (`minimum_score`, `preferred_score`, `blocking_unknown_action`) and `transition_defaults` (all ten keys named in [Stage Manifest](../manifests/stage.manifest.yaml)'s `required_transition_keys`). A step only declares its own `gate` or `transitions` key when it genuinely differs from the stage-level defaults — as a partial map naming just the differing keys (see `design.stage.yaml`'s `clarify_requirements`, `finalize_promoted_knowledge`, and `visual_design` steps for examples). A step with no `gate`/`transitions` key of its own simply inherits the stage-level defaults in full. Anything reading a step's effective gate or transitions (the conductor's `effective_step`, or a human reader) overlays the step's partial override, when present, on top of the stage-level defaults.

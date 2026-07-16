@@ -112,7 +112,7 @@ Use `vector/` only after loading the relevant canonical documents or when target
 For process and stage automation, load context in this order:
 
 1. [Process Manifest](manifests/process.manifest.yaml) when the user requests a process (e.g. develop, fix, discover, document, verify, or continue).
-2. Current target's README `## Status` block when present (see [Delivery Governance](../.claude/skills/delivery-governance/SKILL.md)).
+2. Current target's README `## Status` block when present (see [Delivery Governance](competencies/delivery-governance.md)).
 3. [Process Definitions](processes/README.md) for the selected process.
 4. [Stage Manifest](manifests/stage.manifest.yaml).
 5. [Execution Role Manifest](manifests/execution-role.manifest.yaml).

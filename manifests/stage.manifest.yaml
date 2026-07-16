@@ -73,7 +73,7 @@ stages:
   - id: documentation
     path: $root/stages/documentation.stage.yaml
     playbook: $root/playbooks/documentation.md
-    purpose: Canonicalize docs, links, manifests, stage state, and vector indexes.
+    purpose: Canonicalize docs, links, manifests, and vector indexes.
     artifacts:
       creates_or_updates:
         - canonical docs

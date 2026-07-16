@@ -21,3 +21,6 @@ orchestrate = ["schemas/*.json"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+markers = ["realrepo: exercises the real ai-orchestration repository, not a fixture"]
