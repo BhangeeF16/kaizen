@@ -18,7 +18,7 @@ depends_on:
   - manifests/execution-role.manifest.yaml
 related:
   - AGENTS.md
-last_updated: 2026-07-15
+last_updated: 2026-07-16
 ---
 
 # Guides Index & Orchestration Manual
@@ -36,6 +36,7 @@ This directory contains repository governance, standards, playbooks, process def
 - [Manifests](manifests/README.md): [Process](manifests/process.manifest.yaml), [Stage](manifests/stage.manifest.yaml), and [Execution Roles](manifests/execution-role.manifest.yaml) — machine-readable orchestration entrypoints.
 - [Templates](templates/README.md): reusable Knowledge Object templates.
 - [Competencies](competencies/README.md): reusable work-type guidance loaded through `manifests/stage.manifest.yaml`.
+- [Tooling](tooling/README.md): the orchestrate conductor — schema lint, state checkpointing, and single-step harness runs for the process/stage rulebook.
 - **Merged Manual Sections:**
   - [Knowledge &amp; Repository Entrypoints](#2-knowledge-and-repository-entrypoints): canonical source map.
   - [Retrieval &amp; Search Strategy](#3-retrieval-and-search-strategy): how to find and validate knowledge.
