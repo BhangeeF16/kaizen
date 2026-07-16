@@ -35,10 +35,6 @@ Implementation executes an approved design and implementation plan without expan
 
 Work happens in source code, feature documents, tests, and implementation evidence sections.
 
-## The Who
-
-Primary role: Team Lead. Supporting roles: Backend Developer, Frontend Developer, Security Reviewer, QA Engineer, DevOps Engineer, Documentation Steward.
-
 ## The How
 
 Load `implementation.stage.yaml`, execute only the active step, update evidence as work completes, and stop when missing inputs require user confirmation.
@@ -57,33 +53,12 @@ When a process run is active, update the target README's `## Status` block along
 - Tests or validation scripts.
 - Evidence in the implementation plan.
 
-## Todo List
-
-- Read the plan before changing files.
-- Keep changes scoped to the active step.
-- Add or update tests with each behavioral change.
-- Update affected canonical docs.
-- Capture command output or validation evidence.
-
 ## Not Todo List
 
 - Do not start adjacent features.
 - Do not skip verification because the build passes.
 - Do not move to the next step while material questions are unanswered.
 - Do not overwrite user changes.
-
-## Evidence Required
-
-- Changed files match the approved scope.
-- Tests or validation commands prove the change.
-- Documentation drift is corrected.
-
-## Stop Conditions
-
-- The implementation plan is ambiguous.
-- Existing user changes conflict with the step.
-- Required dependency or external service is unavailable.
-- The current step cannot reach the minimum stage score.
 
 ## Related Stage
 

@@ -32,10 +32,6 @@ Documentation updates canonical knowledge objects, links, metadata, manifests, a
 
 Use the canonical owner rules in [Documentation Standard](../standards/documentation-standard.md). Do not duplicate the same fact across memory, architecture, and capability docs.
 
-## The Who
-
-Primary role: Documentation Steward. Supporting roles: Team Lead, Business Analyst, Solution Architect, QA Engineer.
-
 ## The How
 
 Load `documentation.stage.yaml`, update canonical owners first, repair links, update manifests when paths change, then refresh vector indexes.
@@ -53,35 +49,12 @@ Load `documentation.stage.yaml`, update canonical owners first, repair links, up
 - Updated manifests.
 - Refreshed vector indexes when meaningful.
 
-## Todo List
-
-- Find the canonical owner before editing.
-- Use Markdown links for prose references.
-- Use aliases only as documented source-code context.
-- Update related owners, not just the directly edited file.
-- Run metadata, link, path, manifest, and vector checks.
-
 ## Not Todo List
 
 - Do not add plain local machine paths.
 - Do not create shallow duplicate docs.
 - Do not leave stale status or evidence.
 - Do not finalize until related canonical owners have been reviewed.
-
-## Evidence Required
-
-- Metadata validation passes.
-- Broken-link scan passes.
-- Local/stale path scan passes.
-- Manifest paths resolve.
-- Vector indexes are refreshed when content changes materially.
-
-## Stop Conditions
-
-- Canonical owner is unclear.
-- A doc move would break unresolved references.
-- Related owner review reveals status drift.
-- Validation scans fail.
 
 ## Related Stage
 

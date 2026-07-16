@@ -34,17 +34,10 @@ Prioritize correctness, evidence, and repository truth over agreement. Challenge
 1. Read this file first.
 2. Read [README](README.md) for the human navigation map.
 3. Read [Repository Manifest](repository.manifest.yaml) for the machine-readable location registry.
-4. If the user asks to develop, fix, discover, document, verify, continue, or otherwise run work against a target, read [Process Manifest](manifests/process.manifest.yaml) as the execution entrypoint.
-5. Resolve the target type and target path from the process manifest rules.
-6. Read the target's own `README.md` `## Status` block before choosing the next stage — see [Delivery Governance](competencies/delivery-governance.md).
-7. Read [Stage Manifest](manifests/stage.manifest.yaml) as the stage registry and artifact contract.
-8. If the task belongs to a feature folder, read that feature's README `## Status` block when present.
-9. Load the current stage YAML from [Stage Definitions](stages/README.md).
-10. Resolve the current step, execution role, gate, transitions, and required evidence.
-11. Load [Execution Role Manifest](manifests/execution-role.manifest.yaml) and then the competencies for the current role.
-12. Read [Context Map](README.md) to confirm canonical owners.
-13. Load the relevant capability, feature, architecture, decision, business rule, and reference documents.
-14. Use vector search only after loading canonical handwritten context.
+4. If the user asks to develop, fix, discover, document, verify, continue, or otherwise run work against a target: when the conductor (`tooling/orchestrate/`) is installed, run `orchestrate state show --target <path>` to resolve the target's current stage/step/role and any drift in one command — in a conductor-driven `run-step`, the mission envelope already carries the stage/step/role/competency context, so this resolution is done for you. Without the conductor installed, resolve it manually: [Process Manifest](manifests/process.manifest.yaml) to find the process and target type/path; the target's own README `## Status` block (see [Delivery Governance](competencies/delivery-governance.md)); [Stage Manifest](manifests/stage.manifest.yaml) and the current stage YAML under [Stage Definitions](stages/README.md) for the step's gate, transitions, and required evidence; [Execution Role Manifest](manifests/execution-role.manifest.yaml) for the competencies the current role loads.
+5. Read [Context Map](README.md) to confirm canonical owners.
+6. Load the relevant capability, feature, architecture, decision, business rule, and reference documents.
+7. Use vector search only after loading canonical handwritten context.
 
 ## Knowledge Loading Rules
 
@@ -77,6 +70,8 @@ A stage transition is not complete unless the target README's `## Status` block 
 If a stage step reaches `on_blocked` or `on_material_unknown`, ask one focused required question and stop. Do not continue without the answer.
 
 Use only declared stage IDs, step IDs, role IDs, and transition actions. Do not invent prose next steps.
+
+When the conductor is installed, stage/process state transitions go through `orchestrate transition`; hand-editing the Status block or `process-state.yaml` is a documentation defect. This is the tool-first rule: the conductor exists precisely so that "did this transition happen legally" is a mechanical question, not a judgment call an agent re-derives every time.
 
 Security-sensitive planning, design, implementation, verification, or acceptance steps must record security evidence before scoring above 80.
 

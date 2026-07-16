@@ -35,10 +35,6 @@ Planning establishes the problem, users, scope, functional requirements, nonfunc
 
 Planning outputs — planning.md, the requirement register, and open questions — live with the feature. Resolved rows are promoted to their canonical destination in another repository; do not restate that repository's folder names here.
 
-## The Who
-
-Primary role: Business Analyst. Supporting roles: UX Designer, Security Reviewer, Team Lead, Documentation Steward.
-
 ## The How
 
 Load `planning.stage.yaml`, then execute the current step. Separate facts, inferences, recommendations, and open questions. Ask a required question when a material assumption is unknown.
@@ -72,19 +68,6 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Open questions.
 - Target README `## Status` block update, including the `Blocking Questions` field (see [Delivery Governance](../competencies/delivery-governance.md)).
 
-## Todo List
-
-- Identify actors and permissions.
-- Identify business process steps.
-- Capture functional requirements.
-- Capture NFR discovery questions.
-- Capture functional security needs.
-- Write acceptance criteria.
-- Break the request into atomic requirement-register rows and classify each one's destination folder — do not leave classification implicit in planning.md prose.
-- Ask every question a row's classification or content raises, interactively with the user and recorded in planning.md, before moving a row past `questioned`.
-- Once every row is `resolved`, promote each one: create or update the file in its destination canonical folder and that folder's README index, then mark the row `promoted`.
-- Link canonical owners instead of duplicating content.
-
 ## Not Todo List
 
 - Do not finalize technical architecture.
@@ -92,23 +75,6 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Do not hide unknowns behind assumptions.
 - Do not move to design below the minimum stage score.
 - Do not move to design while any requirement-register row is still `draft` or `questioned`.
-
-## Evidence Required
-
-- Requirements are traceable to user/business need.
-- Every requirement-register row has an explicit classification and destination path.
-- Open questions are explicit, and none remain unresolved.
-- Every `resolved` row has been promoted into its canonical folder with the folder's README index updated.
-- Acceptance criteria are testable.
-- Canonical links resolve.
-
-## Stop Conditions
-
-- A required business rule is unknown.
-- Actor or permission model is ambiguous.
-- Acceptance criteria cannot be tested.
-- The user has not answered a required material question.
-- Any requirement-register row is unresolved (`draft` or `questioned`).
 
 ## Related Stage
 

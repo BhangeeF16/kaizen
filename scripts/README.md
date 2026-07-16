@@ -12,12 +12,12 @@ depends_on:
   - ../AGENTS.md
 related:
   - ../governance/agent-conduct.md
-last_updated: 2026-07-15
+last_updated: 2026-07-16
 ---
 
 # Scripts
 
-Reusable, portable maintenance scripts for this knowledge base (vector index maintenance, and future link-validation/markdown-lint/dead-link-detection tooling). Scripts here must stay generic — no hardcoded project-specific paths; callers supply source roots and output paths as parameters.
+Reusable, portable maintenance scripts for this knowledge base (vector index maintenance, and future link-validation/markdown-lint/dead-link-detection tooling). Scripts here must stay generic — no hardcoded project-specific paths; callers supply source roots and output paths as parameters. This is distinct from [Tooling](../tooling/README.md), which holds the Python `orchestrate` conductor that executes the process/stage rulebook itself.
 
 ## Index
 
