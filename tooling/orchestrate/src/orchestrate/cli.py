@@ -6,12 +6,23 @@ import json
 import sys
 from pathlib import Path
 
+from .adapters.claude_cli import ClaudeCliAdapter
 from .checkpoint import StatusBlock, read_state, write_state
 from .crossref import crossref
+from .envelope import build_envelope
+from .gates import evaluate
 from .journal import append as journal_append
 from .journal import default_journal_path
 from .loader import find_root, load_rulebook
 from .transitions import Refusal, plan_transition
+
+_ADAPTERS = {"claude-cli": ClaudeCliAdapter}
+try:
+    from .adapters.claude_sdk import ClaudeSdkAdapter
+
+    _ADAPTERS["claude-sdk"] = ClaudeSdkAdapter
+except ImportError:
+    pass
 
 
 def _root(args: argparse.Namespace) -> Path:
@@ -244,6 +255,104 @@ def _transition(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_step(args: argparse.Namespace) -> int:
+    root = _root(args)
+    rb, _ = load_rulebook(root)
+    target = Path(args.target).resolve()
+    ts = read_state(target)
+    if ts.process_state is None:
+        print("refused: target has no process-state.yaml — run 'orchestrate init' first")
+        return 3
+
+    current = ts.process_state["current"]
+    runs_dir = default_journal_path().parent
+    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
+    run_dir = runs_dir / f"{timestamp}-{target.name}-{current['step']}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    env = build_envelope(rb, ts, target, run_dir)
+
+    if args.dry_run:
+        print(f"cwd: {env.cwd}")
+        print(f"allowed_tools: {env.allowed_tools}")
+        print(f"add_dirs: {env.add_dirs}")
+        print(f"result_path: {env.result_path}")
+        print("--- system prompt ---")
+        print(env.system_prompt)
+        print("--- user prompt ---")
+        print(env.user_prompt)
+        return 0
+
+    (run_dir / "envelope.json").write_text(
+        json.dumps(
+            {
+                "system_prompt": env.system_prompt,
+                "user_prompt": env.user_prompt,
+                "cwd": str(env.cwd),
+                "allowed_tools": env.allowed_tools,
+                "add_dirs": [str(d) for d in env.add_dirs],
+                "result_path": str(env.result_path),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    adapter_cls = _ADAPTERS.get(args.adapter)
+    if adapter_cls is None:
+        print(f"refused: unknown adapter '{args.adapter}' (available: {sorted(_ADAPTERS)})")
+        return 1
+    adapter = adapter_cls()
+
+    try:
+        node = adapter.run(env, max_turns=args.max_turns, timeout_s=args.timeout)
+    except Exception as exc:
+        print(f"run-step failed: {exc}")
+        return 1
+
+    (run_dir / "transcript.json").write_text(json.dumps(node.raw, indent=2), encoding="utf-8")
+
+    verdict = evaluate(rb, ts, node, target)
+    journal_append(
+        default_journal_path(),
+        {
+            "ts": datetime.datetime.now().astimezone().isoformat(),
+            "event": "run_step",
+            "target": str(target),
+            "process": ts.process_state["process"]["id"],
+            "from": current,
+            "result": verdict.result_key,
+            "score": node.data.get("self_score"),
+            "duration_s": node.duration_s,
+            "actor": adapter.name,
+        },
+    )
+
+    if args.json:
+        print(json.dumps({"verdict": verdict.result_key, "reasons": verdict.reasons, "recommended_argv": verdict.recommended_argv}))
+    else:
+        print(f"verdict: {verdict.result_key}")
+        for r in verdict.reasons:
+            print(f"  - {r}")
+        print("recommended: " + " ".join(verdict.recommended_argv))
+
+    if args.commit:
+        transition_args = argparse.Namespace(
+            target=str(target),
+            result=verdict.result_key,
+            evidence=node.data.get("evidence") or None,
+            note=node.data.get("notes"),
+            score=node.data.get("self_score"),
+            question=None,
+            answers=None,
+            root=args.root,
+            json=args.json,
+        )
+        return _transition(transition_args)
+
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="orchestrate",
@@ -291,10 +400,24 @@ def build_parser() -> argparse.ArgumentParser:
     transition.add_argument("--json", action="store_true")
     transition.set_defaults(func=_transition)
 
+    run_step = subparsers.add_parser("run-step", help="Execute the current step through a harness adapter.")
+    run_step.add_argument("--target", required=True)
+    run_step.add_argument("--adapter", default="claude-cli", choices=sorted(_ADAPTERS))
+    run_step.add_argument("--dry-run", action="store_true")
+    run_step.add_argument("--commit", action="store_true")
+    run_step.add_argument("--max-turns", type=int, default=40)
+    run_step.add_argument("--timeout", type=int, default=900)
+    run_step.add_argument("--root", default=None)
+    run_step.add_argument("--json", action="store_true")
+    run_step.set_defaults(func=_run_step)
+
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     parser = build_parser()
     args = parser.parse_args(argv)
     return args.func(args)

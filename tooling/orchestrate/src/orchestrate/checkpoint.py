@@ -135,7 +135,7 @@ def read_state(target_dir: Path) -> TargetState:
     readme_path = target_dir / "README.md"
     readme_status = None
     if readme_path.is_file():
-        readme_status = parse_status_block(readme_path.read_text(encoding="utf-8"))
+        readme_status = parse_status_block(readme_path.read_text(encoding="utf-8-sig"))
 
     state_path = target_dir / "process-state.yaml"
     process_state = None
@@ -181,7 +181,7 @@ def write_state(target_dir: Path, process_state: dict, status: StatusBlock, note
     state_text = yaml.safe_dump(process_state, sort_keys=False)
     _atomic_write(state_path, state_text)
 
-    existing_readme = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
+    existing_readme = readme_path.read_text(encoding="utf-8-sig") if readme_path.is_file() else ""
     rendered = render_status_block(status)
     new_readme = _splice_status_section(existing_readme, rendered)
     _atomic_write(readme_path, new_readme)
