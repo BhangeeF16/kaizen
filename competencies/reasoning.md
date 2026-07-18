@@ -1,6 +1,19 @@
 ---
-name: reasoning
-description: Use whenever a request is ambiguous, evidence conflicts, or a conclusion needs a stated confidence level — the decomposition method for sorting fact/inference/recommendation/open-question, the High/Medium/Low confidence convention, and the self-critique pass every role runs before handoff. Trigger whenever a material assumption is unknown, a stage's gate_defaults would fire ask_user_required_question, or any non-trivial claim is about to be stated without evidence.
+id: COMPETENCY-REASONING
+title: "[COMPETENCY] Reasoning"
+type: COMPETENCY
+status: Approved
+owner: Documentation Steward
+priority: Medium
+tags:
+  - documentation
+  - competencies
+  - reasoning
+depends_on:
+  - $root/AGENTS.md
+related:
+  - $root/README.md
+last_updated: 2026-07-18
 ---
 
 # Reasoning Competency
