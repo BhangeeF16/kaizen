@@ -37,6 +37,7 @@ Execution role composition is defined in `execution-role.manifest.yaml`. Compete
 - [ux](ux.md): role-aware journeys, current-user/self-service flows, operational usability, and future UI discovery.
 - [visual-design](visual-design.md): design tokens, color palette, typography, iconography, style guides, wireframes, and prototypes for the UI capability.
 - [delivery-governance](delivery-governance.md): the README `## Status` block contract, `process-state.yaml` authority, and the transition journal.
+- [reasoning](reasoning.md): decomposition method, High/Medium/Low confidence convention, self-critique pass, and capturing a lesson from a mistake.
 
 ## Standard Sections
 

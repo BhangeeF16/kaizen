@@ -18,7 +18,7 @@ related:
   - $root/manifests/execution-role.manifest.yaml
   - $root/competencies/business-analysis.md
   - $root/competencies/security.md
-last_updated: 2026-07-16
+last_updated: 2026-07-18
 ---
 
 # Planning Playbook
@@ -84,4 +84,5 @@ The `planning` stage is shared across processes; which of its steps actually run
 
 - [Execution Roles](../manifests/execution-role.manifest.yaml)
 - [Business Analysis Competency](../competencies/business-analysis.md)
+- [Reasoning Competency](../competencies/reasoning.md)
 - [Documentation Standard](../standards/documentation-standard.md)

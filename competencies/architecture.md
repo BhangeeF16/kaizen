@@ -13,7 +13,7 @@ depends_on:
   - $root/AGENTS.md
 related:
   - $root/README.md
-last_updated: 2026-07-16
+last_updated: 2026-07-18
 ---
 
 # Architecture Competency
@@ -89,6 +89,16 @@ Architecture owns technical NFR review. At minimum, check:
 - observability, health checks, and operational recovery;
 - data ownership, retention, migration, and backup/recovery;
 - deployment/runtime constraints.
+
+## Materiality Triggers — When To Stop And Ask
+
+Generalizes the one hardcoded, non-negotiable human-approval checkpoint this workspace already has — `stages/design.stage.yaml`'s `visual_design` step, where a human must explicitly approve the UI design system before `detailed_prototypes` starts (`on_pass` / `on_pass_with_risks`: `stop_for_manual_approval`), no self-certified pass allowed. The following assumptions are always material for Solution Architect work in the same way: when a design decision matches one of them, stop and raise a required question (see [Reasoning Competency](reasoning.md)) rather than inferring an answer and proceeding, regardless of how confident the inference feels.
+
+- An assumption that would change which capability owns a piece of data — which capability's database a fact is written to, or which capability is authoritative for it.
+- An assumption about which existing service is the system of record for a fact, when more than one already-running service plausibly stores it.
+- An assumption that changes a public API contract another capability, the frontend, or an external caller already depends on — a request/response field, a status code's meaning, or an event schema already consumed elsewhere.
+
+Each of these is checkable against the design in hand: either the design decision matches one of the three, in which case a required question is mandatory, or it does not, in which case ordinary inference is fine.
 
 ## Common Failure Modes
 

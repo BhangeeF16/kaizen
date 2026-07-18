@@ -13,7 +13,7 @@ depends_on:
   - $root/AGENTS.md
 related:
   - $root/README.md
-last_updated: 2026-07-03
+last_updated: 2026-07-18
 ---
 
 # Business Analysis Competency
@@ -78,6 +78,16 @@ Do not decide database schema, broker topology, hosting model, or implementation
 Business Analysis owns functional requirement clarity and business-level NFR discovery. Solution Architecture owns technical NFR tradeoffs and design decisions. QA owns testability and evidence.
 
 If a nonfunctional expectation affects architecture, security, performance, operations, or testing, record it as a requirement and hand it to the matching competency instead of solving it inside the PRD.
+
+## Materiality Triggers — When To Stop And Ask
+
+Generalizes the same non-negotiable human-approval pattern `stages/design.stage.yaml`'s `visual_design` step uses for the UI design system (a human must explicitly approve before work proceeds, no self-certified pass allowed — see [Architecture Competency](architecture.md#materiality-triggers--when-to-stop-and-ask) for the Solution Architect equivalent). The following assumptions are always material for Business Analyst work: when a requirement decision matches one of them, stop and raise a required question (see [Reasoning Competency](reasoning.md)) rather than inferring an answer and proceeding.
+
+- An assumption about who a business rule's actor is, when the request does not name one.
+- An assumption that a requirement is in scope for the current feature, when the request does not say whether it is current or future scope.
+- An assumption that resolves a conflict between two existing business rules, instead of surfacing the conflict as an open question.
+
+Each of these is checkable against the requirement in hand: either the decision matches one of the three, in which case a required question is mandatory, or it does not, in which case ordinary inference is fine.
 
 ## Common Failure Modes
 
