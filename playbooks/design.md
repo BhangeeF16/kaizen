@@ -18,7 +18,7 @@ related:
   - $root/manifests/execution-role.manifest.yaml
   - $root/competencies/architecture.md
   - $root/competencies/security.md
-last_updated: 2026-07-16
+last_updated: 2026-07-18
 ---
 
 # Design Playbook
@@ -84,4 +84,5 @@ When a process run is active, update the target README's `## Status` block along
 
 - [Architecture Competency](../competencies/architecture.md)
 - [Security Competency](../competencies/security.md)
+- [Reasoning Competency](../competencies/reasoning.md)
 - [Documentation Standard](../standards/documentation-standard.md)
