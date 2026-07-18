@@ -27,7 +27,7 @@ This guide defines how this documentation stays trustworthy as the system change
 
 ## Lifecycle Rules
 
-Use these statuses consistently: `Idea`, `Discovery`, `Requirements`, `Design`, `Approved`, `Implementation`, `Completed`, `Deprecated`, and `Archived`.
+Use these statuses consistently: `Idea`, `Discovery`, `Requirements`, `Design`, `Approved`, `Implementation`, `Completed`, `Deprecated`, `Superseded`, and `Archived`. Use `Superseded` specifically for decision records (ADRs) that a later decision has replaced; the record stays in place for historical context, but is no longer in force. Use `Deprecated` for other document types being phased out without a specific successor.
 
 Do not mark a document `Completed` unless its acceptance evidence exists. Do not mark a document `Archived` unless active navigation no longer depends on it.
 
