@@ -28,7 +28,7 @@ This standard defines how this knowledge base's documents are written, linked, n
 
 ## Retrieval Hints
 
-Canonical answer for: documentation standard, metadata standard, document taxonomy, naming conventions, Markdown style, cross-reference rules, link rules, anchor links, reference-style links, table writing rules, Mermaid sequence diagram rules, required metadata, approved document types, and lifecycle statuses.
+Canonical answer for: documentation standard, metadata standard, document taxonomy, naming conventions, Markdown style, cross-reference rules, link rules, anchor links, reference-style links, table writing rules, Mermaid sequence diagram rules, Mermaid state diagram rules, required metadata, approved document types, and lifecycle statuses.
 
 When an implementation plan and this document both appear in search results, use this document for the current rule and use the implementation plan only for dated migration evidence.
 
@@ -166,6 +166,28 @@ sequenceDiagram
 ```
 
 Acceptance rule: if a feature design includes async messaging, orchestration, authorization evaluation, or external provider delivery and has no sequence diagram, the design is incomplete unless the document explicitly records why prose is clearer.
+
+## Mermaid State Diagram Rules
+
+Use Mermaid `stateDiagram-v2` blocks to record enforced entity lifecycles — a different diagram type from `sequenceDiagram` (which shows interaction order between participants over time) and `erDiagram` (which shows entities and their structural relationships, not behavior). A state diagram shows named states and the arrows between them that are legal transitions, which is the correct format specifically for recording which transitions a status field allows.
+
+A `stateDiagram-v2` block is required in an `erd.md` file for any entity whose diagram shows a status-shaped field — a field whose documented values form a closed, named set (for example `Status "planned|active|closed|cancelled"`) with transition rules described elsewhere in that capability's prose (a business rule, `technical-design.md`, or equivalent). Without the diagram, the field's real constraint (which values can follow which) exists only as a reader's private reconstruction of prose scattered across two or more documents — exactly the kind of unchecked drift risk this standard exists to prevent elsewhere. A plain enum-shaped field with no documented transition rule (any value can follow any other) does not require this diagram; the requirement is specifically for fields with real, enforced sequencing.
+
+The state diagram's transitions must match the entity's `technical-design.md` (or equivalent canonical prose) transition rules exactly — same states, same legal edges, same terminal states. If the two ever disagree, that disagreement is a real documentation defect to resolve (pick the actually-implemented behavior as correct and fix the other document), not something to paper over by omitting the diagram.
+
+Example — `FlockBatch.Status` in `product-knowledge/capabilities/farmops/erd.md`:
+
+```mermaid
+stateDiagram-v2
+    [*] --> planned
+    planned --> active
+    active --> closed
+    active --> cancelled
+    closed --> [*]
+    cancelled --> [*]
+```
+
+Acceptance rule: if an `erd.md` entity has a status-shaped field with documented transition rules and no corresponding `stateDiagram-v2` block in the same file, the ERD is incomplete.
 
 ## Link And Cross-Reference Rules
 
