@@ -647,7 +647,9 @@ def compare_all(
                 key = (id_a, id_b) if id_a < id_b else (id_b, id_a)
                 pair_dot[key] = pair_dot.get(key, 0.0) + w_a * w_b
 
-    results = []
+    # Score every candidate sub-passage pair once, before any aggregation or
+    # template-cluster detection below (both need the full scored set).
+    scored_pairs = []
     frontmatter_cache = {}
     for (id_a, id_b), dot in pair_dot.items():
         sp_a = sub_map.get(id_a)
@@ -669,16 +671,124 @@ def compare_all(
         if alias_roots and mutually_cited(sp_a["path"], sp_b["path"], alias_roots, frontmatter_cache):
             continue
 
-        results.append((score, sp_a, sp_b))
+        scored_pairs.append((score, id_a, id_b, sp_a, sp_b))
 
-    results.sort(key=lambda r: r[0], reverse=True)
+    # Template/boilerplate cluster detection: this repository's capability
+    # folders are deliberately structured from shared templates (every
+    # capability has its own diagrams/README.md, nfr.md opens with the same
+    # framing sentence, requirements.md's Given/When/Then rows share fixed
+    # scaffolding words) — a passage that recurs near-identically across
+    # *several* different documents is evidence of a shared template being
+    # used as designed, not two documents independently drifting into
+    # restating the same fact (the actual risk this mode exists to catch).
+    # A real, concerning duplicate involves exactly two documents; a template
+    # involves three or more. Reuse the SAME above-threshold accumulation
+    # (scored, at a stricter near-duplicate similarity) to detect this: for
+    # every sub-passage, count how many *distinct other source documents* it
+    # scores >= TEMPLATE_SIMILARITY against. A sub-passage whose count is >=
+    # TEMPLATE_MIN_OTHER_DOCS is "templated" — its pairs are pulled out of
+    # the main list and reported once, as a cluster, instead of once per
+    # pair (a 10-capability shared template would otherwise contribute
+    # C(10, 2) = 45 near-identical lines to the report for one real fact:
+    # "these 10 files share a template").
+    TEMPLATE_SIMILARITY = 0.9
+    TEMPLATE_MIN_OTHER_DOCS = 2
+
+    other_docs_by_subpassage = {}
+    for score, id_a, id_b, sp_a, sp_b in scored_pairs:
+        if score < TEMPLATE_SIMILARITY:
+            continue
+        other_docs_by_subpassage.setdefault(id_a, set()).add(sp_b["path"])
+        other_docs_by_subpassage.setdefault(id_b, set()).add(sp_a["path"])
+
+    templated_subpassage_ids = {
+        sp_id
+        for sp_id, other_docs in other_docs_by_subpassage.items()
+        if len(other_docs) >= TEMPLATE_MIN_OTHER_DOCS
+    }
+
+    # Union-find over the >= TEMPLATE_SIMILARITY edges between templated
+    # sub-passages' *documents*, so every document sharing one template
+    # family is reported together in one cluster line rather than once per
+    # pair of documents in that family.
+    cluster_parent = {}
+
+    def cluster_find(x):
+        cluster_parent.setdefault(x, x)
+        while cluster_parent[x] != x:
+            cluster_parent[x] = cluster_parent[cluster_parent[x]]
+            x = cluster_parent[x]
+        return x
+
+    def cluster_union(x, y):
+        root_x, root_y = cluster_find(x), cluster_find(y)
+        if root_x != root_y:
+            cluster_parent[root_x] = root_y
+
+    template_example_text = {}
+    for score, id_a, id_b, sp_a, sp_b in scored_pairs:
+        if score < TEMPLATE_SIMILARITY:
+            continue
+        if id_a in templated_subpassage_ids and id_b in templated_subpassage_ids:
+            cluster_union(sp_a["path"], sp_b["path"])
+            template_example_text.setdefault(cluster_find(sp_a["path"]), sp_a["text"])
+
+    cluster_members = {}
+    for doc_path in list(cluster_parent.keys()):
+        root = cluster_find(doc_path)
+        cluster_members.setdefault(root, set()).add(doc_path)
+
+    # Non-templated candidates: drop any scored pair where *either* side is a
+    # templated sub-passage (its document already has a home in a cluster
+    # above), then aggregate the remainder to one entry per document pair,
+    # keeping only the best-scoring sub-passage-pair as that pair's example.
+    best_by_doc_pair = {}
+    for score, id_a, id_b, sp_a, sp_b in scored_pairs:
+        if id_a in templated_subpassage_ids or id_b in templated_subpassage_ids:
+            continue
+        doc_key = tuple(sorted((sp_a["path"], sp_b["path"])))
+        existing = best_by_doc_pair.get(doc_key)
+        if existing is None or score > existing[0]:
+            best_by_doc_pair[doc_key] = (score, sp_a, sp_b)
+
+    results = sorted(best_by_doc_pair.values(), key=lambda r: r[0], reverse=True)
+    truncated = max(0, len(results) - top)
     results = results[:top]
 
+    if cluster_members:
+        cluster_list = sorted(
+            (members for members in cluster_members.values() if len(members) >= TEMPLATE_MIN_OTHER_DOCS + 1),
+            key=lambda members: -len(members),
+        )
+        if cluster_list:
+            print(
+                f"Template/boilerplate clusters excluded from the pairwise list below ({len(cluster_list)} "
+                f"clusters — each is content shared near-identically, by design, across 3+ documents, not a "
+                f"2-document duplication risk):"
+            )
+            for members in cluster_list:
+                root = cluster_find(next(iter(members)))
+                example = get_excerpt(template_example_text.get(root, ""), [])[:160]
+                print(f"  - {len(members)} documents share: {example}")
+                for doc_path in sorted(members):
+                    print(f"      {doc_path}")
+            print()
+
     if not results:
-        print(f"No near-duplicate/ownership-conflict pairs found at or above threshold {threshold}.")
+        print(f"No near-duplicate/ownership-conflict document pairs found at or above threshold {threshold}.")
         return
 
-    print(f"Near-duplicate/ownership-conflict candidates (threshold={threshold}, {len(results)} shown):")
+    if truncated:
+        print(
+            f"NOTE: {truncated} additional document pair(s) scored at or above {threshold} but were dropped "
+            f"by --top {top}; rerun with a higher --top to see them rather than assuming none remain."
+        )
+        print()
+
+    print(
+        f"Near-duplicate/ownership-conflict candidates (threshold={threshold}, one entry per document pair, "
+        f"{len(results)} shown):"
+    )
     print()
 
     for index, (score, sp_a, sp_b) in enumerate(results, start=1):
@@ -706,11 +816,14 @@ def main():
         type=float,
         default=0.3,
         help="Minimum cosine similarity score (0-1) for a pair to be reported in --compare-all mode. Default 0.3 "
-        "— calibrated against this repository's two known real near-duplicates (see Milestone 1's Concrete "
-        "Steps): a whole-sentence restatement of several BR-060 rule bullets inside a user story scores ~0.51 "
-        "at the default sub-chunking below, and system-overview.md's roadmap section overlapping a capability "
-        "roadmap.md (much shorter, terser bullets, less exact wording overlap) scores ~0.34. 0.3 catches both "
-        "with a little margin without dropping to a threshold that mostly returns shared-vocabulary noise.",
+        "— measured against this repository's two known real near-duplicates on the real, full product-knowledge "
+        "index (see Milestone 1's Concrete Steps), at the document-pair level this mode reports at: BR-060's "
+        "ledger-account rule bullets restated in user story 025 (manage-ledger-accounts.md) score 0.86, and "
+        "system-overview.md's roadmap section overlapping a capability roadmap.md scores 0.78-0.95 depending on "
+        "which capability. 0.3 catches both with a lot of margin; it is left low by default because the "
+        "document-pair aggregation and template-cluster exclusion below (not the threshold) are what keep the "
+        "report actionable at this repository's real ~230-document scale — raise --threshold if a run still "
+        "returns more candidates than are worth reading.",
     )
     parser.add_argument(
         "--sources-config",
