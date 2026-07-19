@@ -14,6 +14,9 @@ target_types:
   - id: architecture_change
     pattern: ADR-shaped or capability-scoped change request
     resolver: the capability or cross-cutting concern the change affects
+  - id: incident
+    pattern: incident-YYYY-MM-DD-slug
+    resolver: a dated record under the workspace's .agent/incidents/<incident-YYYY-MM-DD-slug>/ (untracked, machine-local, sibling to the existing .agent/milestones/ and .agent/runs/ — not inside this repository's own $root); SYNTHETIC/test incidents must be clearly labeled as such in every artifact they produce
 invocations:
   - verb: develop
     targets:
@@ -51,6 +54,9 @@ invocations:
   - verb: migrate
     targets:
       architecture_change: architecture_change
+  - verb: report incident
+    targets:
+      incident: incident_response
 state_rules:
   schema_owner: $root/tooling/orchestrate/src/orchestrate/schemas/process-state.schema.json
   update_required_with_transition: true
@@ -89,3 +95,7 @@ processes:
     path: $root/processes/architecture-change.process.yaml
     applies_to:
       - architecture_change
+  - id: incident_response
+    path: $root/processes/incident.process.yaml
+    applies_to:
+      - incident

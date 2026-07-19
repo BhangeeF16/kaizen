@@ -99,6 +99,16 @@ stages:
         - repaired manifests and links
         - generated context validation
         - retrieval evidence
+  - id: incident
+    path: $root/stages/incident.stage.yaml
+    playbook: $root/playbooks/incident.md
+    purpose: Classify severity, apply immediate mitigation, determine root cause, and close the loop with a mandatory knowledge update for a production incident.
+    artifacts:
+      creates_or_updates:
+        - severity classification
+        - mitigation evidence
+        - root-cause evidence
+        - knowledge-closure.md
 allowed_transition_actions:
   - ask_user_required_question
   - stop_and_record_blocker
