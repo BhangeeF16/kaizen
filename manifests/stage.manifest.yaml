@@ -12,6 +12,15 @@ stages:
         - assumptions
         - open questions
         - acceptance criteria
+  - id: adr_drafting
+    path: $root/stages/adr-drafting.stage.yaml
+    playbook: $root/playbooks/adr-drafting.md
+    purpose: Draft and gain approval for an Architecture Decision Record before technical design begins on an architecture change or migration.
+    artifacts:
+      creates_or_updates:
+        - ADR draft in product-knowledge/decisions/
+        - ADR lifecycle status (Design to Approved)
+        - design readiness decision
   - id: design
     path: $root/stages/design.stage.yaml
     playbook: $root/playbooks/design.md

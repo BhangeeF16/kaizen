@@ -1,0 +1,71 @@
+id: adr_drafting
+version: 1
+purpose: Draft and gain approval for an Architecture Decision Record before technical design begins on an architecture change or migration.
+gate_defaults:
+  minimum_score: 80
+  preferred_score: 90
+  blocking_unknown_action: ask_user_required_question
+transition_defaults:
+  on_pass:
+    stage: design
+    step: clarify_requirements
+  on_pass_with_risks:
+    stage: design
+    step: clarify_requirements
+  on_score_below_minimum:
+    stage: adr_drafting
+    step: draft_adr
+  on_failure:
+    stage: adr_drafting
+    step: draft_adr
+  on_blocked:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_material_unknown:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_missing_evidence:
+    stage: adr_drafting
+    step: draft_adr
+  on_security_gap:
+    stage: design
+    step: security_architecture_review
+  on_docs_drift:
+    stage: documentation
+    step: canonicalize_documents
+  on_manual_approval_required:
+    action: stop_for_manual_approval
+steps:
+  - id: draft_adr
+    role: solution_architect
+    action: draft_architecture_decision_record
+    required_inputs:
+      - planning.md
+      - requirement register with all rows promoted (draft status)
+    required_outputs:
+      - adr-draft.md (working copy, target-local, using the existing ADR template from product-knowledge/decisions/; front-matter lifecycle status Design, not yet Approved; body Status section reading Proposed)
+      - decision, alternatives considered, and consequences recorded
+      - for requests reached via the migrate verb specifically, a recorded rollback plan
+    transitions:
+      on_pass:
+        stage: adr_drafting
+        step: adr_review
+      on_pass_with_risks:
+        stage: adr_drafting
+        step: adr_review
+  - id: adr_review
+    role: team_lead
+    action: approve_architecture_decision_record
+    required_inputs:
+      - adr-draft.md from draft_adr
+    required_outputs:
+      - draft content filed into its canonical decision-records folder under a permanent ADR number, front-matter lifecycle status flipped from Design to Approved, body Status section reading Accepted
+      - design readiness decision
+      - residual risks
+    transitions:
+      on_score_below_minimum:
+        stage: adr_drafting
+        step: draft_adr
+      on_failure:
+        stage: adr_drafting
+        step: draft_adr

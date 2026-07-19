@@ -11,8 +11,17 @@ target_types:
   - id: documentation_area
     pattern: $root/<area>/
     resolver: existing $root directory or file
+  - id: architecture_change
+    pattern: ADR-shaped or capability-scoped change request
+    resolver: the capability or cross-cutting concern the change affects
 invocations:
   - verb: develop
+    targets:
+      feature: development
+  - verb: enhance
+    targets:
+      feature: development
+  - verb: refactor
     targets:
       feature: development
   - verb: fix bug
@@ -36,6 +45,12 @@ invocations:
     targets:
       feature: knowledge_update
       documentation_area: knowledge_update
+  - verb: change architecture
+    targets:
+      architecture_change: architecture_change
+  - verb: migrate
+    targets:
+      architecture_change: architecture_change
 state_rules:
   schema_owner: $root/tooling/orchestrate/src/orchestrate/schemas/process-state.schema.json
   update_required_with_transition: true
@@ -70,3 +85,7 @@ processes:
     applies_to:
       - feature
       - documentation_area
+  - id: architecture_change
+    path: $root/processes/architecture-change.process.yaml
+    applies_to:
+      - architecture_change
