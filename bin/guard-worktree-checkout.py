@@ -224,12 +224,6 @@ def extract_target_branch(subcommand: str, args_text: str, effective_dir: str):
         # `git checkout` / `git switch` with no args: not a branch change.
         return None
 
-    if " -- " in f" {text} " or text.startswith("--"):
-        # `git checkout <ref> -- <paths>` (or bare `-- <paths>`) restores
-        # files, it does not change the current branch.
-        if " -- " in f" {text} ":
-            return None
-
     try:
         import shlex
 
@@ -239,10 +233,11 @@ def extract_target_branch(subcommand: str, args_text: str, effective_dir: str):
         return None
 
     if "--" in tokens:
-        return None  # file-restore form
+        # `git checkout <ref> -- <paths>` (or bare `-- <paths>`) restores
+        # files, it does not change the current branch.
+        return None
 
     create_flags = {"-b", "-B"} if subcommand == "checkout" else {"-c", "-C"}
-    skip_value_flags = create_flags | {"--orphan", "-t", "--track", "--guess", "--no-guess"}
 
     i = 0
     new_branch = None
