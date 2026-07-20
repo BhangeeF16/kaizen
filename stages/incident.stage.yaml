@@ -1,0 +1,106 @@
+id: incident
+version: 1
+purpose: Classify severity, apply immediate mitigation, determine root cause, and close the loop with a mandatory knowledge update for a production incident.
+gate_defaults:
+  minimum_score: 80
+  preferred_score: 90
+  blocking_unknown_action: ask_user_required_question
+transition_defaults:
+  on_pass:
+    action: stop_for_manual_approval
+  on_pass_with_risks:
+    action: stop_for_manual_approval
+  on_score_below_minimum:
+    stage: incident
+    step: severity_classification
+  on_failure:
+    stage: incident
+    step: severity_classification
+  on_blocked:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_material_unknown:
+    action: ask_user_required_question
+    continue_without_answer: false
+  on_missing_evidence:
+    stage: incident
+    step: severity_classification
+  on_security_gap:
+    stage: verification
+    step: security_evidence_review
+  on_docs_drift:
+    stage: documentation
+    step: canonicalize_documents
+  on_manual_approval_required:
+    action: stop_for_manual_approval
+steps:
+  - id: severity_classification
+    role: team_lead
+    action: classify_incident_severity
+    required_inputs:
+      - incident report or observed symptom
+    required_outputs:
+      - severity level and blast radius recorded
+      - mitigation urgency decision
+    transitions:
+      on_pass:
+        stage: incident
+        step: immediate_mitigation
+      on_pass_with_risks:
+        stage: incident
+        step: immediate_mitigation
+      on_missing_evidence:
+        stage: incident
+        step: severity_classification
+  - id: immediate_mitigation
+    role: devops_ops
+    supporting_roles:
+      - backend_developer
+    action: apply_immediate_mitigation
+    required_inputs:
+      - severity classification and blast radius
+    required_outputs:
+      - fastest safe mitigation applied, explicitly allowed to be temporary or imperfect
+    transitions:
+      on_pass:
+        stage: incident
+        step: root_cause_analysis
+      on_pass_with_risks:
+        stage: incident
+        step: root_cause_analysis
+      on_missing_evidence:
+        stage: incident
+        step: immediate_mitigation
+  - id: root_cause_analysis
+    role: backend_developer
+    supporting_roles:
+      - devops_ops
+      - db_administrator
+    action: isolate_incident_root_cause
+    required_inputs:
+      - mitigation evidence
+    required_outputs:
+      - demonstrated, not speculative, root cause
+    transitions:
+      on_pass:
+        stage: incident
+        step: knowledge_closure
+      on_pass_with_risks:
+        stage: incident
+        step: knowledge_closure
+      on_missing_evidence:
+        stage: incident
+        step: root_cause_analysis
+  - id: knowledge_closure
+    role: documentation_steward
+    supporting_roles:
+      - team_lead
+    action: close_incident_with_knowledge_update
+    required_inputs:
+      - demonstrated root cause
+    required_outputs:
+      - knowledge-closure.md recording either a real link to the business-rule, ADR, competency, or playbook edit made because of this incident, or an explicit justification for why no knowledge change was needed
+    transitions:
+      on_missing_evidence:
+        stage: incident
+        step: knowledge_closure

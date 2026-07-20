@@ -13,7 +13,7 @@ depends_on:
   - $root/AGENTS.md
 related:
   - $root/README.md
-last_updated: 2026-07-03
+last_updated: 2026-07-19
 ---
 
 # Backend Competency
@@ -56,6 +56,7 @@ Load this for:
 - Is idempotency enforced by database uniqueness, not only pre-insert checks?
 - Are commands non-replayable by default?
 - Is shared code still a convention package, or is capability logic leaking into it?
+- When a single business action implies two or more related writes (a closure and the adjustment it causes, a status change and the record it supersedes), are they committed in one atomic transaction/outbox unit — or could a failure between them leave the two silently disagreeing?
 
 ## Common Failure Modes
 
@@ -64,6 +65,7 @@ Load this for:
 - Outbox publish succeeds but mark-processed fails, causing at-least-once duplicates without stable event ids.
 - RabbitMQ retry hot-loops because delay/requeue topology is wrong.
 - A DTO rename compiles but breaks smoke scripts or OpenAPI consumers.
+- Two related domain facts that must always move together (for example, a closure event and the inventory adjustment it implies) are written as separate, independently-completable steps instead of one atomic transaction/outbox unit — a partial failure between them leaves the two silently disagreeing, and nothing detects the drift until someone notices the totals don't match. Design and review any handler that touches two related facts for this specifically; do not assume "they're both written in the same handler" already means "they're written atomically."
 
 ## Validation Evidence
 
