@@ -20,6 +20,15 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/steer-knowledge-search.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/deny-unauthorized-push.py\""
+          }
+        ]
       }
     ]
   }
