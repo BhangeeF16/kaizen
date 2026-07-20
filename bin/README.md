@@ -13,6 +13,7 @@ program installed on your PATH is available from any terminal.
 | `find-references.py`          | Scans a folder for literal terms across Markdown/YAML files. Cross-platform Python replacement for `scripts/find-references.ps1`. |
 | `remove-matching-content.py`  | Removes content matching a regex pattern across Markdown/YAML files, at a selectable granularity. Cross-platform Python replacement for `scripts/remove-matching-content.ps1`. |
 | `session-start-nudge.py`      | `SessionStart` hook command (see `hooks/hooks.json`) — prints a short nudge toward the `init-workspace` skill when no `.agent/workspace.map.yaml` exists yet for the current project. Not meant to be run by hand. |
+| `gate-orchestrate-transition.py` | `PreToolUse` hook command (see `hooks/hooks.json`) — for a `Bash` call running `orchestrate transition --result on_pass\|on_pass_with_risks`, independently re-runs `gates.py`'s own `evaluate()` and denies the call if it disagrees, closing the raw-CLI evidence-check bypass proved 2026-07-19. Not meant to be run by hand. |
 
 ## Usage
 
