@@ -29,11 +29,30 @@ surrounding `hooks.json` entry, matcher "Bash") and passes a JSON payload on
 stdin describing the pending tool call, following the same contract as the
 existing `steer-knowledge-search.py` hook: exit 0 with no output allows the
 call; exit 2 with an explanation on stderr denies it and feeds that
-explanation back to Claude as actionable context.
+explanation back to Claude as actionable context. `main()` splits the raw
+Bash command on shell control operators (`split_shell_segments()`) and
+checks each `orchestrate transition`-matching segment independently
+(`check_segment()`) -- a compound command chaining a genuine transition with
+a fabricated one otherwise let the fabricated one ride through on the
+genuine one's evidence, found by this hook's own Milestone 3 blind re-score
+(2026-07-20) and fixed the same day; see `split_shell_segments()`'s
+docstring for the exact mechanism.
 
 Milestone 3 (mandatory blind re-score before a scored gate finalizes) is
-layered onto this same hook, further down this same file — see that
-section's own docstring-style comment below.
+layered onto this same per-segment check: once Milestone 2's own check
+above agrees a passing-shaped transition is genuinely earned, a further
+check (see `_blind_rescore.py` and the block near the end of
+`check_segment()` below) requires an on-disk blind-re-score record — an
+independent second opinion on the score, per
+`competencies/delivery-governance.md`'s "Blind Re-Score" section — to exist
+for this exact target/stage/step before letting the transition through.
+Every gate in this rulebook routes on a numeric score (`gates.py`'s own
+`gate.get("minimum_score", 80)` defaults one in even when a stage's
+`gate_defaults` doesn't set it explicitly), so this check applies to every
+passing-shaped transition Milestone 2 already agrees with, not only
+`code_review`/`verification` specifically — matching
+`delivery-governance.md`'s own "every gate that routes on a numeric score"
+framing.
 """
 
 from __future__ import annotations
@@ -50,6 +69,88 @@ TRANSITION_COMMAND_RE = re.compile(
 )
 
 _SINGLE_FLAGS = {"--target": "target", "--result": "result", "--score": "score", "--root": "root"}
+
+_SHELL_OPERATORS = ("&&", "||", ";", "|")
+
+
+def split_shell_segments(command: str) -> list:
+    """Splits a Bash command string into separate simple-command segments on
+    &&, ||, ;, |, and newlines -- quote-aware (an operator inside a single-
+    or double-quoted string is not treated as a delimiter).
+
+    Why this exists: a compound command chaining two `orchestrate transition`
+    invocations (`orchestrate transition ... --evidence real.md --score 92 &&
+    orchestrate transition ... --evidence "fabricated"`) defeated an earlier
+    version of this hook that tokenized the *entire* command as one flat
+    stream and took the last --target/--result/--score plus the *union* of
+    every --evidence across both invocations -- so a genuine first call's
+    real evidence silently covered a fabricated second call's claim,
+    reopening the exact bypass this hook exists to close. Found by a code
+    reviewer's blind re-score of this hook's own first version (Milestone 3
+    validation, 2026-07-20) and empirically confirmed against the real CLI
+    before this fix. Each segment below is now checked independently, using
+    only its own flags -- see `main()`.
+
+    Best-effort, not a full shell grammar: doesn't specially handle unspaced
+    operators ('a&&b' with no surrounding whitespace), here-docs, or
+    subshells/command substitution. Matches this codebase's existing
+    precedent of simple, good-enough Bash-parsing heuristics over a real
+    shell grammar (steer-knowledge-search.py's own regex-based approach).
+
+    Backslash-escape aware (a second, separate blind-re-score of this same
+    hook found and fixed this, 2026-07-20, after the first fix above landed
+    but before either was committed): a bare backslash-escaped quote
+    (`\\"`) outside single quotes is a *literal* character in real POSIX
+    shells, not a quote-open -- an earlier version of this function didn't
+    know that, so a single stray `\\"` anywhere in the command (as
+    plausible from an agent quoting text that itself contains a quote as
+    from an adversarial attempt) left `in_double` stuck `True` for the rest
+    of the string, suppressing all further operator detection and silently
+    re-merging what should have been two independent segments -- reopening
+    the exact union/last-wins bypass this function exists to close.
+    Verified against real bash's own parsing of the same string before
+    fixing. Per POSIX, single quotes allow no escaping at all (a backslash
+    inside them is just a literal character), so escape-consumption below
+    is deliberately skipped while `in_single` is true."""
+    segments = []
+    current = []
+    in_single = False
+    in_double = False
+    i, n = 0, len(command)
+    while i < n:
+        ch = command[i]
+        if ch == "\\" and not in_single and i + 1 < n:
+            # Outside single quotes, a backslash escapes the very next
+            # character (POSIX): consume both as literal content without
+            # letting that character toggle quote state or split on an
+            # operator.
+            current.append(ch)
+            current.append(command[i + 1])
+            i += 2
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            current.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            current.append(ch)
+            i += 1
+            continue
+        if not in_single and not in_double:
+            op = next((o for o in _SHELL_OPERATORS if command.startswith(o, i)), None)
+            if op is None and ch == "\n":
+                op = "\n"
+            if op is not None:
+                segments.append("".join(current))
+                current = []
+                i += len(op)
+                continue
+        current.append(ch)
+        i += 1
+    segments.append("".join(current))
+    return segments
 
 
 def plugin_root() -> str:
@@ -169,24 +270,13 @@ def deny(reason: str):
     sys.exit(2)
 
 
-def main():
-    raw = sys.stdin.read()
-    try:
-        payload = json.loads(raw) if raw.strip() else {}
-    except json.JSONDecodeError:
-        sys.exit(0)  # malformed payload -- fail open rather than block an unrelated call
-
-    tool_name = payload.get("tool_name", "")
-    tool_input = payload.get("tool_input", {}) or {}
-    cwd = payload.get("cwd") or os.getcwd()
-
-    if tool_name != "Bash":
-        sys.exit(0)
-
-    command = tool_input.get("command", "")
-    if not TRANSITION_COMMAND_RE.search(command):
-        sys.exit(0)
-
+def check_segment(command: str, cwd: str) -> None:
+    """Checks ONE simple-command segment (already split from any compound
+    Bash command by `split_shell_segments` -- see its docstring for why
+    per-segment isolation matters). Calls `deny()` (which exits the process)
+    if this segment's own `orchestrate transition` invocation should be
+    denied; returns normally (no side effect) if it should be allowed or
+    isn't an `orchestrate transition` invocation at all."""
     flags = parse_transition_flags(command)
     if flags["evidence"] is None:
         # Unparseable command (e.g. unbalanced quotes) -- deny rather than
@@ -209,13 +299,7 @@ def main():
     if not args_target or not args_result:
         # Not a well-formed transition call (missing required flags) -- let
         # the real command's own argparse produce the actual error.
-        sys.exit(0)
-
-    if args_result not in ("on_pass", "on_pass_with_risks"):
-        # Only passing-shaped results are the documented bypass; a report
-        # that already says on_missing_evidence/on_blocked/on_failure/etc.
-        # is not something this milestone needs to second-guess.
-        sys.exit(0)
+        return
 
     try:
         orch = _import_orchestrate()
@@ -228,7 +312,16 @@ def main():
             f"({exc}); allowing this transition through unchecked.",
             file=sys.stderr,
         )
-        sys.exit(0)
+        return
+
+    if args_result not in orch["ADVANCING_KEYS"]:
+        # Only passing-shaped results are the documented bypass; a report
+        # that already says on_missing_evidence/on_blocked/on_failure/etc.
+        # is not something this milestone needs to second-guess. Checked
+        # against the real transitions._ADVANCING_KEYS constant (imported
+        # above), not a hardcoded duplicate, so this can't silently drift
+        # from the real CLI's own definition of "advancing."
+        return
 
     score = None
     if args_score_raw is not None:
@@ -254,20 +347,20 @@ def main():
             f"({exc}); allowing this transition through unchecked.",
             file=sys.stderr,
         )
-        sys.exit(0)
+        return
 
     if ts.process_state is None:
-        sys.exit(0)  # uninitialized target -- plan_transition() will refuse this itself
+        return  # uninitialized target -- plan_transition() will refuse this itself
 
     current = ts.process_state.get("current", {})
     stage_id, step_id = current.get("stage"), current.get("step")
     if stage_id not in rb.stages:
-        sys.exit(0)  # unknown stage -- not this hook's concern
+        return  # unknown stage -- not this hook's concern
 
     try:
         step = orch["effective_step"](rb, stage_id, step_id)
     except StopIteration:
-        sys.exit(0)  # unknown step -- not this hook's concern
+        return  # unknown step -- not this hook's concern
 
     score_present = score is not None
     node_data = {
@@ -299,20 +392,101 @@ def main():
     if verdict.result_key != args_result:
         reasons_text = "; ".join(verdict.reasons) or "no reasons reported"
         score_note = ""
-        if not score_present and verdict.result_key == "on_score_below_minimum":
+        recommended_argv = list(verdict.recommended_argv)
+        if not score_present:
+            # self_score was a -1 sentinel (no real --score was given) --
+            # don't let that leak into the suggested next command as if -1
+            # were a real, meaningful score.
             score_note = (
                 " (no --score was supplied at all -- the hook cannot verify a "
                 "passing-shaped transition's score band without one; supply "
                 "--score <0-100> reflecting the honest self-assessment.)"
             )
+            for i, tok in enumerate(recommended_argv):
+                if tok == "--score" and i + 1 < len(recommended_argv):
+                    recommended_argv[i + 1] = "<0-100>"
         deny(
             "gate-orchestrate-transition hook: independent gate evaluation "
             "(gates.py's evaluate(), the same function 'orchestrate run-step' "
             f"already uses) disagrees with the requested --result {args_result} for "
             f"{stage_id}/{step_id} on target {target}: it computes "
             f"'{verdict.result_key}' instead. Reasons: {reasons_text}.{score_note}\n"
-            f"Recommended: {' '.join(verdict.recommended_argv)}"
+            f"Recommended: {' '.join(recommended_argv)}"
         )
+
+    # --- Milestone 3: mandatory blind re-score before a scored gate finalizes ---
+    # Reached only once Milestone 2's own independent evaluate() already
+    # agrees this is a genuine on_pass/on_pass_with_risks. Every step's gate
+    # in this rulebook routes on a numeric score (gates.py defaults
+    # minimum_score/preferred_score to 80/90 even when a stage's
+    # gate_defaults omits them), so this applies unconditionally here, not
+    # only to code_review/verification -- matching delivery-governance.md's
+    # own "every gate that routes on a numeric score" framing.
+    try:
+        import _blind_rescore
+    except Exception as exc:
+        print(
+            f"gate-orchestrate-transition hook: could not import _blind_rescore "
+            f"({exc}); allowing this transition through without the blind-re-score "
+            "check.",
+            file=sys.stderr,
+        )
+        return
+
+    record, record_path, problems = _blind_rescore.load_record(target, stage_id, step_id)
+    if record is None:
+        deny(
+            "gate-orchestrate-transition hook (Milestone 3 -- mandatory blind "
+            f"re-score): {'; '.join(problems)}. This step's gate routes on a "
+            "numeric score, so competencies/delivery-governance.md's Blind "
+            "Re-Score practice is mandatory before a passing-shaped transition is "
+            "recorded: dispatch a code-reviewer-role agent for findings only, then "
+            "a team-lead-role agent (given only those findings, never the diff or "
+            "the original self-report) for the score, transition decision, and "
+            "residual risk statement, then record it with:\n"
+            f'  python3 bin/record-blind-rescore.py --target "{target}" --stage {stage_id} '
+            f'--step {step_id} --score <n> --decision {args_result} '
+            '--residual-risk "<statement>" --evidence "<what was reviewed>"'
+        )
+
+    if record["transition_decision"] != args_result:
+        deny(
+            "gate-orchestrate-transition hook (Milestone 3 -- mandatory blind "
+            f"re-score): the recorded blind re-score at {record_path} decided "
+            f"'{record['transition_decision']}', not '{args_result}'. Per "
+            "delivery-governance.md's Blind Re-Score section: when the blind "
+            "score's transition decision differs from what's about to be "
+            "recorded, do not silently keep the more favorable one. Re-run with "
+            f"--result {record['transition_decision']}, or re-run the blind "
+            "re-score if circumstances genuinely changed and record a new one."
+        )
+
+
+def main():
+    raw = sys.stdin.read()
+    try:
+        payload = json.loads(raw) if raw.strip() else {}
+    except json.JSONDecodeError:
+        sys.exit(0)  # malformed payload -- fail open rather than block an unrelated call
+
+    tool_name = payload.get("tool_name", "")
+    tool_input = payload.get("tool_input", {}) or {}
+    cwd = payload.get("cwd") or os.getcwd()
+
+    if tool_name != "Bash":
+        sys.exit(0)
+
+    command = tool_input.get("command", "")
+    if not TRANSITION_COMMAND_RE.search(command):
+        sys.exit(0)
+
+    # Split on shell control operators so a compound command chaining a
+    # genuine transition with a fabricated one can't smuggle the fabricated
+    # one through on the genuine one's evidence -- see
+    # split_shell_segments()'s own docstring for the exact bug this closes.
+    for segment in split_shell_segments(command):
+        if TRANSITION_COMMAND_RE.search(segment):
+            check_segment(segment, cwd)  # calls deny() (exits 2) on failure; else returns
 
     sys.exit(0)
 
