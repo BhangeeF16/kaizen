@@ -87,7 +87,32 @@ def _import_orchestrate():
     }
 
 
+def to_native_path(path: str) -> str:
+    """Convert a Git-Bash-style absolute path ('/d/FlockFlow/...') to native
+    Windows form ('D:\\FlockFlow\\...'). A native-Windows Python interpreter
+    does not understand Git Bash's drive-letter mount convention: without
+    this conversion, `Path('/d/FlockFlow/x').is_absolute()` is False (so a
+    git-bash-form --target/--root/cwd gets wrongly joined onto the process's
+    own cwd instead of resolved as absolute, silently pointing at a
+    nonexistent path like 'D:\\d\\FlockFlow\\x' -- confirmed empirically on
+    this exact machine while validating this hook). Discovered independently
+    by the sibling Milestone 4 worktree guard hook
+    (`bin/guard-worktree-checkout.py`'s own `to_native_path()`, same fix,
+    same root cause); reproduced here too since this hook resolves
+    --target/--root paths from the same kind of POSIX-shell Bash tool call.
+    No-op for paths already in native form or that aren't absolute at all."""
+    if not path:
+        return path
+    p = path.replace("\\", "/")
+    m = re.match(r"^/([A-Za-z])/(.*)$", p)
+    if m:
+        return f"{m.group(1).upper()}:\\" + m.group(2).replace("/", "\\")
+    return path
+
+
 def resolve_path(raw: str, cwd: str) -> Path:
+    raw = to_native_path(raw)
+    cwd = to_native_path(cwd)
     p = Path(raw)
     if not p.is_absolute():
         p = Path(cwd) / p
