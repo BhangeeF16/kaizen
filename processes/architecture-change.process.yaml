@@ -1,0 +1,41 @@
+id: architecture_change
+version: 1
+applies_to:
+  - architecture_change
+purpose: Run an architecture change or migration through a mandatory recorded decision (ADR) before technical design, then the standard implementation, review, verification, acceptance, and knowledge-maintenance stages development.process.yaml already uses.
+step_scope: >
+  Runs the full planning stage exactly as development.process.yaml does. Once planning_review
+  passes, continue to adr_drafting.draft_adr next — not directly to design.technical_design,
+  which is the shared planning.stage.yaml default used by feature work. Do not enter design's
+  clarify_requirements or technical_design until adr_review has flipped the drafted ADR's
+  lifecycle status from Design to Approved. From design.clarify_requirements onward, run the
+  same sequence development.process.yaml uses (clarify_requirements, finalize_promoted_knowledge,
+  optionally visual_design/detailed_prototypes when the change has a UI surface, technical_design,
+  security_architecture_review, testability_review, delivery_slice, design_review), then
+  implementation through knowledge_maintenance unchanged. See Planning Playbook's Process
+  Variants section and the ADR Drafting Playbook for the full narrative.
+entry:
+  stage: planning
+  step: gather_requirements
+stages:
+  - id: planning
+  - id: adr_drafting
+  - id: design
+  - id: implementation
+  - id: code_review
+  - id: verification
+  - id: acceptance
+  - id: knowledge_maintenance
+completion:
+  status: completed
+  requires:
+    - ADR drafted and approved before technical_design started
+    - acceptance result recorded
+    - process-state.yaml updated
+    - documentation validation evidence recorded
+stop_conditions:
+  - target capability or cross-cutting concern does not resolve uniquely
+  - technical_design begins before the ADR reaches Approved lifecycle status
+  - planning or design evidence is missing before implementation
+  - material unknown remains unanswered
+  - required manual approval is missing
