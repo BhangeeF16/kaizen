@@ -67,7 +67,8 @@ Load this for:
 
 ## Related Stages
 
-- `planning_design`
+- `planning`
+- `design`
 - `implementation`
 - `debugging`
-- `review`
+- `code_review`

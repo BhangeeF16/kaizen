@@ -79,7 +79,8 @@ Required evidence depends on the changed surface. Auth, tenant isolation, permis
 
 ## Related Stages
 
-- `planning_design`
+- `planning`
+- `design`
 - `implementation`
-- `review`
-- `acceptance_audit`
+- `code_review`
+- `acceptance`

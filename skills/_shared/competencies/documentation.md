@@ -9,7 +9,7 @@ tags:
   - documentation
   - competencies
 depends_on:
-  - $root/standards/documentation-standard.md
+  - $root/skills/documentation-standards/documentation-standard.md
 related:
   - $root/AGENTS.md
 last_updated: 2026-07-03
@@ -31,19 +31,18 @@ Load this for:
 
 ## Required Context
 
-- [AGENTS](../../AGENTS.md)
-- [Repository Manifest](../../repository.manifest.yaml)
-- [Stage Manifest](../manifests/stage.manifest.yaml)
-- [Knowledge Map](../README.md)
-- [Context Map](../README.md)
-- [Documentation Standard](../standards/documentation-standard.md)
-- [Acceptance Playbook](../playbooks/acceptance.md)
+- [AGENTS](../../../AGENTS.md)
+- [Repository Manifest](../../../repository.manifest.yaml)
+- [Stage Manifest](../../../manifests/stage.manifest.yaml)
+- [Knowledge and Repository Entrypoints](../../../README.md#2-knowledge-and-repository-entrypoints)
+- [Documentation Standard](../../documentation-standards/documentation-standard.md)
+- [Acceptance Playbook](../../acceptance/playbook.md)
 
 ## Source Paths To Inspect
 
 - requirement knowledge-base root
-- [guides](../README.md)
-- [vector](../../vector/README.md)
+- [Guides Index & Orchestration Manual](../../../README.md)
+- [Vector Index Tooling](../../../bin/README.md) — `update-vector-db.py`/`search-vector-db.py`
 - relevant backend source only when documentation claims implementation behavior.
 
 ## Questions To Challenge
@@ -76,5 +75,5 @@ Load this for:
 
 - `documentation`
 - `knowledge_maintenance`
-- `review`
-- `acceptance_audit`
+- `code_review`
+- `acceptance`
