@@ -1,31 +1,31 @@
 ---
-name: knowledge-update
-description: "Use when a requirement or fact needs to be captured, cleared by both Business Analyst and Solution Architect, and promoted into its canonical knowledge destination — with NO feature slice, technical design, or implementation involved: 'record this requirement update', 'capture and promote this knowledge change', 'this is a knowledge-only update, not a feature'. This is the Knowledge Update process orchestrator — distinct from `ai-orchestration:knowledge-maintenance` (the stage that repairs drift in an existing knowledge base) and from `ai-orchestration:plan`/`ai-orchestration:design` run in full (this process runs only specific steps from those two stages, never their complete sequence). Do not use once a technical design or implementation decision is actually needed — this process's own stop conditions require redirecting to `ai-orchestration:develop` or `ai-orchestration:discover` at that point."
+description: Capture a requirement, clear it by both Business Analyst and Solution Architect, and promote it into its canonical knowledge destination — NO feature slice, technical design, or implementation involved. Not for once a technical design or implementation decision is actually needed (use /develop or /discover instead).
+argument-hint: [requirement or knowledge item]
 ---
 
 # Knowledge Update
 
-Knowledge Update captures a requirement, has it cleared by both Business Analyst and Solution Architect, and promotes it into its canonical destination — nothing more. It is the one process orchestrator in this plugin that does **not** dispatch a full stage skill's entire step sequence: it dispatches only a named subset of steps from `planning` and only a named subset from `design`, and instructs each dispatched subagent explicitly to stop at that subset's boundary rather than continuing on to the rest of that stage's own steps.
+Knowledge Update captures a requirement, has it cleared by both Business Analyst and Solution Architect, and promotes it into its canonical destination — nothing more. It is the one process command in this plugin that does **not** dispatch a full stage skill's entire step sequence: it dispatches only a named subset of steps from `planning` and only a named subset from `design`, and instructs each dispatched subagent explicitly to stop at that subset's boundary rather than continuing on to the rest of that stage's own steps.
 
-The exact step subset, entry point, completion criteria, and stop conditions are read live from `skills/knowledge-update/process.yaml` every time this skill runs — including its own `step_scope` field, which exists specifically because this process is not a full run of `planning` or `design`. Follow the injected content exactly, not this framing paragraph.
+The exact step subset, entry point, completion criteria, and stop conditions are read live from `commands/knowledge-update.process.yaml` every time this command runs — including its own `step_scope` field, which exists specifically because this process is not a full run of `planning` or `design`. Follow the injected content exactly, not this framing paragraph.
 
 ## Process definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/skills/knowledge-update/process.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/commands/knowledge-update.process.yaml"`
 
-## What this orchestrator does not replace
+## What this command does not replace
 
-`manifests/process.manifest.yaml` today maps a verb ("update", "record") plus a target type to this process file. This skill does not consult that manifest at runtime — this skill's own `description` above is the routing mechanism.
+This command does not consult `manifests/process.manifest.yaml` at runtime — this command's own `description` above plus explicit `/knowledge-update` invocation is the routing mechanism.
 
 ## Resolving the target
 
 Before dispatching anything: resolve exactly one requirement or knowledge item this run is about (this process's own stop conditions include *target does not resolve uniquely* and *canonical destination folder cannot be determined* — either is a reason to stop and ask). Load **`ai-orchestration:delivery-governance`** and read the target's current state; resume at the correct point if state already exists, otherwise start at this process's own `entry` (stage `planning`, step `gather_requirements`).
 
-**Before dispatching anything else, check whether this request actually belongs here at all.** This process's own stop condition — *the requirement actually requires a technical design or implementation decision, not just a knowledge update* — is not a formality: if what's being asked for needs `technical_design`, `security_architecture_review`, or any implementation work, this is the wrong process entirely. Stop and say so, naming `ai-orchestration:develop` or `ai-orchestration:discover` as the likely correct one, rather than forcing a design/implementation-shaped request through a knowledge-only sequence.
+**Before dispatching anything else, check whether this request actually belongs here at all.** This process's own stop condition — *the requirement actually requires a technical design or implementation decision, not just a knowledge update* — is not a formality: if what's being asked for needs `technical_design`, `security_architecture_review`, or any implementation work, this is the wrong process entirely. Stop and say so, naming `/develop` or `/discover` as the likely correct one, rather than forcing a design/implementation-shaped request through a knowledge-only sequence.
 
 ## Dispatch mechanics — step-scoped, not stage-scoped
 
-This is the critical difference from every other process orchestrator in this plugin: **do not tell a dispatched subagent to run the whole `planning` or `design` stage skill.** The live-injected `step_scope` above is explicit: from `planning`, run only `gather_requirements`, `resolve_open_questions`, and `promote_to_product_knowledge` — never `planning_security_scope` or `planning_review`. From `design`, run only `clarify_requirements` and `finalize_promoted_knowledge` — never `visual_design`, `detailed_prototypes`, `technical_design`, `security_architecture_review`, `testability_review`, `delivery_slice`, or `design_review`. Those excluded steps exist to ready a feature for implementation, which this process's own purpose explicitly does not do.
+This is the critical difference from every other process command in this plugin: **do not tell a dispatched subagent to run the whole `planning` or `design` stage skill.** The live-injected `step_scope` above is explicit: from `planning`, run only `gather_requirements`, `resolve_open_questions`, and `promote_to_product_knowledge` — never `planning_security_scope` or `planning_review`. From `design`, run only `clarify_requirements` and `finalize_promoted_knowledge` — never `visual_design`, `detailed_prototypes`, `technical_design`, `security_architecture_review`, `testability_review`, `delivery_slice`, or `design_review`. Those excluded steps exist to ready a feature for implementation, which this process's own purpose explicitly does not do.
 
 For each of the two step-groups, in order (`planning`'s three steps, then `design`'s two):
 
@@ -49,7 +49,7 @@ A missing or malformed report is treated as `failure`, and so is a report whose 
 
 ## Deciding whether to advance
 
-Same binding rules as every process orchestrator in this plugin: `pass` advances to the design step-group; `pass_with_risks` advances with the risk re-carried forward; `blocked` stops and surfaces the question verbatim — this is directly this process's own stop condition *a Solution-Architect open question from clarify_requirements is unresolved*, not a generic rule; `failure` stops, retried once only after human confirmation.
+Same binding rules as every process command in this plugin: `pass` advances to the design step-group; `pass_with_risks` advances with the risk re-carried forward; `blocked` stops and surfaces the question verbatim — this is directly this process's own stop condition *a Solution-Architect open question from clarify_requirements is unresolved*, not a generic rule; `failure` stops, retried once only after human confirmation.
 
 Per this process's own `draft_state` note (live-injected above): a requirement promoted by Business Analyst but not yet cleared by Solution Architect stays in `Requirements` (draft) lifecycle status, and the target's own recorded status stays `in_progress` — do not report this process, or the target document, as complete/`Approved` until the design step-group's `finalize_promoted_knowledge` has genuinely run with zero unresolved Solution-Architect questions.
 
@@ -78,4 +78,4 @@ Do not report the run `completed` until every item in this process's own `comple
 3. Dispatch the `design` step-group (`clarify_requirements`, `finalize_promoted_knowledge` only) the same way, applying Deciding whether to advance including the Blind Re-Score check.
 4. Stop immediately on `blocked` or `failure`, including a report that overran its own step-scope.
 5. Verify `completion.requires` item by item before reporting the run `completed`.
-6. If you are re-reading this skill after `skills/knowledge-update/process.yaml` changed, trust what you just read above over memory of a previous run.
+6. If you are re-reading this command after `commands/knowledge-update.process.yaml` changed, trust what you just read above over memory of a previous run.
