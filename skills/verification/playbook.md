@@ -12,11 +12,11 @@ tags:
   - testing
   - evidence
 depends_on:
-  - $root/stages/verification.stage.yaml
+  - $root/skills/verification/stage.yaml
 related:
-  - $root/competencies/testing.md
-  - $root/competencies/security.md
-  - $root/governance/quality-gates.md
+  - $root/skills/_shared/competencies/testing.md
+  - $root/skills/_shared/competencies/security.md
+  - $root/skills/governance/quality-gates.md
 last_updated: 2026-07-16
 ---
 
@@ -61,10 +61,10 @@ Load `verification.stage.yaml`, run the narrowest meaningful tests first, then b
 
 ## Related Stage
 
-- [Verification Stage](../stages/verification.stage.yaml)
+- [Verification Stage](../skills/verification/stage.yaml)
 
 ## Related Documents
 
-- [Testing Competency](../competencies/testing.md)
-- [Security Competency](../competencies/security.md)
-- [Quality Gates](../governance/quality-gates.md)
+- [Testing Competency](../skills/_shared/competencies/testing.md)
+- [Security Competency](../skills/_shared/competencies/security.md)
+- [Quality Gates](../skills/governance/quality-gates.md)

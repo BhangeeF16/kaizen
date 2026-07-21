@@ -11,12 +11,12 @@ tags:
   - incident
   - operations
 depends_on:
-  - $root/stages/incident.stage.yaml
+  - $root/skills/incident/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
   - $root/processes/incident.process.yaml
-  - $root/playbooks/debugging.md
-  - $root/competencies/reasoning.md
+  - $root/skills/debugging/playbook.md
+  - $root/skills/reasoning/reasoning.md
 last_updated: 2026-07-19
 ---
 
@@ -42,14 +42,14 @@ Run `immediate_mitigation` next, owned by whichever role fits the affected surfa
 
 Run `root_cause_analysis` next, again owned by whichever role fits the affected surface. Reuse [Debugging Playbook](debugging.md)'s single-hypothesis discipline exactly — a demonstrated root cause, confirmed by reading the actual code, logs, or data involved, not a plausible-sounding guess. Do not proceed to `knowledge_closure` on a speculative cause.
 
-Run `knowledge_closure` last. This is the mandatory step the whole process exists to enforce, mirroring the same discipline `governance/documentation-governance.md` already applies to retiring a stale document: nothing closes silently. Apply [Reasoning Competency](../competencies/reasoning.md)'s "Capturing a Lesson" pattern directly — name the specific guidance that would have prevented this incident, decide which document type it belongs in (business rule, ADR, competency, or playbook), make the edit or record why none is needed, and confirm the edit actually closes the gap. Record the outcome in `knowledge-closure.md`: either a real link to the edit made, or an explicit, substantive justification for why no knowledge change was warranted — never a placeholder, and never silence. `knowledge_closure`'s gate refuses (`on_missing_evidence`, looping back to `knowledge_closure` itself) until `knowledge-closure.md` exists and says something real.
+Run `knowledge_closure` last. This is the mandatory step the whole process exists to enforce, mirroring the same discipline `skills/governance/documentation-governance.md` already applies to retiring a stale document: nothing closes silently. Apply [Reasoning Competency](../skills/reasoning/reasoning.md)'s "Capturing a Lesson" pattern directly — name the specific guidance that would have prevented this incident, decide which document type it belongs in (business rule, ADR, competency, or playbook), make the edit or record why none is needed, and confirm the edit actually closes the gap. Record the outcome in `knowledge-closure.md`: either a real link to the edit made, or an explicit, substantive justification for why no knowledge change was warranted — never a placeholder, and never silence. `knowledge_closure`'s gate refuses (`on_missing_evidence`, looping back to `knowledge_closure` itself) until `knowledge-closure.md` exists and says something real.
 
 ## Inputs
 
 - The incident report or observed symptom (for a synthetic exercise: a clearly-labeled, invented, in-domain scenario, explicitly not a real production event).
 - Whatever runtime evidence exists (once Milestone 5's structured logging exists in production, this includes real log output; until then, whatever was actually observed).
 - [Debugging Playbook](debugging.md) for the root-cause discipline.
-- [Reasoning Competency](../competencies/reasoning.md) for the knowledge-capture discipline.
+- [Reasoning Competency](../skills/reasoning/reasoning.md) for the knowledge-capture discipline.
 
 ## Outputs
 
@@ -68,11 +68,11 @@ Run `knowledge_closure` last. This is the mandatory step the whole process exist
 
 ## Related Stage
 
-- [Incident Stage](../stages/incident.stage.yaml)
+- [Incident Stage](../skills/incident/stage.yaml)
 
 ## Related Documents
 
 - [Incident Response Process](../processes/incident.process.yaml)
 - [Debugging Playbook](debugging.md)
-- [Reasoning Competency](../competencies/reasoning.md)
-- [Documentation Governance](../governance/documentation-governance.md)
+- [Reasoning Competency](../skills/reasoning/reasoning.md)
+- [Documentation Governance](../skills/governance/documentation-governance.md)

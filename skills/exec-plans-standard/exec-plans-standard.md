@@ -13,7 +13,7 @@ depends_on:
   - ../AGENTS.md
 related:
   - ../AGENTS.md
-  - ../playbooks/implementation.md
+  - ../skills/implementation/playbook.md
 last_updated: 2026-07-15
 ---
 
@@ -274,5 +274,5 @@ for almost everything.
 ## Related Documents
 
 - [Agent Operating System](../AGENTS.md)
-- [Implementation Playbook](../playbooks/implementation.md)
+- [Implementation Playbook](../skills/implementation/playbook.md)
 - [Documentation Standard](documentation-standard.md)

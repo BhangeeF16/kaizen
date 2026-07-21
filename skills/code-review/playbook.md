@@ -11,12 +11,12 @@ tags:
   - code-review
   - quality
 depends_on:
-  - $root/stages/code-review.stage.yaml
+  - $root/skills/code-review/stage.yaml
 related:
-  - $root/competencies/backend.md
-  - $root/competencies/frontend.md
-  - $root/competencies/testing.md
-  - $root/competencies/security.md
+  - $root/skills/_shared/competencies/backend.md
+  - $root/skills/_shared/competencies/frontend.md
+  - $root/skills/_shared/competencies/testing.md
+  - $root/skills/_shared/competencies/security.md
 last_updated: 2026-07-16
 ---
 
@@ -60,11 +60,11 @@ Load `code-review.stage.yaml`. Review the diff against the implementation plan i
 
 ## Related Stage
 
-- [Code Review Stage](../stages/code-review.stage.yaml)
+- [Code Review Stage](../skills/code-review/stage.yaml)
 
 ## Related Documents
 
-- [Backend Competency](../competencies/backend.md)
-- [Frontend Competency](../competencies/frontend.md)
-- [Testing Competency](../competencies/testing.md)
-- [Security Competency](../competencies/security.md)
+- [Backend Competency](../skills/_shared/competencies/backend.md)
+- [Frontend Competency](../skills/_shared/competencies/frontend.md)
+- [Testing Competency](../skills/_shared/competencies/testing.md)
+- [Security Competency](../skills/_shared/competencies/security.md)

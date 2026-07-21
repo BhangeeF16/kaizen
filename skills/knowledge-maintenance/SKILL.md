@@ -13,13 +13,13 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/knowledge-maintenance.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/knowledge-maintenance/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means for `knowledge_maintenance`. It is read live from `playbooks/knowledge-maintenance.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means for `knowledge_maintenance`. It is read live from `skills/knowledge-maintenance/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/knowledge-maintenance.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/knowledge-maintenance/playbook.md"`
 
 ## Bundled competency references
 
@@ -32,18 +32,18 @@ Not bundled: `security.md` and `performance.md` are on `devops_ops`'s own compet
 
 ### Documentation competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/documentation.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/documentation.md"`
 
 ### Operations competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/operations.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/operations.md"`
 
 ## Real tools for this stage (not generic advice)
 
 This stage's own steps map onto real, already-built scripts in this plugin's `bin/` — name and use these directly rather than describing "scan for drift" abstractly:
 
 - **`bin/search-vector-db.py --compare-all`** — the near-duplicate/ownership-conflict scanner (built for `2026-07-18-knowledge-content-integrity.md`'s Milestone 1): scores every indexed passage against every other indexed passage and reports any pair above a similarity threshold, with structural template families reported as named clusters rather than drowning the signal. Use this during `detect_drift` to surface duplicated or conflicting content, not just moved/broken paths.
-- **`bin/find-references.py`** — scans for literal terms across Markdown/YAML files; use it during `detect_drift` and `repair_manifest_and_links` to confirm a moved, renamed, or deleted path genuinely has zero remaining references outside historical logs, the mechanical form of `governance/quality-gates.md`'s "active old-path search" stop condition.
+- **`bin/find-references.py`** — scans for literal terms across Markdown/YAML files; use it during `detect_drift` and `repair_manifest_and_links` to confirm a moved, renamed, or deleted path genuinely has zero remaining references outside historical logs, the mechanical form of `skills/governance/quality-gates.md`'s "active old-path search" stop condition.
 - **`bin/remove-matching-content.py`** — removes content matching a regex at a selectable granularity (line, section, table row, YAML key, and so on), with `--dry-run`/`--preview` support; use it for `repair_manifest_and_links` once a stale reference is confirmed, rather than a hand-edited find-and-replace.
 - **`bin/update-vector-db.py`** — rebuilds the sparse TF-IDF/lexical index; this is `refresh_generated_context`'s literal `vector refresh output` required output, not a step to describe generically.
 - **`bin/check-doc-quality-gates.py`** — already wired into `hooks/hooks.json` as a `PreToolUse` gate on every `Write`/`Edit`. Any front-matter, `type`/`status`, or manifest-path fix this stage makes is independently re-checked the moment it is written — a fix that would still fail the gate surfaces immediately, not only at a later audit.
@@ -52,7 +52,7 @@ This stage's own steps map onto real, already-built scripts in this plugin's `bi
 
 - **`reasoning`** (`skills/reasoning/SKILL.md`) — mandatory, load it alongside the domain competencies above. Use it specifically for `detect_drift`'s classification step (is a given finding genuinely material drift or a false positive — do not silently drop an ambiguous one) and for confirming a repair actually closes the gap rather than just looking closed.
 - **`agent-conduct`** (`skills/agent-conduct/SKILL.md`) — "Use Scripts Where You Can" is close to this stage's entire job description: prefer the real `bin/` scripts named above over manually re-deriving the same scan by hand every time. "Narrow Grep Search" also applies directly to `detect_drift` — scope searches with specific file-type/path filters rather than scanning the entire repository broadly.
-- **`governance`** (`skills/governance/SKILL.md`) — this stage is, in large part, a live execution of `governance/quality-gates.md`'s "Documentation Quality Gates" and "Stop Conditions" sections (structure audit, metadata audit, active old-path search, manifest path validation, duplicate-canonical-owner detection, stale quick-load files) — load this skill for the full checklist `detect_drift` and `repair_manifest_and_links` are actually working through, not a paraphrase of it here.
+- **`governance`** (`skills/governance/SKILL.md`) — this stage is, in large part, a live execution of `skills/governance/quality-gates.md`'s "Documentation Quality Gates" and "Stop Conditions" sections (structure audit, metadata audit, active old-path search, manifest path validation, duplicate-canonical-owner detection, stale quick-load files) — load this skill for the full checklist `detect_drift` and `repair_manifest_and_links` are actually working through, not a paraphrase of it here.
 - **`documentation-standards`** (`skills/documentation-standards/SKILL.md`) — load it for the actual front-matter/type/status/link rules `repair_manifest_and_links` repairs documents against. Note it governs ordinary Markdown Knowledge Objects specifically — it does not apply to `skills/`, `agents/`, `bin/`, `hooks/`, or `.agent/exec-plans/` content (the same exclusion `bin/check-doc-quality-gates.py` already applies), so do not "fix" front matter into a file this stage's own scope was never meant to touch.
 - **`delivery-governance`** (`skills/delivery-governance/SKILL.md`) — this stage's state is read at entry and written at every transition the same as every other stage; load it for the state-contract mechanics behind `record_maintenance_evidence`.
 
@@ -64,4 +64,4 @@ This stage's own steps map onto real, already-built scripts in this plugin's `bi
 4. Run `record_maintenance_evidence` last: record validation output in the active plan or audit. Do not report knowledge maintenance as complete without this evidence recorded.
 5. Do not rewrite product knowledge without owner review, and do not add a new taxonomy type without updating the standard first — both are explicit Not-Todo-List items for this stage.
 6. When `blocking_unknown_action` or a step's own transition rule calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
-7. If you are re-reading this skill after `stages/knowledge-maintenance.stage.yaml`, `playbooks/knowledge-maintenance.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+7. If you are re-reading this skill after `skills/knowledge-maintenance/stage.yaml`, `skills/knowledge-maintenance/playbook.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

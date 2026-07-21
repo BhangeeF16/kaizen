@@ -9,11 +9,11 @@ This is a meta-skill: a rule that applies across every stage rather than belongi
 
 ## AI contributor guide — context-loading order (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/governance/ai-contributor-guide.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/agent-conduct/ai-contributor-guide.md"`
 
 ## Agent conduct — behavioral rules (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/governance/agent-conduct.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/agent-conduct/agent-conduct.md"`
 
 ## Instructions
 
@@ -24,4 +24,4 @@ This is a meta-skill: a rule that applies across every stage rather than belongi
 5. Prefer a reusable script under this repository's own `scripts/` folder over repeating manual reasoning for deterministic, repetitive work (link validation, markdown linting, index generation, and similar) — per Use Scripts Where You Can above.
 6. Apply Lazy File Reading, Narrow Grep Search, Precision Code Edits, and Terse CLI Commands as your environment's tools allow — ranged reads over files longer than roughly 150 lines, scoped searches instead of full-repository sweeps, targeted diffs instead of full-file rewrites, and limited-verbosity command output.
 7. Point at a generated artifact, journal entry, or state-record path in conversational output instead of re-pasting or re-summarizing its content — per Durable State Pointers above; this applies to state records specifically and, more generally, to any large plan or content that already exists in a file.
-8. If you are re-reading this skill after `governance/ai-contributor-guide.md` or `governance/agent-conduct.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for how an agent should load context and behave in this repository.
+8. If you are re-reading this skill after `skills/agent-conduct/ai-contributor-guide.md` or `skills/agent-conduct/agent-conduct.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for how an agent should load context and behave in this repository.

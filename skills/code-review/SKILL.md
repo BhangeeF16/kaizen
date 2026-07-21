@@ -11,17 +11,17 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/code-review.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/code-review/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means here. It is read live from `playbooks/code-review.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means here. It is read live from `skills/code-review/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/code-review.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/code-review/playbook.md"`
 
 ## Bundled competency references
 
-This stage draws on four domain competencies, matching `playbooks/code-review.md`'s own Related Documents list — and, confirmed directly against `manifests/execution-role.manifest.yaml` rather than assumed, these four are exactly `code_reviewer`'s own full competency list (`backend`, `frontend`, `testing`, `security` — not a subset), which lines up with `diff_review` being this stage's primary, first step:
+This stage draws on four domain competencies, matching `skills/code-review/playbook.md`'s own Related Documents list — and, confirmed directly against `manifests/execution-role.manifest.yaml` rather than assumed, these four are exactly `code_reviewer`'s own full competency list (`backend`, `frontend`, `testing`, `security` — not a subset), which lines up with `diff_review` being this stage's primary, first step:
 
 - **Backend competency** (`backend.md`) and **Frontend competency** (`frontend.md`) both govern `diff_review` (`code_reviewer` role, with `db_administrator` as a supporting role for schema/migration/query-plan concerns) — whichever surface the diff actually touches.
 - **Testing competency** (`testing.md`) governs `diff_review`'s own simplification/reuse/efficiency lens (is the diff's own test coverage adequate, not just does the diff compile) and is also part of `security_reviewer`'s competency list for `security_pattern_review`.
@@ -31,19 +31,19 @@ Not bundled here: `architecture.md` (part of `security_reviewer`'s and `team_lea
 
 ### Backend competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/backend.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/backend.md"`
 
 ### Frontend competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/frontend.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/frontend.md"`
 
 ### Testing competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/testing.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/testing.md"`
 
 ### Security competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/security.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/security.md"`
 
 ## Documentation standards (cross-reference)
 
@@ -66,4 +66,4 @@ If the diff under review includes changes to a Markdown Knowledge Object (a comp
 5. When `blocking_unknown_action` or a step's own transition rule calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
 6. Do not finalize `review_disposition`'s score and transition decision without the mandatory blind-re-score record described in the Meta-skill references section above — `bin/gate-orchestrate-transition.py` will deny the transition without one, and skipping it defeats the exact role-boundary protection this stage's own `must_not_own` rule exists to enforce.
 7. Do not advance to Verification with unresolved, unacknowledged findings — every finding needs either a fix, or an explicit deferral with a named owner recorded in `review_disposition`'s own output.
-8. If you are re-reading this skill after `stages/code-review.stage.yaml`, `playbooks/code-review.md`, or any bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+8. If you are re-reading this skill after `skills/code-review/stage.yaml`, `skills/code-review/playbook.md`, or any bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

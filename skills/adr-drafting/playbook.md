@@ -11,11 +11,11 @@ tags:
   - architecture
   - decisions
 depends_on:
-  - $root/stages/adr-drafting.stage.yaml
+  - $root/skills/adr-drafting/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
   - $root/processes/architecture-change.process.yaml
-  - $root/competencies/architecture.md
+  - $root/skills/_shared/competencies/architecture.md
 last_updated: 2026-07-19
 ---
 
@@ -62,12 +62,12 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Stage
 
-- [ADR Drafting Stage](../stages/adr-drafting.stage.yaml)
+- [ADR Drafting Stage](../skills/adr-drafting/stage.yaml)
 
 ## Related Documents
 
 - [Architecture Change Process](../processes/architecture-change.process.yaml)
 - [Planning Playbook](planning.md#process-variants)
 - [Design Playbook](design.md)
-- [Architecture Competency](../competencies/architecture.md)
-- [Reasoning Competency](../competencies/reasoning.md)
+- [Architecture Competency](../skills/_shared/competencies/architecture.md)
+- [Reasoning Competency](../skills/reasoning/reasoning.md)

@@ -11,10 +11,10 @@ tags:
   - canonicalization
   - markdown
 depends_on:
-  - $root/stages/documentation.stage.yaml
+  - $root/skills/documentation/stage.yaml
 related:
-  - $root/standards/documentation-standard.md
-  - $root/competencies/documentation.md
+  - $root/skills/documentation-standards/documentation-standard.md
+  - $root/skills/_shared/competencies/documentation.md
 last_updated: 2026-07-16
 ---
 
@@ -30,7 +30,7 @@ Documentation updates canonical knowledge objects, links, metadata, manifests, a
 
 ## The Where
 
-Use the canonical owner rules in [Documentation Standard](../standards/documentation-standard.md). Do not duplicate the same fact across memory, architecture, and capability docs.
+Use the canonical owner rules in [Documentation Standard](../skills/documentation-standards/documentation-standard.md). Do not duplicate the same fact across memory, architecture, and capability docs.
 
 ## The How
 
@@ -58,10 +58,10 @@ Load `documentation.stage.yaml`, update canonical owners first, repair links, up
 
 ## Related Stage
 
-- [Documentation Stage](../stages/documentation.stage.yaml)
+- [Documentation Stage](../skills/documentation/stage.yaml)
 
 ## Related Documents
 
-- [Documentation Standard](../standards/documentation-standard.md)
-- [Documentation Competency](../competencies/documentation.md)
+- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)
+- [Documentation Competency](../skills/_shared/competencies/documentation.md)
 - [Repository Manifest](../../repository.manifest.yaml)

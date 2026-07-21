@@ -12,12 +12,12 @@ tags:
   - requirements
   - business-analysis
 depends_on:
-  - $root/stages/planning.stage.yaml
+  - $root/skills/plan/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
   - $root/manifests/execution-role.manifest.yaml
-  - $root/competencies/business-analysis.md
-  - $root/competencies/security.md
+  - $root/skills/_shared/competencies/business-analysis.md
+  - $root/skills/_shared/competencies/security.md
 last_updated: 2026-07-18
 ---
 
@@ -69,7 +69,7 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Business rules or links to canonical business rules.
 - Acceptance criteria.
 - Open questions.
-- Target README `## Status` block update, including the `Blocking Questions` field (see [Delivery Governance](../competencies/delivery-governance.md)).
+- Target README `## Status` block update, including the `Blocking Questions` field (see [Delivery Governance](../skills/delivery-governance/delivery-governance.md)).
 
 ## Not Todo List
 
@@ -81,11 +81,11 @@ The `planning` stage is shared across processes; which of its steps actually run
 
 ## Related Stage
 
-- [Planning Stage](../stages/planning.stage.yaml)
+- [Planning Stage](../skills/plan/stage.yaml)
 
 ## Related Documents
 
 - [Execution Roles](../manifests/execution-role.manifest.yaml)
-- [Business Analysis Competency](../competencies/business-analysis.md)
-- [Reasoning Competency](../competencies/reasoning.md)
-- [Documentation Standard](../standards/documentation-standard.md)
+- [Business Analysis Competency](../skills/_shared/competencies/business-analysis.md)
+- [Reasoning Competency](../skills/reasoning/reasoning.md)
+- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)

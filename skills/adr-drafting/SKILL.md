@@ -13,23 +13,23 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/adr-drafting.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/adr-drafting/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including exactly when it runs (only for `architecture_change`, never the shared default other processes fall through to) and the ADR template shape (front matter, `## Status`, `## Date`, `## Decision`, `## Consequences`, and when `## Alternatives Considered` applies). It is read live from `playbooks/adr-drafting.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including exactly when it runs (only for `architecture_change`, never the shared default other processes fall through to) and the ADR template shape (front matter, `## Status`, `## Date`, `## Decision`, `## Consequences`, and when `## Alternatives Considered` applies). It is read live from `skills/adr-drafting/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/adr-drafting.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/adr-drafting/playbook.md"`
 
 ## Bundled competency reference
 
-This stage's own playbook names exactly one domain competency in its Related Documents (alongside the `reasoning` meta-skill, covered below): the Architecture competency. It governs `draft_adr` directly (`solution_architect` role) and materially informs the Solution-Architect side of `adr_review` (`team_lead` reviewing a Solution-Architect artifact). It is bundled below as a real reference file inside this skill's own folder (`references/architecture-competency.md`) — a one-line live-injection wrapper for anyone who opens it directly from a shell — while this `SKILL.md` injects the real content directly in its own body instead, matching `/design`'s already-proven mechanism (Claude Code's dynamic-content substitution is single-pass, not recursive).
+This stage's own playbook names exactly one domain competency in its Related Documents (alongside the `reasoning` meta-skill, covered below): the Architecture competency. It governs `draft_adr` directly (`solution_architect` role) and materially informs the Solution-Architect side of `adr_review` (`team_lead` reviewing a Solution-Architect artifact). It's maintained as a shared file at `skills/_shared/competencies/architecture.md` (used by more than one stage skill) and injected directly below.
 
-`solution_architect`'s full competency list per `manifests/execution-role.manifest.yaml` is `architecture`, `security`, `operations`, `performance` — but this stage's own `draft_adr` step, unlike `design.stage.yaml`'s `technical_design`, carries no `security_checks` list of its own, and `architecture.md`'s own "When To Load" list names "ADR, technical design, component diagram, deployment diagram, data-flow diagram, and sequence diagram review" directly, making it the clear primary competency here. `security.md`, `operations.md`, and `performance.md` are not bundled in full — load whichever one applies directly (`competencies/security.md`, `competencies/operations.md`, `competencies/performance.md`) only when the specific architecture decision being drafted actually turns on that concern; `security_architecture_review` in the subsequent `design` stage is where security review is mandatory, not here. `team_lead`'s own competency list (`architecture`, `testing`, `documentation`, `delivery_governance`) is covered for `adr_review` by the same bundled `architecture.md` plus the `delivery-governance` meta-skill below — `testing.md` and `documentation.md` are not primary to a decision-approval step and are not bundled here.
+`solution_architect`'s full competency list per `manifests/execution-role.manifest.yaml` is `architecture`, `security`, `operations`, `performance` — but this stage's own `draft_adr` step, unlike `design.stage.yaml`'s `technical_design`, carries no `security_checks` list of its own, and `architecture.md`'s own "When To Load" list names "ADR, technical design, component diagram, deployment diagram, data-flow diagram, and sequence diagram review" directly, making it the clear primary competency here. `security.md`, `operations.md`, and `performance.md` are not bundled in full — load whichever one applies directly (`skills/_shared/competencies/security.md`, `skills/_shared/competencies/operations.md`, `skills/_shared/competencies/performance.md`) only when the specific architecture decision being drafted actually turns on that concern; `security_architecture_review` in the subsequent `design` stage is where security review is mandatory, not here. `team_lead`'s own competency list (`architecture`, `testing`, `documentation`, `delivery_governance`) is covered for `adr_review` by the same bundled `architecture.md` plus the `delivery-governance` meta-skill below — `testing.md` and `documentation.md` are not primary to a decision-approval step and are not bundled here.
 
 ### Architecture competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/architecture.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/architecture.md"`
 
 ## Cross-cutting meta-skill references
 
@@ -47,4 +47,4 @@ This stage's own playbook names exactly one domain competency in its Related Doc
 5. On approval, file the draft's content into `product-knowledge/decisions/` under the next real `ADR-<number>-<slug>.md` name, flip front-matter lifecycle status from `Design` to `Approved`, and flip body `## Status` from `Proposed` to `Accepted` — per the `documentation-standards` meta-skill's Approved Lifecycle Statuses list, not an invented status value.
 6. Route `on_score_below_minimum` and `on_failure` back to `draft_adr`, never forward — a below-threshold or failed review returns to drafting, it does not advance.
 7. When a Materiality Trigger from the Architecture competency above applies (data ownership, system-of-record, or an already-depended-on API contract), actually stop and ask a required question per the `reasoning` meta-skill, rather than inferring an answer and proceeding.
-8. If you are re-reading this skill after `stages/adr-drafting.stage.yaml`, `playbooks/adr-drafting.md`, or the bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+8. If you are re-reading this skill after `skills/adr-drafting/stage.yaml`, `skills/adr-drafting/playbook.md`, or the bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

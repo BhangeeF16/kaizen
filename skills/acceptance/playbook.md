@@ -11,9 +11,9 @@ tags:
   - acceptance
   - audit
 depends_on:
-  - $root/stages/acceptance.stage.yaml
+  - $root/skills/acceptance/stage.yaml
 related:
-  - $root/governance/quality-gates.md
+  - $root/skills/governance/quality-gates.md
   - $root/AGENTS.md
 last_updated: 2026-07-16
 ---
@@ -59,10 +59,10 @@ Load `acceptance.stage.yaml`, review evidence, separate facts from assumptions, 
 
 ## Related Stage
 
-- [Acceptance Stage](../stages/acceptance.stage.yaml)
+- [Acceptance Stage](../skills/acceptance/stage.yaml)
 
 ## Related Documents
 
-- [Quality Gates](../governance/quality-gates.md)
-- [AI Contributor Guide](../governance/ai-contributor-guide.md)
+- [Quality Gates](../skills/governance/quality-gates.md)
+- [AI Contributor Guide](../skills/agent-conduct/ai-contributor-guide.md)
 - [AGENTS](../../AGENTS.md)

@@ -235,14 +235,14 @@ If a table grows beyond roughly 20 rows, split it by section or keep only stable
 
 ## Canonical Ownership Rules
 
-Every topic has one canonical owner. The Owns/Must-Not-Own table and the knowledge-layer/reference-direction rules are owned by [Documentation Governance](../governance/documentation-governance.md#ownership-boundaries); this document does not restate them.
+Every topic has one canonical owner. The Owns/Must-Not-Own table and the knowledge-layer/reference-direction rules are owned by [Documentation Governance](../skills/governance/documentation-governance.md#ownership-boundaries); this document does not restate them.
 
 Business rules are not engineering constraints. "No MassTransit", "no controllers", and "Kafka commands are non-replayable by default" are engineering constraints, not business rules.
 
 | Rule Type                        | Destination                                                   |
 | -------------------------------- | ------------------------------------------------------------- |
 | Documentation rule               | this document                                                 |
-| Delivery or test acceptance rule | [Documentation Quality Gates](../governance/quality-gates.md) |
+| Delivery or test acceptance rule | [Documentation Quality Gates](../skills/governance/quality-gates.md) |
 
 ## Source-Code Alias Rules
 
@@ -257,7 +257,7 @@ When a command example contains a source alias, the executor must resolve the al
 Good documentation reference:
 
 ```markdown
-Read the [Quality Gates](../governance/quality-gates.md) before marking complete.
+Read the [Quality Gates](../skills/governance/quality-gates.md) before marking complete.
 ```
 
 Good repeated reference:
@@ -265,7 +265,7 @@ Good repeated reference:
 ```markdown
 Use [Documentation Quality Gates][quality-gates] before acceptance.
 
-[quality-gates]: ../governance/quality-gates.md
+[quality-gates]: ../skills/governance/quality-gates.md
 ```
 
 Good section reference:
@@ -313,5 +313,5 @@ Expected:
 ## Related Documents
 
 - [Engineering Standards](README.md)
-- [Documentation Governance](../governance/documentation-governance.md)
-- [Documentation Playbook](../playbooks/documentation.md)
+- [Documentation Governance](../skills/governance/documentation-governance.md)
+- [Documentation Playbook](../skills/documentation/playbook.md)

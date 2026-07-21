@@ -13,30 +13,30 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/acceptance.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/acceptance/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means for acceptance. It is read live from `playbooks/acceptance.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means for acceptance. It is read live from `skills/acceptance/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/acceptance.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/acceptance/playbook.md"`
 
 ## Bundled competency references
 
-This stage's first and central step, `acceptance_audit`, runs under the `qa_engineer` role. Per `manifests/execution-role.manifest.yaml`, `qa_engineer`'s competencies are `testing`, `business_analysis`, `operations`, and `security`. Of those four, two are the primary, always-relevant competencies for this step and are bundled below as real reference files inside this skill's own folder (`references/testing-competency.md`, `references/business-analysis-competency.md`), matching `/design`'s and `init-workspace`'s precedent — each bundled file is itself a one-line live-injection wrapper of its source competency for anyone who opens it directly from a shell; this `SKILL.md` does not depend on that indirection and injects both competencies' real content directly below instead (Claude Code's dynamic-content substitution is single-pass, not recursive — see `/design`'s own `SKILL.md` for the empirical finding that decided this).
+This stage's first and central step, `acceptance_audit`, runs under the `qa_engineer` role. Per `manifests/execution-role.manifest.yaml`, `qa_engineer`'s competencies are `testing`, `business_analysis`, `operations`, and `security`. Of those four, two are the primary, always-relevant competencies for this step: `testing` and `business-analysis`, maintained as shared files at `skills/_shared/competencies/` (used by more than one stage skill) and injected directly below.
 
-- **Testing competency** (`testing.md`) is the primary competency for `acceptance_audit`: it is the only domain competency whose own "Related Stages" section names `acceptance_audit` directly alongside a two-way cross-reference back to this stage's own playbook (`testing.md`'s "Required Context" links `playbooks/acceptance.md`), and its "Validation Evidence" section maps directly onto this step's `required_outputs` (`validation checklist`, `residual risks`).
+- **Testing competency** (`testing.md`) is the primary competency for `acceptance_audit`: it is the only domain competency whose own "Related Stages" section names `acceptance_audit` directly alongside a two-way cross-reference back to this stage's own playbook (`testing.md`'s "Required Context" links `skills/acceptance/playbook.md`), and its "Validation Evidence" section maps directly onto this step's `required_outputs` (`validation checklist`, `residual risks`).
 - **Business Analysis competency** (`business-analysis.md`) is the secondary competency for `acceptance_audit`: its own "When To Load" list names "Acceptance criteria and readiness review" explicitly, and its "Validation Evidence" section ("Acceptance criteria name the actor, capability, data change, and failure path") is what the audit checks requirements-readiness against when producing `assumptions` and `edge cases`.
-- **Operations competency** (`operations.md`) and **Security competency** (`security.md`) are also on `qa_engineer`'s competency list and both self-declare `acceptance_audit` as a related stage, but neither is universal to every acceptance audit the way the two above are — `operations.md` matters only when the accepted change touches runtime, Docker Compose, or broker behavior, and `security.md` only when it touches auth, tenant isolation, secrets, or another security-sensitive surface (`acceptance.stage.yaml`'s own `acceptance_audit` step, unlike `design.stage.yaml`'s `technical_design`, does not carry a `security_checks` list, so security evidence review here is conditional on the change, not mandatory every time). They are not bundled in full here to keep this skill focused on what's actually primary; when the change under review is runtime- or security-sensitive, read `competencies/operations.md` or `competencies/security.md` directly, the same way `/design` deferred bundling those same two files for its own conditional steps.
+- **Operations competency** (`operations.md`) and **Security competency** (`security.md`) are also on `qa_engineer`'s competency list and both self-declare `acceptance_audit` as a related stage, but neither is universal to every acceptance audit the way the two above are — `operations.md` matters only when the accepted change touches runtime, Docker Compose, or broker behavior, and `security.md` only when it touches auth, tenant isolation, secrets, or another security-sensitive surface (`acceptance.stage.yaml`'s own `acceptance_audit` step, unlike `design.stage.yaml`'s `technical_design`, does not carry a `security_checks` list, so security evidence review here is conditional on the change, not mandatory every time). They are not bundled in full here to keep this skill focused on what's actually primary; when the change under review is runtime- or security-sensitive, read `skills/_shared/competencies/operations.md` or `skills/_shared/competencies/security.md` directly, the same way `/design` deferred bundling those same two files for its own conditional steps.
 - **Documentation competency** (`documentation.md`) is `documentation_steward`'s sole competency and is the one this stage's `record_outcome` step draws on — it is bundled in full in the sibling `documentation` stage skill (`skills/documentation/SKILL.md`), not duplicated here. For `record_outcome` specifically, the evidence-recording and lifecycle-status conventions it must follow are governed more directly by the `documentation-standards` and `governance` meta-skills below than by that competency's own broader knowledge-base-restructuring content.
 
 ### Testing competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/testing.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/testing.md"`
 
 ### Business Analysis competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/business-analysis.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/business-analysis.md"`
 
 ## Cross-cutting meta-skill references
 
@@ -56,4 +56,4 @@ This stage depends on more than one cross-cutting meta-skill, not just one — l
 4. When `blocking_unknown_action` or `on_material_unknown` calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue. Use the `reasoning` meta-skill's materiality check before deciding an unknown is (or is not) genuinely blocking.
 5. Do not report `record_outcome` as complete without both an updated feature status and evidence links actually recorded — a decision that exists only in conversation is not yet a durable record.
 6. Route on the transitions above exactly as stated: `on_score_below_minimum` returns to `verification.verification_review`, `on_failure` routes to `debugging.reproduce_failure`, `on_docs_drift` routes to `documentation.canonicalize_documents`, and `on_pass`/`on_pass_with_risks` both advance to `knowledge_maintenance.detect_drift` — do not invent a different destination because it seems more convenient.
-7. If you are re-reading this skill after `stages/acceptance.stage.yaml`, `playbooks/acceptance.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+7. If you are re-reading this skill after `skills/acceptance/stage.yaml`, `skills/acceptance/playbook.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

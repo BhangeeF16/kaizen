@@ -11,11 +11,11 @@ tags:
   - debugging
   - troubleshooting
 depends_on:
-  - $root/stages/debugging.stage.yaml
+  - $root/skills/debugging/stage.yaml
 related:
-  - $root/competencies/backend.md
-  - $root/competencies/testing.md
-  - $root/competencies/operations.md
+  - $root/skills/_shared/competencies/backend.md
+  - $root/skills/_shared/competencies/testing.md
+  - $root/skills/_shared/competencies/operations.md
 last_updated: 2026-07-16
 ---
 
@@ -60,10 +60,10 @@ Load `debugging.stage.yaml`, reproduce first, form one hypothesis at a time, tes
 
 ## Related Stage
 
-- [Debugging Stage](../stages/debugging.stage.yaml)
+- [Debugging Stage](../skills/debugging/stage.yaml)
 
 ## Related Documents
 
-- [Testing Competency](../competencies/testing.md)
-- [Operations Competency](../competencies/operations.md)
-- [Quality Gates](../governance/quality-gates.md)
+- [Testing Competency](../skills/_shared/competencies/testing.md)
+- [Operations Competency](../skills/_shared/competencies/operations.md)
+- [Quality Gates](../skills/governance/quality-gates.md)

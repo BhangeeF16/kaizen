@@ -5,11 +5,11 @@ description: "Use when authoring a new ExecPlan (a self-contained, novice-follow
 
 # Exec-Plans Standard
 
-This is a meta-skill: a rule that applies to a specific, recurring document type — the ExecPlan — used across this knowledge base's Design, Implementation, and other stages whenever a change is complex enough to need a persistent, revisable plan. The rules below are read live from this plugin's own `standards/exec-plans-standard.md` every time this skill runs, so there is no separate paraphrased copy anywhere for this content to drift against.
+This is a meta-skill: a rule that applies to a specific, recurring document type — the ExecPlan — used across this knowledge base's Design, Implementation, and other stages whenever a change is complex enough to need a persistent, revisable plan. The rules below are read live from this plugin's own `skills/exec-plans-standard/exec-plans-standard.md` every time this skill runs, so there is no separate paraphrased copy anywhere for this content to drift against.
 
 ## Exec-plans standard (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/standards/exec-plans-standard.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/exec-plans-standard/exec-plans-standard.md"`
 
 ## Instructions
 
@@ -19,4 +19,4 @@ This is a meta-skill: a rule that applies to a specific, recurring document type
 4. When you change course mid-implementation, record why in the Decision Log and reflect the implication in Progress — a plan that silently changed direction without a recorded reason has failed this standard's own "always possible to restart from only the ExecPlan" requirement.
 5. Apply the Formatting rules exactly: when the ExecPlan is handed off as a standalone artifact separate from the file itself, wrap it in one single fenced `md` code block with no nested triple-backtick fences inside (use indentation for embedded commands/diffs/code instead); when the file itself is the ExecPlan (the normal case, a `.md` file whose content is only the plan), omit the triple backticks — the file itself is the ExecPlan. Prefer prose over lists outside the mandatory checklist sections.
 6. Anchor every acceptance claim to observable behavior a human can verify (a command and its output, an HTTP request/response, a UI action and what appears) rather than an internal attribute like "added a struct" — per the Guidelines section above.
-7. If you are re-reading this skill after `standards/exec-plans-standard.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for how ExecPlans in this knowledge base are authored, executed, and maintained.
+7. If you are re-reading this skill after `skills/exec-plans-standard/exec-plans-standard.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for how ExecPlans in this knowledge base are authored, executed, and maintained.

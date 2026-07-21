@@ -11,17 +11,17 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/verification.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/verification/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means here. It is read live from `playbooks/verification.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means here. It is read live from `skills/verification/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/verification.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/verification/playbook.md"`
 
 ## Bundled competency references
 
-This stage draws on two domain competencies, matching `playbooks/verification.md`'s own Related Documents list — confirmed directly against `manifests/execution-role.manifest.yaml` rather than assumed, since `qa_engineer`'s own full competency list (`testing`, `business_analysis`, `operations`, `security`) is broader than just these two:
+This stage draws on two domain competencies, matching `skills/verification/playbook.md`'s own Related Documents list — confirmed directly against `manifests/execution-role.manifest.yaml` rather than assumed, since `qa_engineer`'s own full competency list (`testing`, `business_analysis`, `operations`, `security`) is broader than just these two:
 
 - **Testing competency** (`testing.md`) governs `test_evidence_review` directly (`qa_engineer` role, with `db_administrator` as a supporting role for data-integrity and query-plan evidence) and is the baseline `verification_review` (`team_lead`) checks results against.
 - **Security competency** (`security.md`) governs `security_evidence_review` directly (`security_reviewer` role) and is also part of `qa_engineer`'s own competency list for `test_evidence_review` — negative/authorization/cross-tenant test coverage is exactly where the two overlap.
@@ -30,11 +30,11 @@ Not bundled here: `business_analysis.md` (part of `qa_engineer`'s competency lis
 
 ### Testing competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/testing.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/testing.md"`
 
 ### Security competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/security.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/security.md"`
 
 ## Documentation standards (cross-reference)
 
@@ -57,4 +57,4 @@ Not bundled here: `business_analysis.md` (part of `qa_engineer`'s competency lis
 5. When `blocking_unknown_action` or a step's own transition rule calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
 6. Do not finalize `verification_review`'s score and transition decision without the mandatory blind-re-score record described in the Meta-skill references section above — `bin/gate-orchestrate-transition.py` will deny the transition without one.
 7. Do not advance to Acceptance while any of `test_evidence_review`, `security_evidence_review`, `runtime_evidence_review`, or `documentation_evidence_review`'s own required outputs are missing — a strong result on one does not substitute for evidence on another.
-8. If you are re-reading this skill after `stages/verification.stage.yaml`, `playbooks/verification.md`, or any bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+8. If you are re-reading this skill after `skills/verification/stage.yaml`, `skills/verification/playbook.md`, or any bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

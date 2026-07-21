@@ -5,11 +5,11 @@ description: "Use for the state contract of a delivery target — a capability o
 
 # Delivery Governance
 
-This is a meta-skill: a rule that applies across every stage rather than belonging to one. Use it whenever a delivery target's state is read from or written to — its stage, step, role, result, and blocking questions — and whenever a step's self-reported score is about to be trusted without independent verification. The content below is read live from this plugin's own `competencies/delivery-governance.md` every time this skill runs, so there is no separate paraphrased copy anywhere for it to drift against.
+This is a meta-skill: a rule that applies across every stage rather than belonging to one. Use it whenever a delivery target's state is read from or written to — its stage, step, role, result, and blocking questions — and whenever a step's self-reported score is about to be trusted without independent verification. The content below is read live from this plugin's own `skills/delivery-governance/delivery-governance.md` every time this skill runs, so there is no separate paraphrased copy anywhere for it to drift against.
 
 ## Delivery governance competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/delivery-governance.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/delivery-governance/delivery-governance.md"`
 
 ## Instructions
 
@@ -18,4 +18,4 @@ This is a meta-skill: a rule that applies across every stage rather than belongi
 3. Before finalizing a transition on any gate that routes on a numeric score (`code_review`, `verification`, or any stage whose `gate_defaults` define `minimum_score`/`preferred_score`), apply the Blind Re-Score practice above: dispatch a findings-only role agent, then separately dispatch a `team_lead`-role agent with only those findings — never the diff, never the original self-report — to independently produce the score, transition decision, and residual risk statement. Do not collapse both jobs into one agent; that reintroduces exactly the role-boundary violation the practice exists to prevent (see the Worked Example above for a real instance of this correction).
 4. If a blind re-score's transition decision genuinely differs from the original self-report, do not silently keep the more favorable one — route to `on_material_unknown` or hold for manual review, and record the divergence. Check the gate's real `transition_defaults` before assuming a differing score changed the destination; two different scores can still route to the same next stage.
 5. For any target under `product-knowledge/capabilities/`, use the `.delivery-status.yaml` sidecar-file convention described in the State Contract above (lowercase `snake_case` keys) instead of an inline README `## Status` block — that repository is independent of cross-repo orchestration vocabulary. Do not run `orchestrate init`/`transition`/`run-step` against such a target until the conductor itself is taught this exception, per the caveat recorded above.
-6. If you are re-reading this skill after `competencies/delivery-governance.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for how delivery state is read and written in this workspace.
+6. If you are re-reading this skill after `skills/delivery-governance/delivery-governance.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for how delivery state is read and written in this workspace.
