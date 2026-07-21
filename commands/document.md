@@ -9,11 +9,15 @@ The Documentation process canonicalizes documents, manifests, links, and vector 
 
 A note on names: this command (`/document`, the **process**) is not the same thing as `ai-orchestration:documentation` (the **stage**) it dispatches as its first step. The process wraps the stage plus two more stages the stage skill alone does not cover.
 
-The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `commands/document.process.yaml` every time this command runs. Follow the injected content exactly, not this framing paragraph.
+The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `commands/document.process.yaml` every time this command runs. Dispatch mechanics, the structured reporting contract, and advancement rules are shared across every process-orchestrator command in this plugin — defined once in `skills/_shared/orchestrator-conduct.md`, injected below. Follow both exactly, not this framing paragraph.
 
 ## Process definition (live)
 
 !`cat "${CLAUDE_PLUGIN_ROOT}/commands/document.process.yaml"`
+
+## Orchestrator conduct (shared, live)
+
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/orchestrator-conduct.md"`
 
 ## What this command does not replace
 
@@ -23,39 +27,13 @@ This command does not consult `manifests/process.manifest.yaml` at runtime — t
 
 Before dispatching anything: resolve exactly one target whose documentation needs catching up (this process's own stop conditions include *canonical owner cannot be determined* — if it's unclear which document actually owns the fact in question, stop and ask rather than guess). Load **`ai-orchestration:delivery-governance`** and read the target's current state; resume at the correct stage if state already exists, otherwise start at this process's own `entry` (stage `documentation`, step `canonicalize_documents`).
 
-## Dispatch mechanics
-
-For each stage in the live-injected `stages` list above, in order:
-
-1. **Compose one dispatch prompt** telling the subagent: (a) the resolved target and what change its documentation needs to catch up to; (b) to use the `Skill` tool to invoke `ai-orchestration:documentation` for `documentation`, `ai-orchestration:knowledge-maintenance` for `knowledge_maintenance`, `ai-orchestration:acceptance` for `acceptance`, and follow each one's injected content exactly; (c) evidence and residual risks carried forward from prior stages; (d) its job is this one stage only; (e) to end its turn with exactly the Structured stage result block below.
-2. **Dispatch via the `Agent` tool, synchronously, one stage at a time**, `run_in_background: false`, `subagent_type: general-purpose`.
-3. **Read the report skeptically** — a `documentation` stage reporting `pass` while active links still point at a moved/deleted path (this process's own stop condition: *active links would point to missing paths*) is not a pass.
-
-## Structured stage result
-
-    ## Stage Result: <stage id, e.g. documentation>
-    - Skill invoked: ai-orchestration:<skill name>
-    - Final step reached: <step id>
-    - Result: pass | pass_with_risks | blocked | failure
-    - Evidence: <bullet list of what was produced and where it lives>
-    - Blocking Questions: [] or ["...", ...]
-    - Residual Risks: [] or ["...", ...]
-    - Blind Re-Score: not-applicable | performed (role X scored Y, decision Z) | NOT performed
-    - Notes: <short prose>
-
-A missing or malformed report is treated as `failure`.
-
-## Deciding whether to advance
-
-Same binding rules as every process command in this plugin: `pass` advances; `pass_with_risks` advances with the risk re-carried forward; `blocked` stops and surfaces the question verbatim; `failure` stops, retried once only after human confirmation.
-
-**Blind Re-Score applies after all three of this process's stages.** `skills/documentation/stage.yaml`, `skills/knowledge-maintenance/stage.yaml`, and `skills/acceptance/stage.yaml` all define `gate_defaults: { minimum_score: 80, preferred_score: 90 }`. Check each stage's own `Blind Re-Score` field before accepting `pass`/`pass_with_risks`.
-
-**Stop conditions, applied concretely:**
+## Stop conditions, applied concretely
 
 - *Canonical owner cannot be determined* — if `documentation`'s own report can't say where a fact's single canonical home is, stop rather than let it invent one or duplicate the fact across two owners.
 - *Active links would point to missing paths* — if the change under documentation moved or deleted a path, confirm every active reference to it was repaired, not just noted, before treating `documentation` as passed.
 - *Generated context cannot be refreshed when required* — if the vector index genuinely cannot be refreshed (tooling unavailable, not just "not run yet"), stop and record why explicitly rather than silently treating the run as complete without it.
+
+**Blind Re-Score applies after all three of this process's stages.** `skills/documentation/stage.yaml`, `skills/knowledge-maintenance/stage.yaml`, and `skills/acceptance/stage.yaml` all define `gate_defaults: { minimum_score: 80, preferred_score: 90 }` — check each stage's `Blind Re-Score` field per the shared practice above before accepting `pass`/`pass_with_risks`.
 
 ## Completion
 
@@ -63,15 +41,15 @@ Do not report the run `completed` until `acceptance` reports `pass`/`pass_with_r
 
 ## Meta-skill references
 
-- **`ai-orchestration:documentation-standards`** and **`ai-orchestration:governance`** — this process's whole point is enforcing what these two meta-skills define (front matter, lifecycle statuses, canonical ownership, the Documentation Quality Gates), so both dispatched subagents and this command's own read of their reports should hold the same standard, not a looser one.
+- **`ai-orchestration:documentation-standards`** and **`ai-orchestration:governance`** — this process's whole point is enforcing what these two meta-skills define, so both dispatched subagents and this command's own read of their reports should hold the same standard, not a looser one.
 - **`ai-orchestration:reasoning`** — for judging whether a canonical-owner conflict is genuinely material, and the self-critique pass before declaring the run complete.
-- **`ai-orchestration:delivery-governance`** — for the state contract and the mandatory Blind Re-Score practice at all three stages.
+- **`ai-orchestration:delivery-governance`** — for the state contract and the Blind Re-Score practice.
 
 ## Instructions
 
 1. Resolve the target and its current recorded state before dispatching anything.
-2. Dispatch each stage in the live-injected sequence as one synchronous `Agent`-tool call, requiring the Structured stage result block back.
-3. Apply Deciding whether to advance, including the Blind Re-Score check, after every dispatch.
+2. Dispatch each stage in the live-injected sequence per the shared Dispatch mechanics above, requiring the Structured stage result block back.
+3. Apply the shared Deciding whether to advance rules, including the Blind Re-Score check, after every dispatch.
 4. Stop immediately on `blocked` or `failure`.
 5. Once `acceptance` passes, verify `completion.requires` item by item, accounting for which parts were conditionally required, before reporting the run `completed`.
 6. If you are re-reading this command after `commands/document.process.yaml` changed, trust what you just read above over memory of a previous run.
