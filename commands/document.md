@@ -1,23 +1,23 @@
 ---
-name: document
-description: "Use when a change has already landed and the knowledge base itself needs to catch up end-to-end — 'canonicalize the docs for this change', 'update manifests and links after this move', 'refresh the vector index and accept the documentation update'. This is the Documentation process orchestrator — distinct from the `ai-orchestration:documentation` STAGE skill it stacks (one stage among three here). It sequences `ai-orchestration:documentation`, `ai-orchestration:knowledge-maintenance`, and `ai-orchestration:acceptance` as isolated Agent-tool subagent dispatches. Do not use for a narrow single-stage request ('just canonicalize this one doc' — invoke `ai-orchestration:documentation` directly)."
+description: Canonicalize documents, manifests, links, and vector context after a change has already landed, then repair drift, then close with an accept/block/return decision. Not for a single-stage request ("just canonicalize this one doc" — invoke ai-orchestration:documentation directly).
+argument-hint: [target whose documentation needs catching up]
 ---
 
 # Document
 
 The Documentation process canonicalizes documents, manifests, links, and vector context after a change, then repairs any drift found, then closes with an explicit accepted/blocked/returned decision — never silently assumed done because a file was edited.
 
-A note on names: this skill (`document`, the **process**) is not the same thing as `ai-orchestration:documentation` (the **stage**) it dispatches as its first step. The process wraps the stage plus two more stages the stage skill alone does not cover.
+A note on names: this command (`/document`, the **process**) is not the same thing as `ai-orchestration:documentation` (the **stage**) it dispatches as its first step. The process wraps the stage plus two more stages the stage skill alone does not cover.
 
-The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `skills/document/process.yaml` every time this skill runs. Follow the injected content exactly, not this framing paragraph.
+The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `commands/document.process.yaml` every time this command runs. Follow the injected content exactly, not this framing paragraph.
 
 ## Process definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/skills/document/process.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/commands/document.process.yaml"`
 
-## What this orchestrator does not replace
+## What this command does not replace
 
-`manifests/process.manifest.yaml` today maps a verb ("document", "canonicalize") plus a target type to this process file. This skill does not consult that manifest at runtime — this skill's own `description` above is the routing mechanism.
+This command does not consult `manifests/process.manifest.yaml` at runtime — this command's own `description` above plus explicit `/document` invocation is the routing mechanism.
 
 ## Resolving the target
 
@@ -47,7 +47,7 @@ A missing or malformed report is treated as `failure`.
 
 ## Deciding whether to advance
 
-Same binding rules as every process orchestrator in this plugin: `pass` advances; `pass_with_risks` advances with the risk re-carried forward; `blocked` stops and surfaces the question verbatim; `failure` stops, retried once only after human confirmation.
+Same binding rules as every process command in this plugin: `pass` advances; `pass_with_risks` advances with the risk re-carried forward; `blocked` stops and surfaces the question verbatim; `failure` stops, retried once only after human confirmation.
 
 **Blind Re-Score applies after all three of this process's stages.** `skills/documentation/stage.yaml`, `skills/knowledge-maintenance/stage.yaml`, and `skills/acceptance/stage.yaml` all define `gate_defaults: { minimum_score: 80, preferred_score: 90 }`. Check each stage's own `Blind Re-Score` field before accepting `pass`/`pass_with_risks`.
 
@@ -63,7 +63,7 @@ Do not report the run `completed` until `acceptance` reports `pass`/`pass_with_r
 
 ## Meta-skill references
 
-- **`ai-orchestration:documentation-standards`** and **`ai-orchestration:governance`** — this process's whole point is enforcing what these two meta-skills define (front matter, lifecycle statuses, canonical ownership, the Documentation Quality Gates), so both dispatched subagents and this orchestrator's own read of their reports should hold the same standard, not a looser one.
+- **`ai-orchestration:documentation-standards`** and **`ai-orchestration:governance`** — this process's whole point is enforcing what these two meta-skills define (front matter, lifecycle statuses, canonical ownership, the Documentation Quality Gates), so both dispatched subagents and this command's own read of their reports should hold the same standard, not a looser one.
 - **`ai-orchestration:reasoning`** — for judging whether a canonical-owner conflict is genuinely material, and the self-critique pass before declaring the run complete.
 - **`ai-orchestration:delivery-governance`** — for the state contract and the mandatory Blind Re-Score practice at all three stages.
 
@@ -74,4 +74,4 @@ Do not report the run `completed` until `acceptance` reports `pass`/`pass_with_r
 3. Apply Deciding whether to advance, including the Blind Re-Score check, after every dispatch.
 4. Stop immediately on `blocked` or `failure`.
 5. Once `acceptance` passes, verify `completion.requires` item by item, accounting for which parts were conditionally required, before reporting the run `completed`.
-6. If you are re-reading this skill after `skills/document/process.yaml` changed, trust what you just read above over memory of a previous run.
+6. If you are re-reading this command after `commands/document.process.yaml` changed, trust what you just read above over memory of a previous run.

@@ -1,21 +1,21 @@
 ---
-name: fix-bug
-description: "Use when a request is about a defect in existing behavior — 'fix this bug', 'this is broken, reproduce and fix it', 'X throws an error, resolve it', or any report of behavior that contradicts what's already documented or expected. This is the Bug Fix process orchestrator — it does not do any one stage's work itself; it sequences six stage skills (`ai-orchestration:debugging`, `ai-orchestration:implementation`, `ai-orchestration:code-review`, `ai-orchestration:verification`, `ai-orchestration:acceptance`, `ai-orchestration:knowledge-maintenance`) as isolated Agent-tool subagent dispatches, in order. Do not use for a brand-new feature (use `ai-orchestration:develop`) or for a narrow single-stage request ('just debug this' — invoke `ai-orchestration:debugging` directly)."
+description: Reproduce or inspect a defect, isolate root cause, fix, verify, and record the knowledge update, as sequenced Agent-tool stage dispatches. Not for a brand-new feature (use /develop) or a single-stage request ("just debug this" — invoke ai-orchestration:debugging directly).
+argument-hint: [bug description or target]
 ---
 
 # Fix Bug
 
 The Bug Fix process reproduces or inspects a real failure, isolates and fixes its root cause, verifies the fix, accepts it, and records the knowledge update — never jumping straight to a code change on a guessed cause. It never skips a stage, never advances past one on a self-report alone, and never guesses the answer to a blocking or material-unknown question on the requester's behalf.
 
-The exact stage sequence, entry point, completion criteria, and stop conditions for this process are read live from `skills/fix-bug/process.yaml` every time this skill runs — there is no separate paraphrased copy of it anywhere. Follow the injected content exactly, not this framing paragraph.
+The exact stage sequence, entry point, completion criteria, and stop conditions for this process are read live from `commands/fix-bug.process.yaml` every time this command runs — there is no separate paraphrased copy of it anywhere. Follow the injected content exactly, not this framing paragraph.
 
 ## Process definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/skills/fix-bug/process.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/commands/fix-bug.process.yaml"`
 
-## What this orchestrator does not replace
+## What this command does not replace
 
-`manifests/process.manifest.yaml` today maps a verb ("fix", "resolve") plus a target type ("bug") to this process file. This skill does not consult that manifest at runtime — per this plugin's established skill-stacking design, this skill's own `description` above is the routing mechanism.
+This command does not consult `manifests/process.manifest.yaml` at runtime — per this plugin's established skill-stacking design, this command's own `description` above plus explicit `/fix-bug` invocation is the routing mechanism.
 
 ## Resolving the target
 
@@ -45,7 +45,7 @@ A missing or malformed report is treated as `failure` — never interpreted char
 
 ## Deciding whether to advance
 
-Same binding rules as every process orchestrator in this plugin: `pass` advances (carrying evidence forward); `pass_with_risks` advances but the risk must be re-carried into every later dispatch, not dropped; `blocked` stops and surfaces the question verbatim, never answered on the requester's behalf; `failure` (including a missing/malformed report) stops, and any retry happens once, only after a human confirms the corrective action, with the failure's specifics fed into the new dispatch.
+Same binding rules as every process command in this plugin: `pass` advances (carrying evidence forward); `pass_with_risks` advances but the risk must be re-carried into every later dispatch, not dropped; `blocked` stops and surfaces the question verbatim, never answered on the requester's behalf; `failure` (including a missing/malformed report) stops, and any retry happens once, only after a human confirms the corrective action, with the failure's specifics fed into the new dispatch.
 
 **Blind Re-Score applies after every one of this process's 6 stages, not selectively.** Confirmed directly: `skills/debugging/stage.yaml`, `implementation.stage.yaml`, `code-review.stage.yaml`, `verification.stage.yaml`, `acceptance.stage.yaml`, and `knowledge-maintenance.stage.yaml` all define `gate_defaults: { minimum_score: 80, preferred_score: 90 }`. Check each stage's own `Blind Re-Score` field before accepting a `pass`/`pass_with_risks`; if it reads `NOT performed`, do not silently advance — either send the stage back to run it genuinely, or perform the findings-then-score dispatch pair yourself, per `delivery-governance`'s worked mechanism.
 
@@ -72,4 +72,4 @@ Do not report the run `completed` until `knowledge_maintenance` reports `pass`/`
 3. Apply Deciding whether to advance, including the Blind Re-Score check, after every dispatch.
 4. Stop immediately on `blocked` or `failure` — surface exactly what is blocking; do not dispatch the next stage "just to see."
 5. Once `knowledge_maintenance` passes, verify `completion.requires` item by item before reporting the run `completed`.
-6. If you are re-reading this skill after `skills/fix-bug/process.yaml` changed, trust what you just read above over memory of a previous run.
+6. If you are re-reading this command after `commands/fix-bug.process.yaml` changed, trust what you just read above over memory of a previous run.

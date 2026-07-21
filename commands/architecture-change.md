@@ -1,21 +1,21 @@
 ---
-name: architecture-change
-description: "Use when a request is a genuine architecture change or migration — 'change our architecture to X', 'migrate this system from Y to Z', or any change whose blast radius is a system-wide decision rather than one feature's own implementation. This is the Architecture Change process orchestrator — it sequences eight stage skills, inserting `ai-orchestration:adr-drafting` between planning and design (unlike `ai-orchestration:develop`'s seven-stage sequence, which has no ADR step) as isolated Agent-tool subagent dispatches. Do not use for an ordinary feature with no system-wide decision at stake (use `ai-orchestration:develop` instead) — this process exists specifically because a recorded, approved decision must exist before technical design elaborates it."
+description: Run an architecture change or migration through a mandatory recorded ADR before technical design begins, then implementation through knowledge maintenance. Not for an ordinary feature with no system-wide decision at stake (use /develop instead).
+argument-hint: [architecture change or migration]
 ---
 
 # Architecture Change
 
-The Architecture Change process runs an architecture change or migration through a mandatory recorded decision — an Architecture Decision Record — before technical design begins, then the same implementation-through-knowledge-maintenance sequence `ai-orchestration:develop` uses. It never lets technical design start on an unapproved decision, and it never treats the ADR step as optional or skippable because the requester seems confident about the answer already.
+The Architecture Change process runs an architecture change or migration through a mandatory recorded decision — an Architecture Decision Record — before technical design begins, then the same implementation-through-knowledge-maintenance sequence `/develop` uses. It never lets technical design start on an unapproved decision, and it never treats the ADR step as optional or skippable because the requester seems confident about the answer already.
 
-The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `skills/architecture-change/process.yaml` every time this skill runs, including its own `step_scope` narrative explaining exactly where `adr_drafting` sits in the sequence relative to `planning` and `design`. Follow the injected content exactly, not this framing paragraph.
+The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `commands/architecture-change.process.yaml` every time this command runs, including its own `step_scope` narrative explaining exactly where `adr_drafting` sits in the sequence relative to `planning` and `design`. Follow the injected content exactly, not this framing paragraph.
 
 ## Process definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/skills/architecture-change/process.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/commands/architecture-change.process.yaml"`
 
-## What this orchestrator does not replace
+## What this command does not replace
 
-`manifests/process.manifest.yaml` today maps a verb ("change architecture", "migrate") plus a target type ("architecture_change") to this process file. This skill does not consult that manifest at runtime — this skill's own `description` above is the routing mechanism.
+This command does not consult `manifests/process.manifest.yaml` at runtime — this command's own `description` above plus explicit `/architecture-change` invocation is the routing mechanism.
 
 ## Resolving the target
 
@@ -45,7 +45,7 @@ A missing or malformed report is treated as `failure`.
 
 ## Deciding whether to advance
 
-Same binding rules as every process orchestrator in this plugin: `pass` advances, carrying evidence forward; `pass_with_risks` advances with the risk re-carried into every later dispatch; `blocked` stops and surfaces the question verbatim; `failure` (including a missing/malformed report) stops, retried once only after human confirmation.
+Same binding rules as every process command in this plugin: `pass` advances, carrying evidence forward; `pass_with_risks` advances with the risk re-carried into every later dispatch; `blocked` stops and surfaces the question verbatim; `failure` (including a missing/malformed report) stops, retried once only after human confirmation.
 
 **Blind Re-Score applies after every one of this process's 8 stages, not selectively.** Confirmed directly: `skills/plan/stage.yaml`, `skills/adr-drafting/stage.yaml`, `skills/design/stage.yaml`, `skills/implementation/stage.yaml`, `skills/code-review/stage.yaml`, `skills/verification/stage.yaml`, `skills/acceptance/stage.yaml`, and `skills/knowledge-maintenance/stage.yaml` all define `gate_defaults: { minimum_score: 80, preferred_score: 90 }`. Check each stage's own `Blind Re-Score` field before accepting a `pass`/`pass_with_risks`.
 
@@ -74,4 +74,4 @@ Do not report the run `completed` until `knowledge_maintenance` reports `pass`/`
 4. After each dispatch, apply Deciding whether to advance in full, including the Blind Re-Score check.
 5. Stop immediately on `blocked` or `failure`.
 6. Once `knowledge_maintenance` passes, verify `completion.requires` item by item before reporting the run `completed`.
-7. If you are re-reading this skill after `skills/architecture-change/process.yaml` changed, trust what you just read above over memory of a previous run.
+7. If you are re-reading this command after `commands/architecture-change.process.yaml` changed, trust what you just read above over memory of a previous run.
