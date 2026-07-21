@@ -37,8 +37,8 @@ Load this for:
 
 ## Required Context
 
-- [Documentation Standard](../standards/documentation-standard.md#mermaid-sequence-diagram-rules)
-- [Role Profiles And Stage Sequencing](../README.md)
+- [Documentation Standard](../../documentation-standards/documentation-standard.md#mermaid-sequence-diagram-rules)
+- [Role Profiles And Stage Sequencing](../../../README.md#6-role-profiles-and-stage-sequencing)
 
 ## Source Paths To Inspect
 
@@ -71,7 +71,7 @@ The technical design should include:
 - capability and bounded-context ownership;
 - API, messaging, persistence, and integration boundaries;
 - NFR review and tradeoffs;
-- required Mermaid sequence diagrams under the [Documentation Standard](../standards/documentation-standard.md#mermaid-sequence-diagram-rules);
+- required Mermaid sequence diagrams under the [Documentation Standard](../../documentation-standards/documentation-standard.md#mermaid-sequence-diagram-rules);
 - component, deployment, or data-flow diagrams when they clarify ownership, runtime shape, or trust boundaries;
 - alternatives considered and why they were rejected;
 - validation strategy and acceptance risks.
@@ -92,7 +92,7 @@ Architecture owns technical NFR review. At minimum, check:
 
 ## Materiality Triggers — When To Stop And Ask
 
-Generalizes the one hardcoded, non-negotiable human-approval checkpoint this workspace already has — `stages/design.stage.yaml`'s `visual_design` step, where a human must explicitly approve the UI design system before `detailed_prototypes` starts (`on_pass` / `on_pass_with_risks`: `stop_for_manual_approval`), no self-certified pass allowed. The following assumptions are always material for Solution Architect work in the same way: when a design decision matches one of them, stop and raise a required question (see [Reasoning Competency](reasoning.md)) rather than inferring an answer and proceeding, regardless of how confident the inference feels.
+Generalizes the one hardcoded, non-negotiable human-approval checkpoint this workspace already has — `skills/design/stage.yaml`'s `visual_design` step, where a human must explicitly approve the UI design system before `detailed_prototypes` starts (`on_pass` / `on_pass_with_risks`: `stop_for_manual_approval`), no self-certified pass allowed. The following assumptions are always material for Solution Architect work in the same way: when a design decision matches one of them, stop and raise a required question (see [Reasoning](../../reasoning/reasoning.md)) rather than inferring an answer and proceeding, regardless of how confident the inference feels.
 
 - An assumption that would change which capability owns a piece of data — which capability's database a fact is written to, or which capability is authoritative for it.
 - An assumption about which existing service is the system of record for a fact, when more than one already-running service plausibly stores it.
@@ -124,7 +124,8 @@ Each of these is checkable against the design in hand: either the design decisio
 
 ## Related Stages
 
-- `planning_design`
+- `planning`
+- `design`
 - `implementation`
-- `review`
-- `acceptance_audit`
+- `code_review`
+- `acceptance`

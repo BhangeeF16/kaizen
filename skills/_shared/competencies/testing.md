@@ -10,7 +10,7 @@ tags:
   - competencies
   - testing
 depends_on:
-  - $root/governance/quality-gates.md
+  - $root/skills/governance/quality-gates.md
 related:
   - $root/manifests/stage.manifest.yaml
 last_updated: 2026-07-03
@@ -32,8 +32,8 @@ Load this for:
 ## Required Context
 
 - relevant implementation plan under each capability's roadmap.md
-- [Quality Gates](../governance/quality-gates.md)
-- [Acceptance Playbook](../playbooks/acceptance.md)
+- [Quality Gates](../../governance/quality-gates.md)
+- [Acceptance Playbook](../../acceptance/playbook.md)
 - backend `@backend/plans.md` when code changes are involved.
 
 ## Source Paths To Inspect
@@ -42,7 +42,7 @@ Load this for:
 - `@backend/scripts/smoke`
 - `@backend/solution/src/<Capability>`
 - `@backend/docker-compose.yml`
-- [vector](../../vector/README.md)
+- [Vector Index Tooling](../../../bin/README.md) — `update-vector-db.py`/`search-vector-db.py`
 
 ## Questions To Challenge
 
@@ -85,5 +85,5 @@ Load this for:
 
 - `implementation`
 - `debugging`
-- `review`
-- `acceptance_audit`
+- `code_review`
+- `acceptance`

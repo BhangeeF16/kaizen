@@ -66,6 +66,7 @@ React SPA with TypeScript, shadcn/ui, Tailwind CSS, TanStack Router, React Query
 
 ## Related Stages
 
-- `planning_design`
+- `planning`
+- `design`
 - `documentation`
-- `review`
+- `code_review`

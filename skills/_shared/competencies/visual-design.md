@@ -54,4 +54,4 @@ Load this for:
 
 ## Related Stages
 
-- [Design Stage](../stages/design.stage.yaml) — `visual_design` and `detailed_prototypes` steps.
+- [Design Stage](../../design/stage.yaml) — `visual_design` and `detailed_prototypes` steps.

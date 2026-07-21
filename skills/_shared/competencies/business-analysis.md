@@ -37,7 +37,7 @@ Load this for:
 ## Required Context
 
 - feature plans under each capability's roadmap.md
-- [Role Profiles And Stage Sequencing](../README.md)
+- [Role Profiles And Stage Sequencing](../../../README.md#6-role-profiles-and-stage-sequencing)
 
 ## Source Paths To Inspect
 
@@ -81,7 +81,7 @@ If a nonfunctional expectation affects architecture, security, performance, oper
 
 ## Materiality Triggers — When To Stop And Ask
 
-Generalizes the same non-negotiable human-approval pattern `stages/design.stage.yaml`'s `visual_design` step uses for the UI design system (a human must explicitly approve before work proceeds, no self-certified pass allowed — see [Architecture Competency](architecture.md#materiality-triggers--when-to-stop-and-ask) for the Solution Architect equivalent). The following assumptions are always material for Business Analyst work: when a requirement decision matches one of them, stop and raise a required question (see [Reasoning Competency](reasoning.md)) rather than inferring an answer and proceeding.
+Generalizes the same non-negotiable human-approval pattern `skills/design/stage.yaml`'s `visual_design` step uses for the UI design system (a human must explicitly approve before work proceeds, no self-certified pass allowed — see [Architecture Competency](architecture.md#materiality-triggers--when-to-stop-and-ask) for the Solution Architect equivalent). The following assumptions are always material for Business Analyst work: when a requirement decision matches one of them, stop and raise a required question (see [Reasoning](../../reasoning/reasoning.md)) rather than inferring an answer and proceeding.
 
 - An assumption about who a business rule's actor is, when the request does not name one.
 - An assumption that a requirement is in scope for the current feature, when the request does not say whether it is current or future scope.
@@ -109,6 +109,7 @@ Each of these is checkable against the requirement in hand: either the decision 
 
 ## Related Stages
 
-- `planning_design`
+- `planning`
+- `design`
 - `documentation`
-- `acceptance_audit`
+- `acceptance`

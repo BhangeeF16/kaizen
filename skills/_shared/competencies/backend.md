@@ -80,5 +80,5 @@ Load this for:
 
 - `implementation`
 - `debugging`
-- `review`
-- `acceptance_audit`
+- `code_review`
+- `acceptance`

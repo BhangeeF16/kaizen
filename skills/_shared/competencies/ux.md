@@ -60,6 +60,7 @@ Load this for workflow discovery, role/persona analysis, current-user route desi
 
 ## Related Stages
 
-- `planning_design`
-- `review`
-- `acceptance_audit`
+- `planning`
+- `design`
+- `code_review`
+- `acceptance`
