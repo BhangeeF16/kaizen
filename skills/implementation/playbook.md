@@ -11,13 +11,13 @@ tags:
   - implementation
   - delivery
 depends_on:
-  - $root/stages/implementation.stage.yaml
+  - $root/skills/implementation/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
   - $root/manifests/execution-role.manifest.yaml
-  - $root/competencies/backend.md
-  - $root/competencies/frontend.md
-  - $root/competencies/testing.md
+  - $root/skills/_shared/competencies/backend.md
+  - $root/skills/_shared/competencies/frontend.md
+  - $root/skills/_shared/competencies/testing.md
 last_updated: 2026-07-16
 ---
 
@@ -62,9 +62,9 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Stage
 
-- [Implementation Stage](../stages/implementation.stage.yaml)
+- [Implementation Stage](../skills/implementation/stage.yaml)
 
 ## Related Documents
 
-- [Quality Gates](../governance/quality-gates.md)
-- [Documentation Standard](../standards/documentation-standard.md)
+- [Quality Gates](../skills/governance/quality-gates.md)
+- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)

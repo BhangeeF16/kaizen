@@ -9,11 +9,11 @@ This is a meta-skill: a rule that applies across every stage rather than belongi
 
 ## Documentation governance (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/governance/documentation-governance.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/governance/documentation-governance.md"`
 
 ## Documentation quality gates (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/governance/quality-gates.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/governance/quality-gates.md"`
 
 ## Instructions
 
@@ -24,4 +24,4 @@ This is a meta-skill: a rule that applies across every stage rather than belongi
 5. When a document is stale, follow the Stale Document Handling sequence above (identify the canonical owner, move or summarize unique content into it, replace or delete the stale content, update incoming links, refresh vector indexes) — do not preserve stale content merely because it is large, and do not delete it before its canonical owner is confirmed.
 6. Never recreate a documentation `archive/` directory without an approved plan, per the No Archive Directory Policy above; product-domain status language (for example "Archived vendor") is a different concept and is not affected by this policy.
 7. For the Mermaid diagram formatting rules this governance content points at (owned elsewhere, per its own Diagram Governance section), defer to the `documentation-standards` meta-skill rather than restating them here.
-8. If you are re-reading this skill after `governance/documentation-governance.md` or `governance/quality-gates.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for documentation ownership, lifecycle, and acceptance in this knowledge base.
+8. If you are re-reading this skill after `skills/governance/documentation-governance.md` or `skills/governance/quality-gates.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for documentation ownership, lifecycle, and acceptance in this knowledge base.

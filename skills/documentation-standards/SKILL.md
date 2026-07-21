@@ -5,11 +5,11 @@ description: "Use whenever writing, reviewing, or restructuring a Markdown docum
 
 # Documentation Standards
 
-This is a meta-skill: a rule that applies across every stage rather than belonging to one. Whenever any stage skill in this plugin produces or reviews a Markdown document — a design doc, a plan, an ADR, a README, a competency file — the formatting, metadata, diagram, linking, and table rules below govern it, read live from this plugin's own `standards/documentation-standard.md` every time this skill runs. There is no separate paraphrased copy anywhere, so this content cannot silently drift the way a hand-maintained summary could.
+This is a meta-skill: a rule that applies across every stage rather than belonging to one. Whenever any stage skill in this plugin produces or reviews a Markdown document — a design doc, a plan, an ADR, a README, a competency file — the formatting, metadata, diagram, linking, and table rules below govern it, read live from this plugin's own `skills/documentation-standards/documentation-standard.md` every time this skill runs. There is no separate paraphrased copy anywhere, so this content cannot silently drift the way a hand-maintained summary could.
 
 ## Documentation standard (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/standards/documentation-standard.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/documentation-standards/documentation-standard.md"`
 
 ## Instructions
 
@@ -19,4 +19,4 @@ This is a meta-skill: a rule that applies across every stage rather than belongi
 4. Use the Link And Cross-Reference Rules above exactly: Markdown links for prose references, reference-style links for repeated references, anchors for stable sections, source aliases (`@backend`, `@frontend`, `@product-knowledge`) only in command examples/entrypoint lists/alias documentation — never as a substitute for a real Markdown link to another document. Note the one deliberate exception recorded above for citing an ephemeral or non-canonical planning artifact (a retired per-milestone tracking document, or the current session's own ExecPlan under `.agent/exec-plans/`): write that citation as backticked prose naming what it is, never as a Markdown link.
 5. Use the Table Writing Rules above to decide whether a table or prose is the right shape — required for ownership matrices, canonical-source maps, status/readiness matrices, API/integration catalogs, permission catalogs, glossaries, migration maps, and validation-evidence summaries; avoid tables for narrative reasoning, decision rationale, or long prose.
 6. For canonical-ownership questions this document doesn't resolve on its own (the Owns/Must-Not-Own table and knowledge-layer/reference-direction rules), defer to the `governance` meta-skill's injected `documentation-governance.md` content rather than guessing or restating it here — this document explicitly does not own that table.
-7. If you are re-reading this skill after `standards/documentation-standard.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for documentation formatting in this knowledge base.
+7. If you are re-reading this skill after `skills/documentation-standards/documentation-standard.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for documentation formatting in this knowledge base.

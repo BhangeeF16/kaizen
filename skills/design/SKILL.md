@@ -13,17 +13,17 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/design.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/design/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including when `visual_design`/`detailed_prototypes` apply versus are skipped, the mandatory human-in-the-loop checkpoint on the design system, and the Inputs/Outputs/Not-Todo-List that scope what "done" means for this stage. It is read live from `playbooks/design.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including when `visual_design`/`detailed_prototypes` apply versus are skipped, the mandatory human-in-the-loop checkpoint on the design system, and the Inputs/Outputs/Not-Todo-List that scope what "done" means for this stage. It is read live from `skills/design/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/design.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/design/playbook.md"`
 
 ## Bundled competency references
 
-This stage draws primarily on two domain competencies. Both are bundled as real reference files inside this skill's own folder (`references/architecture-competency.md`, `references/business-analysis-competency.md`) — matching the `init-workspace` skill's precedent of bundling supporting files under its own directory rather than assuming they exist elsewhere. Each bundled file is itself a one-line live-injection of its source competency, for anyone who opens it directly or `cat`s it from a shell. That said, Claude Code's own dynamic-content substitution (the `` !`command` `` syntax) resolves only over the SKILL.md file actually being invoked as a skill — it does not recursively re-resolve a nested injection line inside a file that SKILL.md merely points to. So this skill does not depend on that indirection: both competencies' real, current content is injected directly below, in this same file, guaranteeing the anti-drift property regardless of how the bundled reference files are opened.
+This stage draws primarily on two domain competencies, both maintained as shared files at `skills/_shared/competencies/` (used by more than one stage skill, so they live in one shared, plugin-native location rather than being duplicated per skill). Both are injected directly below, in this same file — Claude Code's own dynamic-content substitution (the `` !`command` `` syntax) resolves only over the SKILL.md file actually being invoked as a skill, not recursively through a file SKILL.md merely points to, so injecting directly here (rather than through an intermediate wrapper) is what actually guarantees the anti-drift property.
 
 Not every one of the 9 steps above draws on both competencies equally:
 
@@ -33,15 +33,15 @@ Not every one of the 9 steps above draws on both competencies equally:
 
 ### Architecture competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/architecture.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/architecture.md"`
 
 ### Business Analysis competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/business-analysis.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/business-analysis.md"`
 
 ## Documentation standards (cross-reference)
 
-`technical_design` requires Mermaid diagrams (sequence, state, component, or deployment) whenever they clarify ordering, ownership, retry, idempotency, or trust boundaries — and this stage's own playbook and architecture competency above both point at diagram-formatting rules. Those rules belong to the `documentation-standards` meta-skill (built in Milestone 2 of `2026-07-20-plugin-full-content-migration.md`, `skills/documentation-standards/SKILL.md`, live-injecting `standards/documentation-standard.md`). Load it alongside this skill whenever `technical_design`, `security_architecture_review`, or any other step here produces a diagram, formats a cross-reference or table, or references document lifecycle status — do not paraphrase its rules from memory; invoke it the same way this skill invokes itself. The `governance` meta-skill (`skills/governance/SKILL.md`) is the companion reference for canonical-ownership and acceptance-gate questions this stage's `design_review` step raises, and the `delivery-governance` meta-skill (`skills/delivery-governance/SKILL.md`) governs the state-contract read/write that `delivery_slice` and `design_review` (`team_lead`) rely on.
+`technical_design` requires Mermaid diagrams (sequence, state, component, or deployment) whenever they clarify ordering, ownership, retry, idempotency, or trust boundaries — and this stage's own playbook and architecture competency above both point at diagram-formatting rules. Those rules belong to the `documentation-standards` meta-skill (built in Milestone 2 of `2026-07-20-plugin-full-content-migration.md`, `skills/documentation-standards/SKILL.md`, live-injecting `skills/documentation-standards/documentation-standard.md`). Load it alongside this skill whenever `technical_design`, `security_architecture_review`, or any other step here produces a diagram, formats a cross-reference or table, or references document lifecycle status — do not paraphrase its rules from memory; invoke it the same way this skill invokes itself. The `governance` meta-skill (`skills/governance/SKILL.md`) is the companion reference for canonical-ownership and acceptance-gate questions this stage's `design_review` step raises, and the `delivery-governance` meta-skill (`skills/delivery-governance/SKILL.md`) governs the state-contract read/write that `delivery_slice` and `design_review` (`team_lead`) rely on.
 
 ## Instructions
 
@@ -51,4 +51,4 @@ Not every one of the 9 steps above draws on both competencies equally:
 4. Treat `visual_design`'s `on_pass`/`on_pass_with_risks` transition to `stop_for_manual_approval` as a hard stop, not a formality: do not let `detailed_prototypes` begin until a human has explicitly approved the design system and wireframes. This is the one hardcoded, non-negotiable human-approval checkpoint this stage has — the Architecture competency above generalizes the same pattern into its own "Materiality Triggers" for Solution-Architect work, and the Business Analysis competency does the same for Business-Analyst work.
 5. When `blocking_unknown_action`, a step's own transition rule, or a Materiality Trigger from either bundled competency calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
 6. Do not report `finalize_promoted_knowledge` as complete while any promoted document is still in `Requirements` (draft) status, and do not advance to `technical_design` while a Solution-Architect open question from `clarify_requirements` is unresolved.
-7. If you are re-reading this skill after `stages/design.stage.yaml`, `playbooks/design.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+7. If you are re-reading this skill after `skills/design/stage.yaml`, `skills/design/playbook.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

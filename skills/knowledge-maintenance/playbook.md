@@ -11,7 +11,7 @@ tags:
   - knowledge-maintenance
   - retrieval
 depends_on:
-  - $root/stages/knowledge-maintenance.stage.yaml
+  - $root/skills/knowledge-maintenance/stage.yaml
 related:
   - $root/repository.manifest.yaml
   - $root/README.md
@@ -60,7 +60,7 @@ Load `knowledge-maintenance.stage.yaml`, scan first, classify findings, update c
 
 ## Related Stage
 
-- [Knowledge Maintenance Stage](../stages/knowledge-maintenance.stage.yaml)
+- [Knowledge Maintenance Stage](../skills/knowledge-maintenance/stage.yaml)
 
 ## Related Documents
 

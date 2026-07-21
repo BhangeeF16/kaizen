@@ -9,17 +9,17 @@ Planning establishes the problem, users, scope, functional requirements, nonfunc
 
 Planning outputs — the plan document, the requirement register, and open questions — live with the feature being planned, not in this plugin. Resolved rows get promoted to their destination canonical-knowledge repository once every row has moved past `draft`/`questioned` to `resolved`; do not report a requirement as finished before that promotion step has actually run.
 
-The exact step sequence, roles, gate thresholds, and per-step required inputs/outputs for this stage are defined below. This content is read live from this plugin's own `stages/planning.stage.yaml` every time this skill runs — there is no separate paraphrased copy of it anywhere, so it cannot silently drift out of date the way a hand-maintained summary could. Follow the step order, gates, and transitions exactly as shown below, not as summarized in the framing paragraphs above.
+The exact step sequence, roles, gate thresholds, and per-step required inputs/outputs for this stage are defined below. This content is read live from this plugin's own `skills/plan/stage.yaml` every time this skill runs — there is no separate paraphrased copy of it anywhere, so it cannot silently drift out of date the way a hand-maintained summary could. Follow the step order, gates, and transitions exactly as shown below, not as summarized in the framing paragraphs above.
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/planning.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/plan/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including which of the steps above actually run depending on which larger process (if any) invoked planning, and the Inputs/Outputs/Not-Todo-List that scope what "done" means for this stage. It is read live from `playbooks/planning.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including which of the steps above actually run depending on which larger process (if any) invoked planning, and the Inputs/Outputs/Not-Todo-List that scope what "done" means for this stage. It is read live from `skills/plan/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/planning.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/plan/playbook.md"`
 
 ## Instructions
 
@@ -28,4 +28,4 @@ The following also governs this stage, including which of the steps above actual
 3. Respect every `security_checks` entry on `gather_requirements` — actors, tenant/resource scope, and abuse cases are part of Planning's job, not something deferred wholesale to a later security review.
 4. When `blocking_unknown_action` or a step's own transition rule calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
 5. Do not advance past `planning_review` (or transition to `design`) while any requirement-register row is still `draft` or `questioned`, and do not report planning as complete before `promote_to_product_knowledge` has actually run for every resolved row.
-6. If you are re-reading this skill after `stages/planning.stage.yaml` or `playbooks/planning.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+6. If you are re-reading this skill after `skills/plan/stage.yaml` or `skills/plan/playbook.md` changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

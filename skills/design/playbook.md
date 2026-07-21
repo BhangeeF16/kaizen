@@ -12,12 +12,12 @@ tags:
   - architecture
   - security
 depends_on:
-  - $root/stages/design.stage.yaml
+  - $root/skills/design/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
   - $root/manifests/execution-role.manifest.yaml
-  - $root/competencies/architecture.md
-  - $root/competencies/security.md
+  - $root/skills/_shared/competencies/architecture.md
+  - $root/skills/_shared/competencies/security.md
 last_updated: 2026-07-18
 ---
 
@@ -78,11 +78,11 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Stage
 
-- [Design Stage](../stages/design.stage.yaml)
+- [Design Stage](../skills/design/stage.yaml)
 
 ## Related Documents
 
-- [Architecture Competency](../competencies/architecture.md)
-- [Security Competency](../competencies/security.md)
-- [Reasoning Competency](../competencies/reasoning.md)
-- [Documentation Standard](../standards/documentation-standard.md)
+- [Architecture Competency](../skills/_shared/competencies/architecture.md)
+- [Security Competency](../skills/_shared/competencies/security.md)
+- [Reasoning Competency](../skills/reasoning/reasoning.md)
+- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)

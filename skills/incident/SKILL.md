@@ -13,13 +13,13 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/incident.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/incident/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including the mandatory "nothing closes silently" discipline on `knowledge_closure`, where incident artifacts live, and the Inputs/Outputs/Not-Todo-List that scope what "done" means for `incident`. It is read live from `playbooks/incident.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including the mandatory "nothing closes silently" discipline on `knowledge_closure`, where incident artifacts live, and the Inputs/Outputs/Not-Todo-List that scope what "done" means for `incident`. It is read live from `skills/incident/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/incident.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/incident/playbook.md"`
 
 ## Bundled competency references
 
@@ -34,18 +34,18 @@ Not bundled: `architecture.md` (on `team_lead`'s own competency list for `severi
 
 ### Operations competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/operations.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/operations.md"`
 
 ### Backend competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/backend.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/backend.md"`
 
 ## Cross-stage and meta-skill references
 
 - **`debugging`** (`skills/debugging/SKILL.md`) — `root_cause_analysis` explicitly reuses that stage's single-hypothesis discipline: form one root-cause hypothesis at a time, confirm it against real code, logs, or data, and do not proceed to `knowledge_closure` on a speculative cause. Load the `debugging` skill for that discipline directly rather than re-deriving it here — do not accept a plausible-sounding guess as "demonstrated."
 - **`reasoning`** (`skills/reasoning/SKILL.md`) — mandatory, and the one competency this stage's own playbook names by path: `knowledge_closure` applies `reasoning.md`'s "Capturing a Lesson" pattern directly — name the specific guidance that would have prevented the incident, decide which document type it belongs in (business rule, ADR, competency, or playbook), make the edit or record why none is needed, and confirm the edit actually closes the gap. Also load it for `severity_classification`'s own materiality judgment (is this genuinely severe enough to warrant `ask_user_required_question` before mitigating) and for the self-critique pass before reporting root cause as demonstrated.
 - **`agent-conduct`** (`skills/agent-conduct/SKILL.md`) — this stage has the sharpest time-pressure dynamics of any of the eleven stages, which makes conduct discipline matter more, not less. "Sub-agents Instance Per Role" applies directly: `severity_classification` (team_lead), `immediate_mitigation` (devops_ops or backend_developer), `root_cause_analysis` (backend_developer or devops_ops/db_administrator), and `knowledge_closure` (documentation_steward) are four different execution roles in strict sequence — instantiate a fresh, isolated sub-agent per role rather than continuing in one context, exactly the isolation rule this meta-skill describes as a mechanical fact when the conductor runs a step, and a discipline to apply by hand otherwise. "Durable State Pointers" also applies directly: incident evidence lives under `.agent/incidents/<incident-YYYY-MM-DD-slug>/` — point to that path rather than re-pasting severity findings, mitigation notes, or root-cause evidence into conversational output, especially under the time pressure this stage assumes.
-- **`governance`** (`skills/governance/SKILL.md`) — `knowledge_closure`'s "nothing closes silently" rule mirrors `governance/documentation-governance.md`'s own document-lifecycle discipline directly (this stage's playbook says so explicitly); load this skill when judging whether a "no knowledge change needed" justification is actually substantive or just a placeholder.
+- **`governance`** (`skills/governance/SKILL.md`) — `knowledge_closure`'s "nothing closes silently" rule mirrors `skills/governance/documentation-governance.md`'s own document-lifecycle discipline directly (this stage's playbook says so explicitly); load this skill when judging whether a "no knowledge change needed" justification is actually substantive or just a placeholder.
 - **`delivery-governance`** (`skills/delivery-governance/SKILL.md`) — this stage's state (current step, role, result, blocking questions) is read at entry and written at every transition, the same as every other stage; `severity_classification` and `knowledge_closure` both carry `team_lead` as owner or supporting role, so load this skill for the state-contract mechanics behind the severity/gate decisions those two steps make.
 - **`documentation-standards`** (`skills/documentation-standards/SKILL.md`) — load it for the real canonical edit `knowledge_closure` produces (a business rule, ADR, competency, or playbook change) — that edit follows this knowledge base's ordinary Markdown/front-matter/lifecycle rules even though `knowledge-closure.md` itself, living under untracked `.agent/incidents/`, does not.
 
@@ -58,4 +58,4 @@ Not bundled: `architecture.md` (on `team_lead`'s own competency list for `severi
 5. Label any synthetic/test incident unambiguously in every artifact it produces — never mistakable for a real incident record.
 6. Do not restate a business rule, ADR, competency, or playbook's content inside `knowledge-closure.md` — link to the real canonical edit instead.
 7. When `blocking_unknown_action` or a step's own transition rule calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
-8. If you are re-reading this skill after `stages/incident.stage.yaml`, `playbooks/incident.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+8. If you are re-reading this skill after `skills/incident/stage.yaml`, `skills/incident/playbook.md`, or either bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.

@@ -11,39 +11,39 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Stage definition (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/stages/implementation.stage.yaml"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/implementation/stage.yaml"`
 
 ## Playbook (live)
 
-The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means here. It is read live from `playbooks/implementation.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including the Inputs/Outputs/Not-Todo-List that scope what "done" means here. It is read live from `skills/implementation/playbook.md` for the same anti-drift reason as the stage definition above.
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/playbooks/implementation.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/implementation/playbook.md"`
 
 ## Bundled competency references
 
-This stage draws on three domain competencies, matching `playbooks/implementation.md`'s own Related Documents list and confirmed against each step's `role`/`supporting_roles` field in `manifests/execution-role.manifest.yaml` (not assumed from the stage names alone):
+This stage draws on three domain competencies, matching `skills/implementation/playbook.md`'s own Related Documents list and confirmed against each step's `role`/`supporting_roles` field in `manifests/execution-role.manifest.yaml` (not assumed from the stage names alone):
 
 - **Backend competency** (`backend.md`) governs `backend_implementation` directly (`backend_developer` role, with `db_administrator` as a supporting role for persistence/migration/index concerns) and materially informs the Backend-Developer evidence side of `implementation_review`.
 - **Frontend competency** (`frontend.md`) governs `frontend_implementation` directly (`frontend_developer` role). Read its own "When To Load" section carefully before treating this step as routine: as of this competency file's own current text, it says to load itself "only for UI discovery, frontend architecture planning, frontend documentation, or review of future UI documents" and explicitly "Do not start frontend implementation without an approved Milestone 10 execution plan" — its own "Related Stages" list names `planning_design`, `documentation`, and `review`, and does not name `implementation` at all. This is a real, currently-live discrepancy between this stage's own step list (which does define a `frontend_implementation` step) and the bundled competency's own stated scope — not a mistake this skill resolves by picking a side, since neither file is this skill's own content to edit. Before executing `frontend_implementation` as routine work, confirm a Milestone 10 execution plan is actually approved; if none exists, treat the absence itself as exactly the kind of missing precondition `kickoff_readiness`'s own stop conditions exist to catch, and ask rather than proceeding.
 - **Testing competency** (`testing.md`) is not tied to one single step in this stage's own sequence — it is the validation baseline for both `backend_implementation` and `frontend_implementation` (via `backend_developer`'s and `frontend_developer`'s own `testing` competency membership in the execution-role manifest) and the direct evidence base `implementation_review` (`team_lead`) checks before deciding whether to advance.
 
-Not bundled here: `security.md` (`security_review`'s own `security_reviewer` role competency — load `competencies/security.md` directly for that step, or defer to the `code-review`/`verification` stage skills, both of which bundle it); `operations.md`/`performance.md` (`runtime_validation`'s own `devops_ops` role competency, plus `db_administrator`'s supporting-role competencies on `backend_implementation`); `documentation.md` (`documentation_update`'s own `documentation_steward` role competency — see the Documentation standards cross-reference below instead); and `architecture.md` (part of `team_lead`'s own competency list for `kickoff_readiness`/`implementation_review`, but `team_lead`'s actual job on both of those steps is sequencing/scoring/evidence review, which the `delivery-governance` and `reasoning` meta-skills below cover more directly than restating `architecture.md` here would).
+Not bundled here: `security.md` (`security_review`'s own `security_reviewer` role competency — load `skills/_shared/competencies/security.md` directly for that step, or defer to the `code-review`/`verification` stage skills, both of which bundle it); `operations.md`/`performance.md` (`runtime_validation`'s own `devops_ops` role competency, plus `db_administrator`'s supporting-role competencies on `backend_implementation`); `documentation.md` (`documentation_update`'s own `documentation_steward` role competency — see the Documentation standards cross-reference below instead); and `architecture.md` (part of `team_lead`'s own competency list for `kickoff_readiness`/`implementation_review`, but `team_lead`'s actual job on both of those steps is sequencing/scoring/evidence review, which the `delivery-governance` and `reasoning` meta-skills below cover more directly than restating `architecture.md` here would).
 
 ### Backend competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/backend.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/backend.md"`
 
 ### Frontend competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/frontend.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/frontend.md"`
 
 ### Testing competency (live)
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/competencies/testing.md"`
+!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/testing.md"`
 
 ## Documentation standards (cross-reference)
 
-`documentation_update` (`documentation_steward`) updates canonical docs and manifests for changed behavior — that step's own metadata, lifecycle-status, link, and table rules belong to the `documentation-standards` meta-skill (`skills/documentation-standards/SKILL.md`, live-injecting `standards/documentation-standard.md`), not restated here; load it whenever this step runs. Every `Write`/`Edit` this step performs against a Markdown Knowledge Object in this repository is also mechanically checked by the already-merged `bin/check-doc-quality-gates.py` hook (front matter present, `type`/`status` on the approved lists, no dangling relative links) — a denial from that hook is not a false positive to work around, it is the same rule this meta-skill states, enforced instead of merely suggested. If the work this stage is executing is itself tracked via a `.agent/exec-plans/*.md` ExecPlan, load the `exec-plans-standard` meta-skill instead for that specific file's own formatting and living-document rules — it is a deliberately different envelope than an ordinary Markdown Knowledge Object, and `documentation-standards` does not govern it.
+`documentation_update` (`documentation_steward`) updates canonical docs and manifests for changed behavior — that step's own metadata, lifecycle-status, link, and table rules belong to the `documentation-standards` meta-skill (`skills/documentation-standards/SKILL.md`, live-injecting `skills/documentation-standards/documentation-standard.md`), not restated here; load it whenever this step runs. Every `Write`/`Edit` this step performs against a Markdown Knowledge Object in this repository is also mechanically checked by the already-merged `bin/check-doc-quality-gates.py` hook (front matter present, `type`/`status` on the approved lists, no dangling relative links) — a denial from that hook is not a false positive to work around, it is the same rule this meta-skill states, enforced instead of merely suggested. If the work this stage is executing is itself tracked via a `.agent/exec-plans/*.md` ExecPlan, load the `exec-plans-standard` meta-skill instead for that specific file's own formatting and living-document rules — it is a deliberately different envelope than an ordinary Markdown Knowledge Object, and `documentation-standards` does not govern it.
 
 ## Meta-skill references
 
@@ -61,4 +61,4 @@ Not bundled here: `security.md` (`security_review`'s own `security_reviewer` rol
 4. Do not report `security_review`, `runtime_validation`, or `documentation_update` as complete without their own `required_outputs` actually produced — a passing `backend_implementation`/`frontend_implementation` does not substitute for the security, runtime, or documentation evidence those later steps own.
 5. When `blocking_unknown_action` or a step's own transition rule calls for `ask_user_required_question`, actually stop and ask — do not answer on the requester's behalf and continue.
 6. Do not advance to Code Review while `implementation_review`'s own required outputs (go-to-verification decision, residual risks) are missing, and do not treat that decision as final until the blind-re-score requirement in the Meta-skill references section above is satisfied.
-7. If you are re-reading this skill after `stages/implementation.stage.yaml`, `playbooks/implementation.md`, or any bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
+7. If you are re-reading this skill after `skills/implementation/stage.yaml`, `skills/implementation/playbook.md`, or any bundled competency changed, trust what you just read above over any memory of a previous run — that live content is always the current source of truth for this stage.
