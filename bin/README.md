@@ -13,10 +13,8 @@ program installed on your PATH is available from any terminal.
 | `find-references.py`          | Scans a folder for literal terms across Markdown/YAML files. Cross-platform Python replacement for `scripts/find-references.ps1`. |
 | `remove-matching-content.py`  | Removes content matching a regex pattern across Markdown/YAML files, at a selectable granularity. Cross-platform Python replacement for `scripts/remove-matching-content.ps1`. |
 | `session-start-nudge.py`      | `SessionStart` hook command (see `hooks/hooks.json`) — prints a short nudge toward the `init-workspace` skill when no `.agent/workspace.map.yaml` exists yet for the current project. Not meant to be run by hand. |
-| `gate-orchestrate-transition.py` | `PreToolUse` hook command (see `hooks/hooks.json`) — for a `Bash` call running `orchestrate transition --result on_pass\|on_pass_with_risks`, independently re-runs `gates.py`'s own `evaluate()` and denies the call if it disagrees, closing the raw-CLI evidence-check bypass proved 2026-07-19; also requires an on-disk blind-re-score record (see `_blind_rescore.py`) before letting a passing verdict through. Not meant to be run by hand. |
-| `_blind_rescore.py`           | Shared library (not a hook, not run directly) defining the blind-re-score record's shape and fixed on-disk location, used by both `gate-orchestrate-transition.py` (reads) and `record-blind-rescore.py` (writes) so the two can never disagree about the record's format. |
-| `record-blind-rescore.py`     | Writes a blind-re-score record (score, transition decision, residual risk statement, evidence) to the fixed location `gate-orchestrate-transition.py` checks for, after the real blind-re-score practice (`competencies/delivery-governance.md`'s "Blind Re-Score" section) has actually been run. |
-| `check-doc-quality-gates.py`  | `PreToolUse` hook (see `hooks/hooks.json`, matcher `Write\|Edit`) — mechanically enforces the checkable subset of `governance/quality-gates.md` that `gate-orchestrate-transition.py` doesn't already cover: the metadata audit (front matter present, `type`/`status` on the approved lists), manifest path validation (every `$root/...` value in a `*.manifest.yaml` resolves), and a per-file dangling-link check (active old-path search proxy). Excludes `skills/`, `agents/`, `bin/`, `hooks/`, `.agent/`, and `templates/` — plugin-native or bundled-template content this standard doesn't govern. Not meant to be run by hand. |
+| `check-doc-quality-gates.py`  | `PreToolUse` hook (see `hooks/hooks.json`, matcher `Write\|Edit`) — mechanically enforces the checkable subset of the quality gates: the metadata audit (front matter present, `type`/`status` on the approved lists), manifest path validation (every `$root/...` value in a `*.manifest.yaml` resolves), and a per-file dangling-link check (active old-path search proxy). Excludes `skills/`, `agents/`, `bin/`, `hooks/`, `.agent/`, and `templates/` — plugin-native or bundled-template content this standard doesn't govern. Not meant to be run by hand. |
+| `check-develop-run.py`        | Mechanical run checker for the flattened commands — the scriptable half of the `evidence-verification` skill's completion check. Given a run-journal file and a `commands/*.process.yaml`, reports which sequence actions were dispatched/skipped, which checkpoints recorded a decision, and what the journal is missing. Run by the delivery-lead at completion, or by hand for an audit. |
 
 ## Usage
 
@@ -92,6 +90,12 @@ for structural residue this tool can't detect on its own:
 `python3 remove-matching-content.py --root . --pattern "owned by whatever (repository|process)" --preview --dry-run`
 
 `python3 remove-matching-content.py --root . --pattern "^retired-key$" --mode YamlProperty --preview --dry-run`
+
+`python3 check-develop-run.py --journal <path> --process <path/to/commands/X.process.yaml>`
+
+Exits non-zero when a sequence action has neither a journal entry nor a
+recorded skip, or when a checkpoint has no recorded decision — the mechanical
+completion evidence the delivery-lead cites before reporting a run completed.
 
 ## Relationship to `scripts/`
 

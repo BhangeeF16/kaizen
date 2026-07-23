@@ -1,6 +1,0 @@
-version: 1
-manifests:
-  process: $root/manifests/process.manifest.yaml
-  stage: $root/manifests/stage.manifest.yaml
-  execution_roles: $root/manifests/execution-role.manifest.yaml
-competencies: $root/competencies/

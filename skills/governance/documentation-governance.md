@@ -41,7 +41,7 @@ Do not copy full evidence into every summary document. Summary documents should 
 
 The target README's `## Status` block must be updated with the same change set as the documents or implementation evidence that caused the transition. Review related canonical owners before marking a stage step complete.
 
-Where the conductor (`tooling/orchestrate/`) is installed and initialized against a target, `process-state.yaml` is the authoritative state record and the README `## Status` block is a generated projection rendered from it — see [Delivery Governance](../delivery-governance/delivery-governance.md). Neither record is hand-edited in that case; both are written together, atomically, by `orchestrate transition`, so the two records cannot disagree. An out-of-band edit to either file is a documentation defect, caught by `orchestrate state check`, not a "stale state" condition to route through the documentation stage.
+State records are hand-maintained — see [Delivery Governance](../delivery-governance/delivery-governance.md) for the contract. A state record updated without its evidence (or evidence landed without its state update) in the same change set is a documentation defect to repair directly, not a "stale state" condition to route through a separate documentation flow.
 
 ## Diagram Governance
 

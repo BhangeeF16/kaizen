@@ -13,7 +13,6 @@ tags:
 depends_on:
   - $root/skills/incident/stage.yaml
 related:
-  - $root/manifests/process.manifest.yaml
   - $root/skills/debugging/playbook.md
   - $root/skills/reasoning/reasoning.md
 last_updated: 2026-07-19
