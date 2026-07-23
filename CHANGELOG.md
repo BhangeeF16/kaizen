@@ -17,6 +17,11 @@ last_updated: 2026-07-16
 
 # Knowledge Base Changelog
 
+## 2026-07-23
+
+- Type: Process
+- Summary: Cut the process-orchestrator command surface from eight commands to three — `/develop`, `/discover`, `/fix-bug` — deleting `/document`, `/verify`, `/knowledge-update`, `/architecture-change`, and `/incident-response` (command files and process definitions; git history preserves them). The five were subsets or specializations of `/develop`, and each was harvested before deletion: `/document`'s canonical-owner/link-repair/vector-refresh discipline, `/verify`'s no-scope-expansion and negative-validation rules, `/knowledge-update`'s draft-until-Solution-Architect-clears discipline and business-rule-conflict stop condition, `/architecture-change`'s ADR-approval gate (preserved as a design-flow stop condition: a system-wide decision halts technical design until an ADR is Approved), and `/discover`'s scope-decomposition stop condition are all recorded for fold-in by the in-flight `/develop` flattening plan. Incident discipline (severity triage, mitigate-before-root-cause) is deferred entirely until a production deployment exists; `skills/incident/`, `skills/documentation/`, and `skills/adr-drafting/` stay on disk with their prose updated to stop describing the retired processes as invocable. Also repaired 86 relocation-stale relative links across 17 skills files in a preceding commit.
+
 ## 2026-07-16
 
 - Type: Tooling

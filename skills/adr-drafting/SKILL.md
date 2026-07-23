@@ -1,6 +1,6 @@
 ---
 name: adr-drafting
-description: "Use when a request reaches the `architecture_change` process (the `change architecture` or `migrate` verbs) after Planning has produced accepted, promoted requirements, and a decision needs to be drafted and approved before technical design begins: drafting an Architecture Decision Record (decision, alternatives considered, consequences, and — for a `migrate` request specifically — a rollback plan), or reviewing a drafted ADR for approval and filing it into its permanent, numbered location. This is the ADR Drafting stage — it runs only between `planning` and `design` for the `architecture_change` process, never for ordinary `development`, `discovery`, `documentation`, or `knowledge_update` work, and it does not perform the technical design itself (Design's job, once the ADR is approved)."
+description: "Use when a request is an architecture change or migration — a system-wide decision is at stake — and Planning has produced accepted, promoted requirements, so a decision needs to be drafted and approved before technical design begins: drafting an Architecture Decision Record (decision, alternatives considered, consequences, and — for a migration specifically — a rollback plan), or reviewing a drafted ADR for approval and filing it into its permanent, numbered location. This is the ADR Drafting stage — it runs only between `planning` and `design` when a system-wide decision is at stake, never for ordinary feature, discovery, documentation, or knowledge work, and it does not perform the technical design itself (Design's job, once the ADR is approved)."
 ---
 
 # ADR Drafting
@@ -17,7 +17,7 @@ The exact step sequence, roles, gate thresholds, and per-step required inputs/ou
 
 ## Playbook (live)
 
-The following also governs this stage, including exactly when it runs (only for `architecture_change`, never the shared default other processes fall through to) and the ADR template shape (front matter, `## Status`, `## Date`, `## Decision`, `## Consequences`, and when `## Alternatives Considered` applies). It is read live from `skills/adr-drafting/playbook.md` for the same anti-drift reason as the stage definition above.
+The following also governs this stage, including exactly when it runs (only for an architecture change or migration, never the shared default ordinary work falls through to) and the ADR template shape (front matter, `## Status`, `## Date`, `## Decision`, `## Consequences`, and when `## Alternatives Considered` applies). It is read live from `skills/adr-drafting/playbook.md` for the same anti-drift reason as the stage definition above.
 
 !`cat "${CLAUDE_PLUGIN_ROOT}/skills/adr-drafting/playbook.md"`
 
@@ -40,7 +40,7 @@ This stage's own playbook names exactly one domain competency in its Related Doc
 
 ## Instructions
 
-1. Confirm this stage actually applies before running it: it runs only for the `architecture_change` process (`change architecture` or `migrate` verbs), sitting between `planning` and `design` — do not run it, and do not expect the shared `planning.stage.yaml` `on_pass` default to route here on its own, for ordinary `development`, `discovery`, `documentation`, or `knowledge_update` work.
+1. Confirm this stage actually applies before running it: it runs only for an architecture change or migration (a system-wide decision at stake), sitting between `planning` and `design` — do not run it, and do not expect the shared `planning.stage.yaml` `on_pass` default to route here on its own, for ordinary feature, discovery, documentation, or knowledge work.
 2. Execute `draft_adr` first: read `planning.md` and the promoted (draft-status) requirement register, then write `adr-draft.md` using the existing ADR template from `product-knowledge/decisions/`, front-matter lifecycle `status: Design`, body `## Status` reading `Proposed`. Include a rollback plan only when the request reached this stage through the `migrate` verb specifically — do not force one where nothing is actually being migrated, and do not skip one silently for a real migration.
 3. Do not begin `adr_review` before `draft_adr` has produced every required output listed above, and do not begin `design.clarify_requirements` or `design.technical_design` while the ADR is still an unapproved `adr-draft.md` working copy — this is the mandatory gate this stage exists to enforce.
 4. Apply the `delivery-governance` meta-skill's Blind Re-Score practice to `adr_review` before treating its decision as final, since this stage's gate is scored the same way `acceptance` and `code_review` are.

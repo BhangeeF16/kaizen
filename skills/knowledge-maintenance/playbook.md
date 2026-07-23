@@ -15,7 +15,7 @@ depends_on:
 related:
   - $root/repository.manifest.yaml
   - $root/README.md
-  - $root/vector/README.md
+  - $root/bin/README.md
 last_updated: 2026-07-16
 ---
 
@@ -66,4 +66,4 @@ Load `knowledge-maintenance.stage.yaml`, scan first, classify findings, update c
 
 - [Repository Manifest](../../repository.manifest.yaml)
 - [Knowledge Map](../../README.md)
-- [Vector Index](../../vector/README.md)
+- [Local Search Tooling](../../bin/README.md)

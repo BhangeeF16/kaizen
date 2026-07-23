@@ -14,24 +14,23 @@ depends_on:
   - $root/skills/adr-drafting/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
-  - $root/processes/architecture-change.process.yaml
   - $root/skills/_shared/competencies/architecture.md
-last_updated: 2026-07-19
+last_updated: 2026-07-23
 ---
 
 # ADR Drafting Playbook
 
 ## Purpose
 
-Use this playbook when the current stage is `adr_drafting`. It runs only for the `architecture_change` process — reached through the `change architecture` or `migrate` verbs — and never for `development`, `discovery`, or `knowledge_update`.
+Use this playbook when the current stage is `adr_drafting`. It runs only when the request is an architecture change or migration — a system-wide decision is at stake — and never for ordinary feature, discovery, or knowledge work.
 
 ## The What
 
-An architecture change or migration is higher blast-radius than an ordinary feature: the decision itself is often the hard part, and it needs to be recorded and approved before technical design elaborates it, not after design has already assumed an answer. `adr_drafting` sits between `planning` and `design` for this process only: `draft_adr` produces the ADR, `adr_review` decides whether it is approved.
+An architecture change or migration is higher blast-radius than an ordinary feature: the decision itself is often the hard part, and it needs to be recorded and approved before technical design elaborates it, not after design has already assumed an answer. `adr_drafting` sits between `planning` and `design` for these requests only: `draft_adr` produces the ADR, `adr_review` decides whether it is approved.
 
 ## The Where
 
-`adr_drafting` is not a `development`/`discovery` stage — the shared `planning.stage.yaml`'s `on_pass` default still points straight at `design.technical_design`, because that is correct for ordinary feature work. This process's own `step_scope` (in `architecture-change.process.yaml`) is what redirects the flow here instead; do not expect the mechanical transition default to do this for you, and do not skip this stage for an `architecture_change` request just because the shared default would let you.
+`adr_drafting` is not an ordinary feature/discovery stage — the shared `planning.stage.yaml`'s `on_pass` default still points straight at `design.technical_design`, because that is correct for ordinary feature work. The redirect here is a stop condition the orchestrating flow itself applies whenever a system-wide decision is at stake; do not expect the mechanical transition default to do this for you, and do not skip this stage for an architecture change or migration just because the shared default would let you.
 
 ## The How
 
@@ -66,7 +65,6 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Documents
 
-- [Architecture Change Process](../processes/architecture-change.process.yaml)
 - [Planning Playbook](../plan/playbook.md#process-variants)
 - [Design Playbook](../design/playbook.md)
 - [Architecture Competency](../_shared/competencies/architecture.md)

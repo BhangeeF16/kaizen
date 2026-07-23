@@ -65,7 +65,7 @@ CAP, FEAT, ADR, DEC, ARCH, BR, BP, API, EVT, CMD, QRY, INT, PAGE, COMP, COMPETEN
 
 Use one primary type per Markdown file. If a file seems to need multiple primary types, split it or choose the canonical owner and link to related objects.
 
-`COMP` remains reserved for UI component knowledge. `COMPETENCY` is reserved for reusable work-type guidance under [Competencies](../competencies/README.md). `TEMPLATE` is reserved for reusable templates when a templates catalog exists.
+`COMP` remains reserved for UI component knowledge. `COMPETENCY` is reserved for reusable work-type guidance under `skills/_shared/competencies/`. `TEMPLATE` is reserved for reusable templates when a templates catalog exists.
 
 ## Approved Lifecycle Statuses
 
@@ -312,6 +312,5 @@ Expected:
 
 ## Related Documents
 
-- [Engineering Standards](README.md)
 - [Documentation Governance](../governance/documentation-governance.md)
 - [Documentation Playbook](../documentation/playbook.md)
