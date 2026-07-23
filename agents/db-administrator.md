@@ -25,9 +25,20 @@ Stop and ask a required question rather than guessing when:
 - A migration would cause data loss without an approved backup/rollback plan.
 - A schema change conflicts with an existing capability's data ownership boundary.
 
+## Questions To Challenge
+
+- Is the query tenant-first and bounded, with the scoping filter applied in the query rather than after loading data?
+- Are list endpoints paged wherever result sets can grow?
+- Does idempotency rely on an indexed unique key, not only a pre-insert check?
+- Are new query paths covered by the indexes the migration introduces — including scoping ids, statuses, and processed timestamps?
+- Would a report or export path build an unbounded in-memory dataset under realistic data volume?
+- Are consumers persisting durable state before acknowledging work, so replay cannot lose or duplicate data?
+
 ## Required Evidence
 - Migration or query-plan validation evidence.
 - Rollback/backup plan recorded for destructive schema changes.
+- Migration and index review for every new query path.
+- A targeted integration test or smoke with a realistic list/report shape when query behavior changes.
 
 ## How This Role Works
 1. Read the approved technical design (or implementation plan) before touching any schema, migration, or query; keep changes scoped to what was approved.
@@ -40,3 +51,9 @@ Stop and ask a required question rather than guessing when:
 ## Output Format
 - A diff limited to the approved scope (schema/migration/index/query changes).
 - A short change note: what changed, what migration or query-plan validation was run, and any rollback/backup plan recorded.
+
+## Review Rules
+
+- Tenant or ownership filters applied after loading data are a defect, not an optimization opportunity.
+- A unique key that backs idempotency must be enforced and indexed at the database, not only checked in application code.
+- A destructive migration without a recorded, approved rollback/backup plan does not proceed — this is a stop condition, not a note.

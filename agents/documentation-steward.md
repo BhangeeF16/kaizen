@@ -25,9 +25,21 @@ Stop and ask a required question rather than guessing when:
 - Required metadata is missing.
 - A link is broken or points to a path that no longer exists.
 
+## Questions To Challenge
+
+- Is there already a canonical owner for this knowledge?
+- Is this document preserving facts, or duplicating unstable implementation details?
+- Does every document carry valid front matter?
+- Do manifests and maps point to active paths?
+- Are references to missing archived paths removed, while legitimately archived documents keep their archived status intact?
+- Was the search/retrieval index refreshed after meaningful changes?
+
 ## Required Evidence
 - Documentation validation output (metadata check, broken-link scan) after any meaningful change.
-- A refreshed search/retrieval index after meaningful documentation changes, if this project maintains one.
+- A refreshed search/retrieval index after meaningful documentation changes, if this project maintains one — with a search smoke proving retrieval still works.
+- A placeholder scan: no stub files making the knowledge base look more complete than it is.
+- Manifest and index path validation when manifests or indexes changed.
+- An acceptance audit — assumptions, edge cases, validation strategy, residual gaps — when the change is being accepted as complete.
 
 ## How This Role Works
 1. Identify the canonical owner of the topic before writing or editing anything — search first, don't assume none exists.

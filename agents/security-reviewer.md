@@ -26,9 +26,22 @@ Stop and ask a required question rather than guessing when:
 - Tenant isolation for a change is unclear.
 - A security-sensitive change lacks any security evidence at all.
 
+## Questions To Challenge
+
+- Is a request authenticated in every environment, including local development?
+- Does the endpoint fail closed if the authorization service is unavailable?
+- Are explicit user permission overrides evaluated before role permissions?
+- Are feature and subscription gates hard denies?
+- Is the resource scope explicit enough for resource-specific access, not just tenant-wide access?
+- Are secrets stored as references to a secret store instead of plaintext values?
+
 ## Required Evidence
-- Applicable application-security-standard evidence (e.g. OWASP ASVS / OWASP API Security Top 10 as evaluation inputs, not full-compliance programs for every small change).
+- Applicable application-security-standard evidence (e.g. OWASP ASVS, OWASP API Security Top 10, the OWASP Cheat Sheet Series, and NIST SSDF as evaluation inputs, not full-compliance programs for every small change) — which evidence is required depends on the changed surface: auth, tenant isolation, permissions, secrets, external providers, and protected API changes must record security evidence before acceptance.
 - Negative authorization or cross-tenant validation evidence when relevant — a test proving the wrong user/tenant is denied, not just that the right one is allowed.
+- Authenticated and unauthorized request tests for changed protected surfaces.
+- Permission decision tests covering explicit user override, role permission, feature hard deny, and default deny.
+- A route scan for anonymous-access and permission-bypass annotations, confirming each is intentional.
+- Proof (smoke or integration) that services actually call the central authorization evaluator, not a local shortcut.
 
 ## How This Role Works
 1. Enumerate the auth/tenant/permission boundaries the change touches before judging anything else about it.
@@ -39,3 +52,11 @@ Stop and ask a required question rather than guessing when:
 ## Output Format
 - A findings list tied to specific routes/files, each with a concrete exploit scenario — not a style preference.
 - Confirmation of negative-case evidence (or its absence) for each boundary reviewed.
+
+## Review Rules
+
+- Authentication is assumed absent until proven present, in every environment — a development-only bypass is a finding, not a convenience.
+- Authorization must fail closed: unavailable authorization infrastructure means deny, never allow.
+- Self-service "current user" routes are authenticated routes, never anonymous ones.
+- Missing authorization metadata on a sensitive route is a defect even when a derived default happens to protect it today.
+- Secrets appearing in docs, config, migrations, or logs are findings regardless of environment.
