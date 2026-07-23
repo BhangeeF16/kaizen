@@ -1,27 +1,155 @@
 id: development
-version: 1
+version: 2
+model: flattened_actions
 applies_to:
   - feature
-purpose: Run the feature SDLC from planning through acceptance and knowledge maintenance.
+purpose: Run the feature SDLC as individually dispatched worker actions under one in-session delivery-lead orchestrator, with evidence verification at every checkpoint.
 entry:
-  stage: planning
-  step: gather_requirements
-stages:
-  - id: planning
-  - id: design
-  - id: implementation
-  - id: code_review
-  - id: verification
-  - id: acceptance
-  - id: knowledge_maintenance
+  action: gather_requirements
+orchestrator:
+  persona: agents/delivery-lead.md
+  checkpoint_skill: evidence-verification
+  checkpoint_gate:
+    minimum_score: 80
+    preferred_score: 90
+    blocking_unknown_action: ask_user_required_question
+sequence:
+  # -- planning stretch --
+  - action: gather_requirements
+    skill: gather-requirements
+    role: business-analyst
+  - action: planning_security_scope
+    skill: planning-security-scope
+    role: security-reviewer
+  - action: resolve_open_questions
+    skill: resolve-open-questions
+    role: business-analyst
+    applicability: only when open/blocking questions exist; skipping is recorded at the next checkpoint
+  - action: promote_to_product_knowledge
+    skill: promote-to-product-knowledge
+    role: business-analyst
+    supporting_roles: [documentation-steward]
+  - checkpoint: planning_review
+  # -- design stretch --
+  - action: clarify_requirements
+    skill: clarify-requirements
+    role: solution-architect
+  - action: finalize_promoted_knowledge
+    skill: finalize-promoted-knowledge
+    role: solution-architect
+    supporting_roles: [business-analyst, documentation-steward]
+  - action: visual_design
+    skill: visual-design
+    role: ui-ux-developer
+    applicability: UI-bearing targets only; ends at a mandatory manual-approval hold
+  - action: detailed_prototypes
+    skill: detailed-prototypes
+    role: ui-ux-developer
+    applicability: UI-bearing targets only; requires the recorded manual approval from visual_design
+  - action: technical_design
+    skill: technical-design
+    role: solution-architect
+    supporting_roles: [db-administrator]
+    stop_condition: a system-wide decision (architecture change, migration, cross-cutting concern) halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file
+  - action: security_architecture_review
+    skill: security-architecture-review
+    role: security-reviewer
+  - action: testability_review
+    skill: testability-review
+    role: qa-engineer
+  - checkpoint: delivery_slice        # productive - the delivery-lead defines the implementation slice here
+  - checkpoint: design_review
+  # -- implementation stretch --
+  - checkpoint: kickoff_readiness     # productive - prerequisites, validation gate, stop conditions, AND the task
+                                      # distribution deciding which tracks below run in parallel worktrees
+  - action: backend_implementation
+    skill: backend-implementation
+    role: backend-developer
+    supporting_roles: [db-administrator]
+    parallel_group: implementation_tracks
+  - action: frontend_implementation
+    skill: frontend-implementation
+    role: frontend-developer
+    parallel_group: implementation_tracks
+    applicability: only when the slice has frontend work AND an approved frontend execution plan exists
+  - action: security_review
+    skill: security-review
+    role: security-reviewer
+  - action: runtime_validation
+    skill: runtime-validation
+    role: devops-ops
+    applicability: only when the slice touched runtime, container, compose, broker, or startup behavior
+  - action: documentation_update
+    skill: documentation-update
+    role: documentation-steward
+  - checkpoint: implementation_review
+  # -- code-review stretch --
+  - action: diff_review
+    skill: diff-review
+    role: code-reviewer
+    supporting_roles: [db-administrator]
+  - action: security_pattern_review
+    skill: security-pattern-review
+    role: security-reviewer
+  - checkpoint: review_disposition
+  # -- verification stretch --
+  - action: test_evidence_review
+    skill: test-evidence-review
+    role: qa-engineer
+    supporting_roles: [db-administrator]
+  - action: security_evidence_review
+    skill: security-evidence-review
+    role: security-reviewer
+  - action: runtime_evidence_review
+    skill: runtime-evidence-review
+    role: devops-ops
+  - action: documentation_evidence_review
+    skill: documentation-evidence-review
+    role: documentation-steward
+  - checkpoint: verification_review
+  # -- acceptance stretch --
+  - action: acceptance_audit
+    skill: acceptance-audit
+    role: qa-engineer
+  - checkpoint: final_decision
+  # -- knowledge-maintenance stretch --
+  - action: detect_drift
+    skill: detect-drift
+    role: documentation-steward
+  - action: repair_manifest_and_links
+    skill: repair-manifest-and-links
+    role: documentation-steward
+  - action: refresh_generated_context
+    skill: refresh-generated-context
+    role: devops-ops
+  - action: record_maintenance_evidence
+    skill: record-maintenance-evidence
+    role: documentation-steward
+  # -- terminal recording and learning (record_outcome deliberately follows knowledge
+  #    maintenance, matching the stage rulebook's own routing) --
+  - action: record_outcome
+    skill: record-outcome
+    role: documentation-steward
+  - action: process_retrospective
+    skill: process-retrospective
+    role: process-retrospective
+parallel_dispatch:
+  group: implementation_tracks
+  rule: dispatch group members simultaneously in isolated git worktrees only when the kickoff_readiness task distribution marks them genuinely independent per the parallel-tracks independence test; interface-coupled tracks run sequentially with the contract-owning track first
 completion:
   status: completed
   requires:
-    - acceptance result recorded
-    - process-state.yaml updated
+    - acceptance result recorded (record_outcome) and the target's status record updated in the same change set
     - documentation validation evidence recorded
+    - manifest path validation recorded when manifests actually changed
+    - vector refresh evidence recorded when meaningful docs actually changed
+    - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
+    - run journal exists for this run under the workspace run-log directory
 stop_conditions:
   - target feature does not resolve uniquely
+  - target is larger than one run can meaningfully cover and the user has not approved a split
   - planning or design evidence is missing before implementation
+  - a requirement conflicts with an existing business rule or decision and the conflict is unresolved
+  - a system-wide decision is implied and technical_design would begin before the ADR reaches Approved lifecycle status
   - material unknown remains unanswered
   - required manual approval is missing
