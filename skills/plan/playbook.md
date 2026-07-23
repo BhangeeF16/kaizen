@@ -16,8 +16,8 @@ depends_on:
 related:
   - $root/manifests/process.manifest.yaml
   - $root/manifests/execution-role.manifest.yaml
-  - $root/skills/_shared/competencies/business-analysis.md
-  - $root/skills/_shared/competencies/security.md
+  - $root/agents/business-analyst.md
+  - $root/agents/security-reviewer.md
 last_updated: 2026-07-18
 ---
 
@@ -86,6 +86,6 @@ The `planning` stage is shared across processes; which of its steps actually run
 ## Related Documents
 
 - [Execution Roles](../../manifests/execution-role.manifest.yaml)
-- [Business Analysis Competency](../_shared/competencies/business-analysis.md)
+- [Business Analyst Persona](../../agents/business-analyst.md)
 - [Reasoning Competency](../reasoning/reasoning.md)
 - [Documentation Standard](../documentation-standards/documentation-standard.md)

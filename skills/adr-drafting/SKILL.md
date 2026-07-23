@@ -23,13 +23,10 @@ The following also governs this stage, including exactly when it runs (only for 
 
 ## Bundled competency reference
 
-This stage's own playbook names exactly one domain competency in its Related Documents (alongside the `reasoning` meta-skill, covered below): the Architecture competency. It governs `draft_adr` directly (`solution_architect` role) and materially informs the Solution-Architect side of `adr_review` (`team_lead` reviewing a Solution-Architect artifact). It's maintained as a shared file at `skills/_shared/competencies/architecture.md` (used by more than one stage skill) and injected directly below.
+The domain lens for this stage lives in the personas themselves: `draft_adr` is Solution-Architect work, and `agents/solution-architect.md` permanently carries the architecture questions-to-challenge, review rules, and stop-and-ask triggers that used to live in a separate competency file. Dispatch `draft_adr` with `subagent_type: solution-architect`; the review half (`adr_review`) is the orchestrating delivery-lead's own in-session judgment, per the same fused-checkpoint model the flattened commands use.
 
-`solution_architect`'s full competency list per `manifests/execution-role.manifest.yaml` is `architecture`, `security`, `operations`, `performance` — but this stage's own `draft_adr` step, unlike `design.stage.yaml`'s `technical_design`, carries no `security_checks` list of its own, and `architecture.md`'s own "When To Load" list names "ADR, technical design, component diagram, deployment diagram, data-flow diagram, and sequence diagram review" directly, making it the clear primary competency here. `security.md`, `operations.md`, and `performance.md` are not bundled in full — load whichever one applies directly (`skills/_shared/competencies/security.md`, `skills/_shared/competencies/operations.md`, `skills/_shared/competencies/performance.md`) only when the specific architecture decision being drafted actually turns on that concern; `security_architecture_review` in the subsequent `design` stage is where security review is mandatory, not here. `team_lead`'s own competency list (`architecture`, `testing`, `documentation`, `delivery_governance`) is covered for `adr_review` by the same bundled `architecture.md` plus the `delivery-governance` meta-skill below — `testing.md` and `documentation.md` are not primary to a decision-approval step and are not bundled here.
+When the specific architecture decision being drafted turns on a security, operations, or performance concern, name the matching reviewer persona (`security-reviewer`, `devops-ops`, `db-administrator`) as a supporting lens in the dispatch prompt rather than loading a separate reference — each persona carries its own domain rules permanently. Mandatory security review still belongs to `security_architecture_review` in the design flow, not here.
 
-### Architecture competency (live)
-
-!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/competencies/architecture.md"`
 
 ## Cross-cutting meta-skill references
 

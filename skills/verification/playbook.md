@@ -14,8 +14,8 @@ tags:
 depends_on:
   - $root/skills/verification/stage.yaml
 related:
-  - $root/skills/_shared/competencies/testing.md
-  - $root/skills/_shared/competencies/security.md
+  - $root/agents/qa-engineer.md
+  - $root/agents/security-reviewer.md
   - $root/skills/governance/quality-gates.md
 last_updated: 2026-07-16
 ---
@@ -65,6 +65,6 @@ Load `verification.stage.yaml`, run the narrowest meaningful tests first, then b
 
 ## Related Documents
 
-- [Testing Competency](../_shared/competencies/testing.md)
-- [Security Competency](../_shared/competencies/security.md)
+- [Qa Engineer Persona](../../agents/qa-engineer.md)
+- [Security Reviewer Persona](../../agents/security-reviewer.md)
 - [Quality Gates](../governance/quality-gates.md)

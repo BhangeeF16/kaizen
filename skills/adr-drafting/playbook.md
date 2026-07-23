@@ -14,7 +14,7 @@ depends_on:
   - $root/skills/adr-drafting/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
-  - $root/skills/_shared/competencies/architecture.md
+  - $root/agents/solution-architect.md
 last_updated: 2026-07-23
 ---
 
@@ -67,5 +67,5 @@ When a process run is active, update the target README's `## Status` block along
 
 - [Planning Playbook](../plan/playbook.md#process-variants)
 - [Design Playbook](../design/playbook.md)
-- [Architecture Competency](../_shared/competencies/architecture.md)
+- [Solution Architect Persona](../../agents/solution-architect.md)
 - [Reasoning Competency](../reasoning/reasoning.md)

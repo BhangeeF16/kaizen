@@ -14,7 +14,7 @@ depends_on:
   - $root/skills/documentation/stage.yaml
 related:
   - $root/skills/documentation-standards/documentation-standard.md
-  - $root/skills/_shared/competencies/documentation.md
+  - $root/agents/documentation-steward.md
 last_updated: 2026-07-16
 ---
 
@@ -63,5 +63,5 @@ Load `documentation.stage.yaml`, update canonical owners first, repair links, up
 ## Related Documents
 
 - [Documentation Standard](../documentation-standards/documentation-standard.md)
-- [Documentation Competency](../_shared/competencies/documentation.md)
+- [Documentation Steward Persona](../../agents/documentation-steward.md)
 - [Repository Manifest](../../repository.manifest.yaml)
