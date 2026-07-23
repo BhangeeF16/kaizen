@@ -23,7 +23,7 @@ Before dispatching anything: resolve exactly one bug artifact this run is about 
 
 ## Dispatch mechanics
 
-Identical to `/develop`: one action at a time from the live-injected sequence (skipping only what an `applicability` line genuinely excuses, every skip recorded at the next checkpoint), each dispatched as one synchronous `Agent`-tool call with the sequence entry's `role` as `subagent_type`, the action's own skill named for the subagent to load, and the Structured action result block required back — a missing or malformed block, or a non-empty `Blocking Questions` list, is handled exactly as `/develop` defines.
+Identical to `/develop`: one action at a time from the live-injected sequence (skipping only what an `applicability` line genuinely excuses, every skip recorded at the next checkpoint), each dispatched as one synchronous `Agent`-tool call with the sequence entry's `role` as `subagent_type` (honoring any `role_note` — `apply_minimal_fix`'s persona follows the demonstrated cause), the action's own skill named for the subagent to load with the action id and target passed as its arguments, the action's contract quoted verbatim from its rulebook entry, and the Structured action result block required back — a missing or malformed block, or a non-empty `Blocking Questions` list, is handled exactly as `/develop` defines.
 
 ## The isolate_root_cause checkpoint — this command's productive core
 

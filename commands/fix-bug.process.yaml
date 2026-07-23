@@ -22,13 +22,14 @@ sequence:
   - checkpoint: isolate_root_cause    # productive - the delivery-lead forms and tests one root-cause
                                       # hypothesis at a time against the evidence, and defines the minimal fix target
   - action: apply_minimal_fix
-    skill: apply-minimal-fix
+    skill: implement-slice
     role: backend-developer
+    role_note: dispatch frontend-developer instead when the isolated cause is client-side — the persona follows the demonstrated cause, not a fixed default
   - action: verify_fix
     skill: verify-fix
     role: qa-engineer
   - action: record_debugging_evidence
-    skill: record-debugging-evidence
+    skill: record-evidence
     role: documentation-steward
   # -- implementation-evidence stretch (the fix was already applied; these produce the
   #    surrounding evidence a fix still owes) --
@@ -46,29 +47,29 @@ sequence:
   - checkpoint: implementation_review
   # -- code-review stretch --
   - action: diff_review
-    skill: diff-review
+    skill: review-diff
     role: code-reviewer
     supporting_roles: [db-administrator]
   - action: security_pattern_review
-    skill: security-pattern-review
+    skill: review-diff
     role: security-reviewer
     applicability: only when the diff contains security-sensitive changes
   - checkpoint: review_disposition
   # -- verification stretch --
   - action: test_evidence_review
-    skill: test-evidence-review
+    skill: review-evidence
     role: qa-engineer
     supporting_roles: [db-administrator]
   - action: security_evidence_review
-    skill: security-evidence-review
+    skill: review-evidence
     role: security-reviewer
     applicability: only when the fix touched a security-sensitive surface
   - action: runtime_evidence_review
-    skill: runtime-evidence-review
+    skill: review-evidence
     role: devops-ops
     applicability: only when runtime_validation ran
   - action: documentation_evidence_review
-    skill: documentation-evidence-review
+    skill: review-evidence
     role: documentation-steward
   - checkpoint: verification_review
   # -- acceptance stretch --
@@ -87,11 +88,11 @@ sequence:
     skill: refresh-generated-context
     role: devops-ops
   - action: record_maintenance_evidence
-    skill: record-maintenance-evidence
+    skill: record-evidence
     role: documentation-steward
   # -- terminal recording and learning --
   - action: record_outcome
-    skill: record-outcome
+    skill: record-evidence
     role: documentation-steward
   - action: process_retrospective
     skill: process-retrospective

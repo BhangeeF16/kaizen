@@ -1,6 +1,6 @@
 ---
 name: documentation-update
-description: "Use when an implementation slice changed behavior and the canonical documentation must catch up before the slice is treated as done: updating the owning docs, updating manifests, and refreshing the search index when meaningful docs changed. This is the documentation_update action of the implementation stretch — one Agent-tool dispatch with subagent_type documentation-steward — distinct from documentation-evidence-review (which later verifies this work) and from the knowledge-maintenance actions (which repair repository-wide drift, not this slice's own docs)."
+description: "Use when an implementation slice changed behavior and the canonical documentation must catch up before the slice is treated as done: updating the owning docs, updating manifests, and refreshing the search index when meaningful docs changed. This is the documentation_update action of the implementation stretch — one Agent-tool dispatch with subagent_type documentation-steward — distinct from the documentation_evidence_review action (review-evidence skill, which later verifies this work) and from the knowledge-maintenance actions (which repair repository-wide drift, not this slice's own docs)."
 ---
 
 # Documentation Update

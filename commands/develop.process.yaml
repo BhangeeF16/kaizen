@@ -63,12 +63,12 @@ sequence:
   - checkpoint: kickoff_readiness     # productive - prerequisites, validation gate, stop conditions, AND the task
                                       # distribution deciding which tracks below run in parallel worktrees
   - action: backend_implementation
-    skill: backend-implementation
+    skill: implement-slice
     role: backend-developer
     supporting_roles: [db-administrator]
     parallel_group: implementation_tracks
   - action: frontend_implementation
-    skill: frontend-implementation
+    skill: implement-slice
     role: frontend-developer
     parallel_group: implementation_tracks
     applicability: only when the slice has frontend work AND an approved frontend execution plan exists
@@ -85,26 +85,26 @@ sequence:
   - checkpoint: implementation_review
   # -- code-review stretch --
   - action: diff_review
-    skill: diff-review
+    skill: review-diff
     role: code-reviewer
     supporting_roles: [db-administrator]
   - action: security_pattern_review
-    skill: security-pattern-review
+    skill: review-diff
     role: security-reviewer
   - checkpoint: review_disposition
   # -- verification stretch --
   - action: test_evidence_review
-    skill: test-evidence-review
+    skill: review-evidence
     role: qa-engineer
     supporting_roles: [db-administrator]
   - action: security_evidence_review
-    skill: security-evidence-review
+    skill: review-evidence
     role: security-reviewer
   - action: runtime_evidence_review
-    skill: runtime-evidence-review
+    skill: review-evidence
     role: devops-ops
   - action: documentation_evidence_review
-    skill: documentation-evidence-review
+    skill: review-evidence
     role: documentation-steward
   - checkpoint: verification_review
   # -- acceptance stretch --
@@ -123,12 +123,12 @@ sequence:
     skill: refresh-generated-context
     role: devops-ops
   - action: record_maintenance_evidence
-    skill: record-maintenance-evidence
+    skill: record-evidence
     role: documentation-steward
   # -- terminal recording and learning (record_outcome deliberately follows knowledge
   #    maintenance, matching the stage rulebook's own routing) --
   - action: record_outcome
-    skill: record-outcome
+    skill: record-evidence
     role: documentation-steward
   - action: process_retrospective
     skill: process-retrospective

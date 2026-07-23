@@ -1,6 +1,6 @@
 ---
 name: verify-fix
-description: "Use when a minimal fix has been applied and the original failure must be proven gone: running the regression validation target and observing it pass where it previously failed. This is the verify_fix action of the debugging stretch — one Agent-tool dispatch with subagent_type qa-engineer — the before/after proof, distinct from test-evidence-review (the later, broader verification pass over the whole change's evidence)."
+description: "Use when a minimal fix has been applied and the original failure must be proven gone: running the regression validation target and observing it pass where it previously failed. This is the verify_fix action of the debugging stretch — one Agent-tool dispatch with subagent_type qa-engineer — the before/after proof, distinct from the test_evidence_review action (review-evidence skill, the later, broader verification pass over the whole change's evidence)."
 ---
 
 # Verify Fix
