@@ -60,10 +60,10 @@ Load `debugging.stage.yaml`, reproduce first, form one hypothesis at a time, tes
 
 ## Related Stage
 
-- [Debugging Stage](../skills/debugging/stage.yaml)
+- [Debugging Stage](../debugging/stage.yaml)
 
 ## Related Documents
 
-- [Testing Competency](../skills/_shared/competencies/testing.md)
-- [Operations Competency](../skills/_shared/competencies/operations.md)
-- [Quality Gates](../skills/governance/quality-gates.md)
+- [Testing Competency](../_shared/competencies/testing.md)
+- [Operations Competency](../_shared/competencies/operations.md)
+- [Quality Gates](../governance/quality-gates.md)

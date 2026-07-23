@@ -273,6 +273,6 @@ for almost everything.
 
 ## Related Documents
 
-- [Agent Operating System](../AGENTS.md)
-- [Implementation Playbook](../skills/implementation/playbook.md)
-- [Documentation Standard](documentation-standard.md)
+- [Agent Operating System](../../AGENTS.md)
+- [Implementation Playbook](../implementation/playbook.md)
+- [Documentation Standard](../documentation-standards/documentation-standard.md)

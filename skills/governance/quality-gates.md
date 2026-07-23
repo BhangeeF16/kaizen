@@ -19,7 +19,7 @@ last_updated: 2026-07-16
 
 A documentation change is acceptable only when active links point to active paths, every Markdown file has valid YAML front matter, manifests point to real paths, canonical owners are not duplicated, and related canonical owners were reviewed for status drift.
 
-After broad changes, run these audits, plus the [Acceptance Playbook](../skills/acceptance/playbook.md):
+After broad changes, run these audits, plus the [Acceptance Playbook](../acceptance/playbook.md):
 
 - **Structure audit**: every active top-level folder is registered in `repository.manifest.yaml`; no orphaned or undocumented folders exist.
 - **Metadata audit**: every active Markdown file has complete, valid YAML front matter with an allowed `type` and `status`.
@@ -69,7 +69,7 @@ If a document is deleted, the implementation plan must record why deletion was s
 
 A process transition is not complete unless the target README's `## Status` block is updated in the same change set as the related documents or evidence.
 
-Where the conductor (`tooling/orchestrate/`) is installed, every condition listed below is mechanically refused by `orchestrate transition` rather than something to check by hand — see [Delivery Governance](../skills/delivery-governance/delivery-governance.md). In a conductor-less environment, verify each by hand.
+Where the conductor (`tooling/orchestrate/`) is installed, every condition listed below is mechanically refused by `orchestrate transition` rather than something to check by hand — see [Delivery Governance](../delivery-governance/delivery-governance.md). In a conductor-less environment, verify each by hand.
 
 A stage transition is invalid when:
 

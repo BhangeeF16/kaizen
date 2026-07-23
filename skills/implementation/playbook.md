@@ -1,4 +1,4 @@
-﻿---
+---
 id: GUIDE-PLAYBOOK-IMPLEMENTATION
 title: "[GUIDE] Implementation Playbook"
 type: GUIDE
@@ -62,9 +62,9 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Stage
 
-- [Implementation Stage](../skills/implementation/stage.yaml)
+- [Implementation Stage](../implementation/stage.yaml)
 
 ## Related Documents
 
-- [Quality Gates](../skills/governance/quality-gates.md)
-- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)
+- [Quality Gates](../governance/quality-gates.md)
+- [Documentation Standard](../documentation-standards/documentation-standard.md)

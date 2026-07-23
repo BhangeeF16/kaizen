@@ -60,11 +60,11 @@ Load `code-review.stage.yaml`. Review the diff against the implementation plan i
 
 ## Related Stage
 
-- [Code Review Stage](../skills/code-review/stage.yaml)
+- [Code Review Stage](../code-review/stage.yaml)
 
 ## Related Documents
 
-- [Backend Competency](../skills/_shared/competencies/backend.md)
-- [Frontend Competency](../skills/_shared/competencies/frontend.md)
-- [Testing Competency](../skills/_shared/competencies/testing.md)
-- [Security Competency](../skills/_shared/competencies/security.md)
+- [Backend Competency](../_shared/competencies/backend.md)
+- [Frontend Competency](../_shared/competencies/frontend.md)
+- [Testing Competency](../_shared/competencies/testing.md)
+- [Security Competency](../_shared/competencies/security.md)

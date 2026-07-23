@@ -51,7 +51,7 @@ last_updated:
 ---
 ```
 
-`depends_on` lists required context. `related` lists useful navigation. Neither field replaces the canonical owner rules in [Knowledge Map](../README.md).
+`depends_on` lists required context. `related` lists useful navigation. Neither field replaces the canonical owner rules in [Knowledge Map](../../README.md).
 
 Machine-readable YAML manifests at the root of `$root/` are not Markdown Knowledge Objects and do not use this front matter envelope.
 
@@ -235,14 +235,14 @@ If a table grows beyond roughly 20 rows, split it by section or keep only stable
 
 ## Canonical Ownership Rules
 
-Every topic has one canonical owner. The Owns/Must-Not-Own table and the knowledge-layer/reference-direction rules are owned by [Documentation Governance](../skills/governance/documentation-governance.md#ownership-boundaries); this document does not restate them.
+Every topic has one canonical owner. The Owns/Must-Not-Own table and the knowledge-layer/reference-direction rules are owned by [Documentation Governance](../governance/documentation-governance.md#ownership-boundaries); this document does not restate them.
 
 Business rules are not engineering constraints. "No MassTransit", "no controllers", and "Kafka commands are non-replayable by default" are engineering constraints, not business rules.
 
 | Rule Type                        | Destination                                                   |
 | -------------------------------- | ------------------------------------------------------------- |
 | Documentation rule               | this document                                                 |
-| Delivery or test acceptance rule | [Documentation Quality Gates](../skills/governance/quality-gates.md) |
+| Delivery or test acceptance rule | [Documentation Quality Gates](../governance/quality-gates.md) |
 
 ## Source-Code Alias Rules
 
@@ -257,7 +257,7 @@ When a command example contains a source alias, the executor must resolve the al
 Good documentation reference:
 
 ```markdown
-Read the [Quality Gates](../skills/governance/quality-gates.md) before marking complete.
+Read the [Quality Gates](../governance/quality-gates.md) before marking complete.
 ```
 
 Good repeated reference:
@@ -313,5 +313,5 @@ Expected:
 ## Related Documents
 
 - [Engineering Standards](README.md)
-- [Documentation Governance](../skills/governance/documentation-governance.md)
-- [Documentation Playbook](../skills/documentation/playbook.md)
+- [Documentation Governance](../governance/documentation-governance.md)
+- [Documentation Playbook](../documentation/playbook.md)
