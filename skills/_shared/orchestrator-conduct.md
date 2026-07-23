@@ -1,6 +1,6 @@
 # Process Orchestrator Conduct (shared)
 
-This file is live-injected by every process-orchestrator command in this plugin (`/develop`, `/fix-bug`, `/discover`, `/document`, `/verify`, `/knowledge-update`, `/architecture-change`, `/incident-response`). It defines the dispatch mechanics, the structured reporting contract, and the advancement rules those eight commands share — written once here so they stay identical by construction rather than by eight separate hand-maintained copies drifting apart. A command's own file states only what's genuinely specific to its process: target resolution, its own stop conditions, its own completion criteria, and any true special-case mechanics (a conditional stage, a step-scoped dispatch, an extra approval gate). Everything else is this file.
+This file is live-injected by every process-orchestrator command in this plugin (`/develop`, `/fix-bug`, `/discover`). It defines the dispatch mechanics, the structured reporting contract, and the advancement rules those commands share — written once here so they stay identical by construction rather than by separate hand-maintained copies drifting apart. A command's own file states only what's genuinely specific to its process: target resolution, its own stop conditions, its own completion criteria, and any true special-case mechanics (a conditional stage, a step-scoped dispatch, an extra approval gate). Everything else is this file.
 
 ## Stage-to-skill mapping
 

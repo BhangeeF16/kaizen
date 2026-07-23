@@ -80,7 +80,7 @@ If the blind `team_lead` score's transition decision genuinely differs from what
     - **Blocking Questions:** []
     - **Last Updated:** 2026-07-14
 
-    `pass`: this `knowledge_update` run is finalized. [optional free prose paragraph explaining the result]
+    `pass`: this `discovery` run is finalized. [optional free prose paragraph explaining the result]
 
 `Blocking Questions` is a YAML-style inline list: `[]` when empty, or `["question text", ...]` when not. After the six bullets, an optional free prose paragraph may explain the current result; when present it is preserved verbatim across writes that don't touch it.
 

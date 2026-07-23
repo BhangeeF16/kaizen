@@ -14,7 +14,6 @@ depends_on:
   - $root/skills/incident/stage.yaml
 related:
   - $root/manifests/process.manifest.yaml
-  - $root/processes/incident.process.yaml
   - $root/skills/debugging/playbook.md
   - $root/skills/reasoning/reasoning.md
 last_updated: 2026-07-19
@@ -24,7 +23,7 @@ last_updated: 2026-07-19
 
 ## Purpose
 
-Use this playbook when the current stage is `incident` (the `incident_response` process, reached through the `report incident` verb). An incident is something observably wrong in a running system that needs an immediate response distinct from an ordinary bug fix — `bug_fix.process.yaml` has no concept of production impact, urgency, or a rollback-first response distinct from a root-cause-first one. This playbook exists to receive that kind of signal, whether it comes from a real running system (once one exists) or, until then, from a clearly-labeled synthetic exercise.
+Use this playbook when the current stage is `incident`. An incident is something observably wrong in a running system that needs an immediate response distinct from an ordinary bug fix — the bug-fix flow has no concept of production impact, urgency, or a rollback-first response distinct from a root-cause-first one. Since the 2026-07-23 command-surface reduction, no command dispatches this stage; it is preserved for when a real production deployment (and a sensing mechanism that can report incidents) exists. This playbook exists to receive that kind of signal, whether it comes from a real running system (once one exists) or, until then, from a clearly-labeled synthetic exercise.
 
 ## The What
 
@@ -72,7 +71,6 @@ Run `knowledge_closure` last. This is the mandatory step the whole process exist
 
 ## Related Documents
 
-- [Incident Response Process](../processes/incident.process.yaml)
 - [Debugging Playbook](../debugging/playbook.md)
 - [Reasoning Competency](../reasoning/reasoning.md)
 - [Documentation Governance](../governance/documentation-governance.md)
