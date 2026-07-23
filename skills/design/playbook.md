@@ -16,8 +16,8 @@ depends_on:
 related:
   - $root/manifests/process.manifest.yaml
   - $root/manifests/execution-role.manifest.yaml
-  - $root/skills/_shared/competencies/architecture.md
-  - $root/skills/_shared/competencies/security.md
+  - $root/agents/solution-architect.md
+  - $root/agents/security-reviewer.md
 last_updated: 2026-07-18
 ---
 
@@ -82,7 +82,7 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Documents
 
-- [Architecture Competency](../_shared/competencies/architecture.md)
-- [Security Competency](../_shared/competencies/security.md)
+- [Solution Architect Persona](../../agents/solution-architect.md)
+- [Security Reviewer Persona](../../agents/security-reviewer.md)
 - [Reasoning Competency](../reasoning/reasoning.md)
 - [Documentation Standard](../documentation-standards/documentation-standard.md)

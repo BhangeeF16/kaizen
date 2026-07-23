@@ -13,9 +13,9 @@ tags:
 depends_on:
   - $root/skills/debugging/stage.yaml
 related:
-  - $root/skills/_shared/competencies/backend.md
-  - $root/skills/_shared/competencies/testing.md
-  - $root/skills/_shared/competencies/operations.md
+  - $root/agents/backend-developer.md
+  - $root/agents/qa-engineer.md
+  - $root/agents/devops-ops.md
 last_updated: 2026-07-16
 ---
 
@@ -64,6 +64,6 @@ Load `debugging.stage.yaml`, reproduce first, form one hypothesis at a time, tes
 
 ## Related Documents
 
-- [Testing Competency](../_shared/competencies/testing.md)
-- [Operations Competency](../_shared/competencies/operations.md)
+- [Qa Engineer Persona](../../agents/qa-engineer.md)
+- [DevOps/Ops Persona](../../agents/devops-ops.md)
 - [Quality Gates](../governance/quality-gates.md)

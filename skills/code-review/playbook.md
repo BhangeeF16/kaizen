@@ -13,10 +13,10 @@ tags:
 depends_on:
   - $root/skills/code-review/stage.yaml
 related:
-  - $root/skills/_shared/competencies/backend.md
-  - $root/skills/_shared/competencies/frontend.md
-  - $root/skills/_shared/competencies/testing.md
-  - $root/skills/_shared/competencies/security.md
+  - $root/agents/backend-developer.md
+  - $root/agents/frontend-developer.md
+  - $root/agents/qa-engineer.md
+  - $root/agents/security-reviewer.md
 last_updated: 2026-07-16
 ---
 
@@ -64,7 +64,7 @@ Load `code-review.stage.yaml`. Review the diff against the implementation plan i
 
 ## Related Documents
 
-- [Backend Competency](../_shared/competencies/backend.md)
-- [Frontend Competency](../_shared/competencies/frontend.md)
-- [Testing Competency](../_shared/competencies/testing.md)
-- [Security Competency](../_shared/competencies/security.md)
+- [Backend Developer Persona](../../agents/backend-developer.md)
+- [Frontend Developer Persona](../../agents/frontend-developer.md)
+- [Qa Engineer Persona](../../agents/qa-engineer.md)
+- [Security Reviewer Persona](../../agents/security-reviewer.md)

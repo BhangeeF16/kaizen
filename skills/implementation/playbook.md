@@ -15,9 +15,9 @@ depends_on:
 related:
   - $root/manifests/process.manifest.yaml
   - $root/manifests/execution-role.manifest.yaml
-  - $root/skills/_shared/competencies/backend.md
-  - $root/skills/_shared/competencies/frontend.md
-  - $root/skills/_shared/competencies/testing.md
+  - $root/agents/backend-developer.md
+  - $root/agents/frontend-developer.md
+  - $root/agents/qa-engineer.md
 last_updated: 2026-07-16
 ---
 
