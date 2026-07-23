@@ -29,14 +29,14 @@ Ask a clarifying question through your environment's clarification mechanism whe
 
 When the conductor (`tooling/orchestrate/`) runs a step via `orchestrate run-step`, this is a mechanical fact rather than a guideline to follow: every node is a fresh, isolated Agent session containing only its assembled mission envelope (role identity, competencies, step contract) — there is no shared context between steps to leak.
 
-In an interactive session without the conductor, apply the same discipline by hand: whenever a different execution role (see [Execution Role Manifest](../manifests/execution-role.manifest.yaml)) is assigned, instantiate a new, isolated sub-agent for that role or step rather than continuing in the same context, and track its progress via tasks in the active implementation plan.
+In an interactive session without the conductor, apply the same discipline by hand: whenever a different execution role (see [Execution Role Manifest](../../manifests/execution-role.manifest.yaml)) is assigned, instantiate a new, isolated sub-agent for that role or step rather than continuing in the same context, and track its progress via tasks in the active implementation plan.
 
 - **Context Isolation:** Sub-agents operate with distinct context windows; spinning up a fresh agent per step prevents state leak and execution errors.
 - **Strict Permissioning:** Enforcing role-based boundaries guarantees that an agent only has the exact permissions mandated by the active step's execution role.
 
 ## Use Scripts Where You Can
 
-For repetitive, deterministic, or automatable work, prefer creating or updating a reusable script under this repository's own `scripts/` folder (see [Scripts](../scripts/README.md)) instead of repeating manual reasoning. Scripts may be written in any language suited to the task (shell, PowerShell, Python, etc.). Examples include but are not limited to: link validation, markdown linting, dead-link detection, and index generation. Always execute the script instead of repeating manual reasoning.
+For repetitive, deterministic, or automatable work, prefer creating or updating a reusable script under this repository's own `scripts/` folder (see [Scripts](../../scripts/README.md)) instead of repeating manual reasoning. Scripts may be written in any language suited to the task (shell, PowerShell, Python, etc.). Examples include but are not limited to: link validation, markdown linting, dead-link detection, and index generation. Always execute the script instead of repeating manual reasoning.
 
 ## Lazy File Reading
 

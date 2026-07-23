@@ -62,12 +62,12 @@ When a process run is active, update the target README's `## Status` block along
 
 ## Related Stage
 
-- [ADR Drafting Stage](../skills/adr-drafting/stage.yaml)
+- [ADR Drafting Stage](../adr-drafting/stage.yaml)
 
 ## Related Documents
 
 - [Architecture Change Process](../processes/architecture-change.process.yaml)
-- [Planning Playbook](planning.md#process-variants)
-- [Design Playbook](design.md)
-- [Architecture Competency](../skills/_shared/competencies/architecture.md)
-- [Reasoning Competency](../skills/reasoning/reasoning.md)
+- [Planning Playbook](../plan/playbook.md#process-variants)
+- [Design Playbook](../design/playbook.md)
+- [Architecture Competency](../_shared/competencies/architecture.md)
+- [Reasoning Competency](../reasoning/reasoning.md)

@@ -60,10 +60,10 @@ Load `knowledge-maintenance.stage.yaml`, scan first, classify findings, update c
 
 ## Related Stage
 
-- [Knowledge Maintenance Stage](../skills/knowledge-maintenance/stage.yaml)
+- [Knowledge Maintenance Stage](../knowledge-maintenance/stage.yaml)
 
 ## Related Documents
 
 - [Repository Manifest](../../repository.manifest.yaml)
-- [Knowledge Map](../README.md)
+- [Knowledge Map](../../README.md)
 - [Vector Index](../../vector/README.md)

@@ -48,8 +48,8 @@ When a process run is active, update the target README's `## Status` block along
 The `planning` stage is shared across processes; which of its steps actually run, and where they lead, depends on which process invoked it:
 
 - **`development` / `discovery`** — run the full step sequence: `gather_requirements` → `planning_security_scope` → `resolve_open_questions` → `promote_to_product_knowledge` → `planning_review`, then continue into `design`, where Solution Architect's `clarify_requirements` and `finalize_promoted_knowledge` steps close out the requirements before `technical_design` starts. `enhance` and `refactor` requests run this exact same sequence (they route to the `development` process) — only the entry framing above differs, not the steps.
-- **`knowledge_update`** — a requirement update with no feature slice, technical design, or implementation attached. Run only `gather_requirements` → `resolve_open_questions` → `promote_to_product_knowledge` from this stage, then only `clarify_requirements` → `finalize_promoted_knowledge` from `design.stage.yaml`. Do not run `planning_security_scope`, `planning_review`, `technical_design`, or anything past it. See [Design Playbook](design.md) for the Solution Architect half of this flow.
-- **`architecture_change`** (reached through the `change architecture` or `migrate` verbs) — run the full `development` step sequence through `planning_review`, but once `planning_review` passes, continue to `adr_drafting.draft_adr` next, not directly to `design.technical_design`. Do not enter `design.clarify_requirements` until `adr_review` has approved the drafted ADR. See [ADR Drafting Playbook](adr-drafting.md).
+- **`knowledge_update`** — a requirement update with no feature slice, technical design, or implementation attached. Run only `gather_requirements` → `resolve_open_questions` → `promote_to_product_knowledge` from this stage, then only `clarify_requirements` → `finalize_promoted_knowledge` from `design.stage.yaml`. Do not run `planning_security_scope`, `planning_review`, `technical_design`, or anything past it. See [Design Playbook](../design/playbook.md) for the Solution Architect half of this flow.
+- **`architecture_change`** (reached through the `change architecture` or `migrate` verbs) — run the full `development` step sequence through `planning_review`, but once `planning_review` passes, continue to `adr_drafting.draft_adr` next, not directly to `design.technical_design`. Do not enter `design.clarify_requirements` until `adr_review` has approved the drafted ADR. See [ADR Drafting Playbook](../adr-drafting/playbook.md).
 
 ### Draft Until Solution Architect Clears It
 
@@ -69,7 +69,7 @@ The `planning` stage is shared across processes; which of its steps actually run
 - Business rules or links to canonical business rules.
 - Acceptance criteria.
 - Open questions.
-- Target README `## Status` block update, including the `Blocking Questions` field (see [Delivery Governance](../skills/delivery-governance/delivery-governance.md)).
+- Target README `## Status` block update, including the `Blocking Questions` field (see [Delivery Governance](../delivery-governance/delivery-governance.md)).
 
 ## Not Todo List
 
@@ -81,11 +81,11 @@ The `planning` stage is shared across processes; which of its steps actually run
 
 ## Related Stage
 
-- [Planning Stage](../skills/plan/stage.yaml)
+- [Planning Stage](../plan/stage.yaml)
 
 ## Related Documents
 
-- [Execution Roles](../manifests/execution-role.manifest.yaml)
-- [Business Analysis Competency](../skills/_shared/competencies/business-analysis.md)
-- [Reasoning Competency](../skills/reasoning/reasoning.md)
-- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)
+- [Execution Roles](../../manifests/execution-role.manifest.yaml)
+- [Business Analysis Competency](../_shared/competencies/business-analysis.md)
+- [Reasoning Competency](../reasoning/reasoning.md)
+- [Documentation Standard](../documentation-standards/documentation-standard.md)

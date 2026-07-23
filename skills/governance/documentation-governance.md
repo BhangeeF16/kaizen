@@ -1,4 +1,4 @@
-﻿---
+---
 id: GUIDE-DOCUMENTATION-GOVERNANCE
 title: "[GUIDE] Documentation Governance"
 type: GUIDE
@@ -41,11 +41,11 @@ Do not copy full evidence into every summary document. Summary documents should 
 
 The target README's `## Status` block must be updated with the same change set as the documents or implementation evidence that caused the transition. Review related canonical owners before marking a stage step complete.
 
-Where the conductor (`tooling/orchestrate/`) is installed and initialized against a target, `process-state.yaml` is the authoritative state record and the README `## Status` block is a generated projection rendered from it — see [Delivery Governance](../skills/delivery-governance/delivery-governance.md). Neither record is hand-edited in that case; both are written together, atomically, by `orchestrate transition`, so the two records cannot disagree. An out-of-band edit to either file is a documentation defect, caught by `orchestrate state check`, not a "stale state" condition to route through the documentation stage.
+Where the conductor (`tooling/orchestrate/`) is installed and initialized against a target, `process-state.yaml` is the authoritative state record and the README `## Status` block is a generated projection rendered from it — see [Delivery Governance](../delivery-governance/delivery-governance.md). Neither record is hand-edited in that case; both are written together, atomically, by `orchestrate transition`, so the two records cannot disagree. An out-of-band edit to either file is a documentation defect, caught by `orchestrate state check`, not a "stale state" condition to route through the documentation stage.
 
 ## Diagram Governance
 
-Mermaid sequence diagram rules are owned by [Documentation Standard](../skills/documentation-standards/documentation-standard.md#mermaid-sequence-diagram-rules). Feature and architecture docs that involve cross-capability workflows, messaging, orchestration, authorization evaluation, external providers, or multi-service state changes must include the required sequence diagram or record why prose is clearer.
+Mermaid sequence diagram rules are owned by [Documentation Standard](../documentation-standards/documentation-standard.md#mermaid-sequence-diagram-rules). Feature and architecture docs that involve cross-capability workflows, messaging, orchestration, authorization evaluation, external providers, or multi-service state changes must include the required sequence diagram or record why prose is clearer.
 
 ## Ownership Boundaries
 
@@ -65,7 +65,7 @@ Update timing:
 
 ## Business Rule And Engineering Rule Split
 
-Documentation rules live in this repository's [Documentation Standard](../skills/documentation-standards/documentation-standard.md). Delivery or test acceptance rules live in this repository's [Documentation Quality Gates](quality-gates.md).
+Documentation rules live in this repository's [Documentation Standard](../documentation-standards/documentation-standard.md). Delivery or test acceptance rules live in this repository's [Documentation Quality Gates](quality-gates.md).
 
 "No MassTransit", "no controllers", and "Kafka commands are non-replayable by default" are engineering constraints, not business rules.
 
@@ -121,7 +121,7 @@ Before accepting documentation work, record:
 - validation commands and results
 - residual risks and open questions
 
-Use [Acceptance Playbook](../skills/acceptance/playbook.md) for the full audit shape.
+Use [Acceptance Playbook](../acceptance/playbook.md) for the full audit shape.
 
 ## Examples
 
@@ -158,5 +158,5 @@ Bad governance behavior:
 
 ## Related Documents
 
-- [Documentation Playbook](../skills/documentation/playbook.md)
-- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)
+- [Documentation Playbook](../documentation/playbook.md)
+- [Documentation Standard](../documentation-standards/documentation-standard.md)

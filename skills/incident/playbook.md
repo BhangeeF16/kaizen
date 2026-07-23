@@ -40,16 +40,16 @@ Load `incident.stage.yaml`. Run `severity_classification` first: state how bad t
 
 Run `immediate_mitigation` next, owned by whichever role fits the affected surface (`devops_ops` for a runtime/infrastructure symptom, `backend_developer` for an application-level one — the stage names `devops_ops` as the default role with `backend_developer` as a supporting role; pick whichever actually owns the affected surface). The output here is explicitly allowed to be temporary or imperfect — a feature flag flipped off, a bad message parked in a dead-letter queue, a rollback of the last deploy. Do not wait for a full root-cause understanding before applying a mitigation that is already known to be safe.
 
-Run `root_cause_analysis` next, again owned by whichever role fits the affected surface. Reuse [Debugging Playbook](debugging.md)'s single-hypothesis discipline exactly — a demonstrated root cause, confirmed by reading the actual code, logs, or data involved, not a plausible-sounding guess. Do not proceed to `knowledge_closure` on a speculative cause.
+Run `root_cause_analysis` next, again owned by whichever role fits the affected surface. Reuse [Debugging Playbook](../debugging/playbook.md)'s single-hypothesis discipline exactly — a demonstrated root cause, confirmed by reading the actual code, logs, or data involved, not a plausible-sounding guess. Do not proceed to `knowledge_closure` on a speculative cause.
 
-Run `knowledge_closure` last. This is the mandatory step the whole process exists to enforce, mirroring the same discipline `skills/governance/documentation-governance.md` already applies to retiring a stale document: nothing closes silently. Apply [Reasoning Competency](../skills/reasoning/reasoning.md)'s "Capturing a Lesson" pattern directly — name the specific guidance that would have prevented this incident, decide which document type it belongs in (business rule, ADR, competency, or playbook), make the edit or record why none is needed, and confirm the edit actually closes the gap. Record the outcome in `knowledge-closure.md`: either a real link to the edit made, or an explicit, substantive justification for why no knowledge change was warranted — never a placeholder, and never silence. `knowledge_closure`'s gate refuses (`on_missing_evidence`, looping back to `knowledge_closure` itself) until `knowledge-closure.md` exists and says something real.
+Run `knowledge_closure` last. This is the mandatory step the whole process exists to enforce, mirroring the same discipline `skills/governance/documentation-governance.md` already applies to retiring a stale document: nothing closes silently. Apply [Reasoning Competency](../reasoning/reasoning.md)'s "Capturing a Lesson" pattern directly — name the specific guidance that would have prevented this incident, decide which document type it belongs in (business rule, ADR, competency, or playbook), make the edit or record why none is needed, and confirm the edit actually closes the gap. Record the outcome in `knowledge-closure.md`: either a real link to the edit made, or an explicit, substantive justification for why no knowledge change was warranted — never a placeholder, and never silence. `knowledge_closure`'s gate refuses (`on_missing_evidence`, looping back to `knowledge_closure` itself) until `knowledge-closure.md` exists and says something real.
 
 ## Inputs
 
 - The incident report or observed symptom (for a synthetic exercise: a clearly-labeled, invented, in-domain scenario, explicitly not a real production event).
 - Whatever runtime evidence exists (once Milestone 5's structured logging exists in production, this includes real log output; until then, whatever was actually observed).
-- [Debugging Playbook](debugging.md) for the root-cause discipline.
-- [Reasoning Competency](../skills/reasoning/reasoning.md) for the knowledge-capture discipline.
+- [Debugging Playbook](../debugging/playbook.md) for the root-cause discipline.
+- [Reasoning Competency](../reasoning/reasoning.md) for the knowledge-capture discipline.
 
 ## Outputs
 
@@ -68,11 +68,11 @@ Run `knowledge_closure` last. This is the mandatory step the whole process exist
 
 ## Related Stage
 
-- [Incident Stage](../skills/incident/stage.yaml)
+- [Incident Stage](../incident/stage.yaml)
 
 ## Related Documents
 
 - [Incident Response Process](../processes/incident.process.yaml)
-- [Debugging Playbook](debugging.md)
-- [Reasoning Competency](../skills/reasoning/reasoning.md)
-- [Documentation Governance](../skills/governance/documentation-governance.md)
+- [Debugging Playbook](../debugging/playbook.md)
+- [Reasoning Competency](../reasoning/reasoning.md)
+- [Documentation Governance](../governance/documentation-governance.md)

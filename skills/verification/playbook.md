@@ -61,10 +61,10 @@ Load `verification.stage.yaml`, run the narrowest meaningful tests first, then b
 
 ## Related Stage
 
-- [Verification Stage](../skills/verification/stage.yaml)
+- [Verification Stage](../verification/stage.yaml)
 
 ## Related Documents
 
-- [Testing Competency](../skills/_shared/competencies/testing.md)
-- [Security Competency](../skills/_shared/competencies/security.md)
-- [Quality Gates](../skills/governance/quality-gates.md)
+- [Testing Competency](../_shared/competencies/testing.md)
+- [Security Competency](../_shared/competencies/security.md)
+- [Quality Gates](../governance/quality-gates.md)

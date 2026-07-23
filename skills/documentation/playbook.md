@@ -30,7 +30,7 @@ Documentation updates canonical knowledge objects, links, metadata, manifests, a
 
 ## The Where
 
-Use the canonical owner rules in [Documentation Standard](../skills/documentation-standards/documentation-standard.md). Do not duplicate the same fact across memory, architecture, and capability docs.
+Use the canonical owner rules in [Documentation Standard](../documentation-standards/documentation-standard.md). Do not duplicate the same fact across memory, architecture, and capability docs.
 
 ## The How
 
@@ -58,10 +58,10 @@ Load `documentation.stage.yaml`, update canonical owners first, repair links, up
 
 ## Related Stage
 
-- [Documentation Stage](../skills/documentation/stage.yaml)
+- [Documentation Stage](../documentation/stage.yaml)
 
 ## Related Documents
 
-- [Documentation Standard](../skills/documentation-standards/documentation-standard.md)
-- [Documentation Competency](../skills/_shared/competencies/documentation.md)
+- [Documentation Standard](../documentation-standards/documentation-standard.md)
+- [Documentation Competency](../_shared/competencies/documentation.md)
 - [Repository Manifest](../../repository.manifest.yaml)

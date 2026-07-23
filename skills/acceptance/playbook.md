@@ -59,10 +59,10 @@ Load `acceptance.stage.yaml`, review evidence, separate facts from assumptions, 
 
 ## Related Stage
 
-- [Acceptance Stage](../skills/acceptance/stage.yaml)
+- [Acceptance Stage](../acceptance/stage.yaml)
 
 ## Related Documents
 
-- [Quality Gates](../skills/governance/quality-gates.md)
-- [AI Contributor Guide](../skills/agent-conduct/ai-contributor-guide.md)
+- [Quality Gates](../governance/quality-gates.md)
+- [AI Contributor Guide](../agent-conduct/ai-contributor-guide.md)
 - [AGENTS](../../AGENTS.md)
