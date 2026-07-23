@@ -24,7 +24,7 @@ After broad changes, run these audits, plus the [Acceptance Playbook](../accepta
 - **Structure audit**: every active top-level folder is registered in `repository.manifest.yaml`; no orphaned or undocumented folders exist.
 - **Metadata audit**: every active Markdown file has complete, valid YAML front matter with an allowed `type` and `status`.
 - **Active old-path search**: grep the full tree for any path that was moved, renamed, or deleted in the change; confirm zero remaining hits outside historical logs such as `CHANGELOG.md`.
-- **Manifest path validation**: every path referenced inside `repository.manifest.yaml`, `ai-orchestration/manifests/process.manifest.yaml`, and `ai-orchestration/manifests/stage.manifest.yaml` resolves to a real file.
+- **Manifest path validation**: every path referenced inside `repository.manifest.yaml` and the command process definitions (`commands/*.process.yaml`) resolves to a real file.
 - **Vector refresh**: refresh the generated local search index after meaningful documentation changes, or explicitly record that it was not run.
 
 Reference catalog changes must also prove that active `references/` folders are intentional. The current active model is HTTP API plus integrations only. Do not recreate active command, query, testing, or placeholder event reference folders without an approved plan and a real consumer.
@@ -69,7 +69,7 @@ If a document is deleted, the implementation plan must record why deletion was s
 
 A process transition is not complete unless the target README's `## Status` block is updated in the same change set as the related documents or evidence.
 
-Where the conductor (`tooling/orchestrate/`) is installed, every condition listed below is mechanically refused by `orchestrate transition` rather than something to check by hand — see [Delivery Governance](../delivery-governance/delivery-governance.md). In a conductor-less environment, verify each by hand.
+Every condition listed below is verified by hand at the relevant checkpoint (the `evidence-verification` skill's mechanical half covers the outputs-exist portion) — see [Delivery Governance](../delivery-governance/delivery-governance.md) for the state contract.
 
 A stage transition is invalid when:
 
@@ -96,5 +96,5 @@ Stop and do not accept the change if:
 - a change recreates a documentation `archive/` directory without an approved plan
 - quick-load files direct agents to removed or stale summary documents as current truth
 - a design with async messaging, orchestration, authorization evaluation, external provider delivery, or multi-service state changes lacks both a Mermaid sequence diagram and a written exception
-- a state record was edited outside `orchestrate transition` (detected by `orchestrate state check`)
+- a state record was updated without the evidence it describes in the same change set (or the reverse)
 - a stage blocker or material unknown is unresolved

@@ -18,13 +18,13 @@ last_updated: 2026-07-16
 
 # AI Contributor Guide
 
-Load context in this order: [AGENTS](../../AGENTS.md), [README](../../README.md), [Repository Manifest](../../repository.manifest.yaml), [Process Manifest](../../manifests/process.manifest.yaml) when a process is requested, [Stage Manifest](../../manifests/stage.manifest.yaml), the active target's README `## Status` block (see [Delivery Governance](../delivery-governance/delivery-governance.md)), the current process definition (`commands/<process>.process.yaml`), the current stage definition (`skills/<stage>/stage.yaml`), [Guides](../../README.md), [Knowledge Map](../../README.md), [Context Map](../../README.md), relevant competency docs, then the relevant capability, feature, decision, business rule, and reference documents.
+Load context in this order: [AGENTS](../../AGENTS.md), [README](../../README.md), [Repository Manifest](../../repository.manifest.yaml), the active target's README `## Status` block (see [Delivery Governance](../delivery-governance/delivery-governance.md)), the current process definition (`commands/<process>.process.yaml`), the current stage rulebook (`skills/<stage>/stage.yaml`), the dispatched persona's own file under `agents/`, then the relevant capability, feature, decision, business rule, and reference documents.
 
-When a stage step names a role, load [Execution Role Manifest](../../manifests/execution-role.manifest.yaml) and the competencies listed for that role. [Role Profiles And Stage Sequencing](../../README.md) explains how to interpret role passes; it is not the machine-readable role registry. Execution roles are not product IAM roles or new canonical owners.
+When a process action names a role, the persona file under `agents/` is that role's complete definition — its ownership boundaries, questions to challenge, review rules, stop conditions, and required evidence. Execution roles are not product IAM roles or new canonical owners.
 
 When stage automation is active, act only on the current stage step. If the step reaches a blocker or material unknown, ask the required user question and stop until answered.
 
-When process automation is active, use [Process Manifest](../../manifests/process.manifest.yaml) and the process definitions (`commands/*.process.yaml`) to resolve the target and selected process before loading stage details.
+When process automation is active, use the command process definitions (`commands/*.process.yaml`) to resolve the target and selected process before loading action details — each command's own description plus explicit invocation is the routing mechanism.
 
 When adding or changing knowledge, search first, update the canonical owner, keep metadata valid, and add related links. If a document is superseded, move unique rationale into the canonical owner or the completed implementation plan retrospective, then delete the stale document when its incoming links are updated.
 

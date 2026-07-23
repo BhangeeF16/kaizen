@@ -13,8 +13,6 @@ tags:
 depends_on:
   - $root/skills/implementation/stage.yaml
 related:
-  - $root/manifests/process.manifest.yaml
-  - $root/manifests/execution-role.manifest.yaml
   - $root/agents/backend-developer.md
   - $root/agents/frontend-developer.md
   - $root/agents/qa-engineer.md

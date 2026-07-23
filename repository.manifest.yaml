@@ -1,27 +1,40 @@
-version: 1
+version: 2
 ai_orchestration:
   index: $root/README.md
-  standards: $root/standards/README.md
-  documentation_standard: $root/standards/documentation-standard.md
-  exec_plans_standard: $root/standards/exec-plans-standard.md
-  playbooks: $root/playbooks/
-  playbooks_index: $root/playbooks/README.md
-  processes: $root/processes/
-  processes_index: $root/processes/README.md
-  stages: $root/stages/
-  stages_index: $root/stages/README.md
-  templates: $root/templates/
-  competencies: $root/competencies/
-  scripts: $root/scripts/
-  scripts_index: $root/scripts/README.md
-  tooling: $root/tooling/
-  tooling_index: $root/tooling/README.md
-manifests:
-  repository: $root/repository.manifest.yaml
-  process: $root/manifests/process.manifest.yaml
-  stage: $root/manifests/stage.manifest.yaml
-  execution_roles: $root/manifests/execution-role.manifest.yaml
+  operating_rules: $root/AGENTS.md
+  changelog: $root/CHANGELOG.md
+plugin:
+  manifest: $root/.claude-plugin/plugin.json
+  commands: $root/commands/
+  process_definitions:
+    development: $root/commands/develop.process.yaml
+    bug_fix: $root/commands/fix-bug.process.yaml
+    discovery: $root/commands/discover.process.yaml
+  skills: $root/skills/
+  agents: $root/agents/
+  hooks: $root/hooks/hooks.json
+  hook_scripts: $root/bin/
+rulebook:
+  # stage.yaml files are the machine-readable gate/routing rulebook the
+  # evidence-verification skill transcribes from; their directories carry no
+  # SKILL.md and are not discovered as skills. playbook.md files alongside them
+  # are inert judgment reference.
+  stages:
+    - $root/skills/plan/stage.yaml
+    - $root/skills/design/stage.yaml
+    - $root/skills/implementation/stage.yaml
+    - $root/skills/code-review/stage.yaml
+    - $root/skills/verification/stage.yaml
+    - $root/skills/acceptance/stage.yaml
+    - $root/skills/knowledge-maintenance/stage.yaml
+    - $root/skills/debugging/stage.yaml
+    - $root/skills/adr-drafting/stage.yaml
+    - $root/skills/documentation/stage.yaml
+    - $root/skills/incident/stage.yaml
 quality_gates:
-  documentation_standard: $root/standards/documentation-standard.md
-  exec_plans_standard: $root/standards/exec-plans-standard.md
-  acceptance_audit: $root/playbooks/acceptance.md
+  documentation_standard: $root/skills/documentation-standards/documentation-standard.md
+  exec_plans_standard: $root/skills/exec-plans-standard/exec-plans-standard.md
+  acceptance_audit: $root/skills/acceptance/playbook.md
+  delivery_state_contract: $root/skills/delivery-governance/delivery-governance.md
+scripts:
+  index: $root/scripts/README.md

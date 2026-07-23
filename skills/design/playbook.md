@@ -14,8 +14,6 @@ tags:
 depends_on:
   - $root/skills/design/stage.yaml
 related:
-  - $root/manifests/process.manifest.yaml
-  - $root/manifests/execution-role.manifest.yaml
   - $root/agents/solution-architect.md
   - $root/agents/security-reviewer.md
 last_updated: 2026-07-18

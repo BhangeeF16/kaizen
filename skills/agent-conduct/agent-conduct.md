@@ -27,9 +27,9 @@ Ask a clarifying question through your environment's clarification mechanism whe
 
 ## Sub-agents Instance Per Role
 
-When the conductor (`tooling/orchestrate/`) runs a step via `orchestrate run-step`, this is a mechanical fact rather than a guideline to follow: every node is a fresh, isolated Agent session containing only its assembled mission envelope (role identity, competencies, step contract) — there is no shared context between steps to leak.
+In the flattened command model, this is close to a mechanical fact: every worker action is a fresh, isolated `Agent` dispatch containing only its composed prompt (the target, the action's own skill, its required inputs) — there is no shared context between actions to leak beyond what the orchestrating delivery-lead deliberately passes.
 
-In an interactive session without the conductor, apply the same discipline by hand: whenever a different execution role (see [Execution Role Manifest](../../manifests/execution-role.manifest.yaml)) is assigned, instantiate a new, isolated sub-agent for that role or step rather than continuing in the same context, and track its progress via tasks in the active implementation plan.
+Outside a command-orchestrated run, apply the same discipline by hand: whenever a different execution role (each defined by its persona file under `agents/`) is assigned, instantiate a new, isolated sub-agent for that role rather than continuing in the same context, and track its progress via tasks in the active implementation plan.
 
 - **Context Isolation:** Sub-agents operate with distinct context windows; spinning up a fresh agent per step prevents state leak and execution errors.
 - **Strict Permissioning:** Enforcing role-based boundaries guarantees that an agent only has the exact permissions mandated by the active step's execution role.
@@ -56,4 +56,4 @@ Limit terminal output verbosity (errors-only builds, limited log or history outp
 
 ## Durable State Pointers
 
-Where the conductor is installed, state records are conductor-written (the README `## Status` block and `process-state.yaml`, kept in agreement by `orchestrate transition`) and every transition is recorded in the journal — do not re-paste either record's content in conversational output; point to the target path or the journal instead. The same rule applies more generally: do not re-summarize or re-paste large plans or content in conversational output; point to the generated artifact or file instead.
+State records and the per-run journal already record what happened — do not re-paste their content in conversational output; point to the target path or the journal instead. The same rule applies more generally: do not re-summarize or re-paste large plans or content in conversational output; point to the generated artifact or file instead.

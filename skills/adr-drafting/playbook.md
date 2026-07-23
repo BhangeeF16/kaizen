@@ -13,7 +13,6 @@ tags:
 depends_on:
   - $root/skills/adr-drafting/stage.yaml
 related:
-  - $root/manifests/process.manifest.yaml
   - $root/agents/solution-architect.md
 last_updated: 2026-07-23
 ---

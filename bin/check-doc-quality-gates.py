@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: mechanically enforce the checkable subset of
-`governance/quality-gates.md`'s "Documentation Quality Gates" section and
-"Stop Conditions" list that `bin/gate-orchestrate-transition.py` does not
-already cover.
+"""PreToolUse hook: mechanically enforce the checkable subset of the
+documentation quality gates ("Documentation Quality Gates" and the
+mechanical part of "Stop Conditions" in `skills/governance/quality-gates.md`).
 
 Why this exists (2026-07-20, Milestone 2 of the
 `2026-07-20-plugin-full-content-migration.md` ExecPlan, added as an
-in-flight scope addition to that milestone): `gate-orchestrate-transition.py`
-already mechanically enforces `quality-gates.md`'s "Stage State Gates" list
-by calling `gates.py`'s real `evaluate()` on every `orchestrate transition`
-call. It does not touch the separate "Documentation Quality Gates" section
-or the rest of "Stop Conditions" -- the metadata audit (every active
+in-flight scope addition to that milestone; the companion
+`gate-orchestrate-transition.py` hook that then covered the stage-state
+gates was retired 2026-07-23 along with the conductor CLI it guarded --
+checkpoint-level completeness is now covered by `check-develop-run.py` and
+the evidence-verification skill). This hook owns the documentation side:
+the metadata audit (every active
 Markdown file has valid YAML front matter with an allowed `type`/`status`),
 the manifest path validation audit (every path referenced inside a
 `*.manifest.yaml` file resolves to a real file), and the active old-path
