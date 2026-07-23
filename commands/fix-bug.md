@@ -1,53 +1,57 @@
 ---
-description: Reproduce or inspect a defect, isolate root cause, fix, verify, and record the knowledge update, as sequenced Agent-tool stage dispatches. Not for a brand-new feature (use /develop) or a single-stage request ("just debug this" — invoke ai-orchestration:debugging directly).
+description: Reproduce or inspect a defect, isolate its demonstrated root cause, apply and verify the minimal fix, review, accept, and record what was learned — as individually dispatched worker actions orchestrated in-session by the delivery-lead persona. Not for a brand-new feature (use /develop) or a single-action request ("just reproduce this" — invoke that action's own skill directly).
 argument-hint: [bug description or target]
 ---
 
 # Fix Bug
 
-The Bug Fix process reproduces or inspects a real failure, isolates and fixes its root cause, verifies the fix, accepts it, and records the knowledge update — never jumping straight to a code change on a guessed cause.
+The Bug Fix process runs one defect through reproduce → isolate → minimal fix → verify → review → accept → learn, as a flat sequence of worker-action dispatches under a single orchestrating voice: this session, wearing the delivery-lead persona injected below. It never jumps to a code change on a guessed cause — the root cause is isolated at an in-session checkpoint, one tested hypothesis at a time, before any fix is dispatched.
 
-The exact stage sequence, entry point, completion criteria, and stop conditions are read live from `commands/fix-bug.process.yaml` every time this command runs. Dispatch mechanics, the structured reporting contract, and advancement rules are shared across every process-orchestrator command in this plugin — defined once in `skills/_shared/orchestrator-conduct.md`, injected below. Follow both exactly, not this framing paragraph.
+The exact action sequence, checkpoint positions, completion criteria, and stop conditions are read live from `commands/fix-bug.process.yaml`. The orchestrating persona is read live from `agents/delivery-lead.md`. This command's dispatch mechanics, Structured action result contract, journal duty, and checkpoint handling are identical to `/develop`'s — defined in that command's own text and in the `ai-orchestration:evidence-verification` skill loaded at every checkpoint — and are not restated here beyond what is bug-specific. Follow the injected content exactly, not this framing paragraph.
 
 ## Process definition (live)
 
 !`cat "${CLAUDE_PLUGIN_ROOT}/commands/fix-bug.process.yaml"`
 
-## Orchestrator conduct (shared, live)
+## Delivery-lead persona (live) — this session's own conduct for the whole run
 
-!`cat "${CLAUDE_PLUGIN_ROOT}/skills/_shared/orchestrator-conduct.md"`
-
-## What this command does not replace
-
-This command does not consult `manifests/process.manifest.yaml` at runtime — this command's own `description` above plus explicit `/fix-bug` invocation is the routing mechanism.
+!`cat "${CLAUDE_PLUGIN_ROOT}/agents/delivery-lead.md"`
 
 ## Resolving the target
 
-Before dispatching anything: resolve exactly one bug artifact this run is about. This process's own first stop condition is *bug artifact does not resolve to a canonical source* — if the request names no specific failure, or could plausibly mean more than one, stop and ask rather than guessing. Load **`ai-orchestration:delivery-governance`** and read the target's current state. Resume at the correct stage if state already exists; otherwise start at this process's own `entry` (stage `debugging`, step `reproduce_failure`).
+Before dispatching anything: resolve exactly one bug artifact this run is about — a specific observed failure with a canonical source. If the request names no specific failure, or could plausibly mean more than one, stop and ask. Load **`ai-orchestration:delivery-governance`** and read the target's current state; resume at the recorded position if state exists, otherwise begin at `reproduce_failure`. Then open this run's journal under this workspace's run-log directory (`.agent/runs/`), appended live per the persona's Run Journal duty.
+
+## Dispatch mechanics
+
+Identical to `/develop`: one action at a time from the live-injected sequence (skipping only what an `applicability` line genuinely excuses, every skip recorded at the next checkpoint), each dispatched as one synchronous `Agent`-tool call with the sequence entry's `role` as `subagent_type`, the action's own skill named for the subagent to load, and the Structured action result block required back — a missing or malformed block, or a non-empty `Blocking Questions` list, is handled exactly as `/develop` defines.
+
+## The isolate_root_cause checkpoint — this command's productive core
+
+After `reproduce_failure` reports, load **`ai-orchestration:evidence-verification`** and perform `isolate_root_cause` in-session: read the failure evidence, form **one hypothesis at a time**, test it against the evidence, and only when the cause is demonstrated — not merely plausible — define the minimal fix target. A cause that cannot be demonstrated from the evidence is a stop condition (*root cause is speculative*), not a license to dispatch a plausible fix. The hypothesis and fix target are carried verbatim in `apply_minimal_fix`'s dispatch prompt.
 
 ## Stop conditions, applied concretely
 
 - *Bug artifact does not resolve to a canonical source* — checked once, before the first dispatch.
-- *Failure cannot be reproduced or inspected* — if `debugging`'s own report cannot demonstrate the failure at all, stop rather than let `implementation` guess at a fix for something never actually observed.
-- *Root cause is speculative* — a `debugging` report whose root cause is an untested hypothesis, not a demonstrated one, does not clear this process's own bar even if the stage itself self-reports `pass`.
-- *Fix changes scope beyond the defect* — if `implementation`'s or `code_review`'s report shows changes unrelated to the actual defect, stop and ask whether that expanded scope is genuinely intended.
-
-**Blind Re-Score applies after every one of this process's 6 stages, not selectively.** Confirmed directly: `skills/debugging/stage.yaml`, `implementation/stage.yaml`, `code-review/stage.yaml`, `verification/stage.yaml`, `acceptance/stage.yaml`, and `knowledge-maintenance/stage.yaml` all define `gate_defaults: { minimum_score: 80, preferred_score: 90 }` — check each stage's `Blind Re-Score` field per the shared practice above before accepting `pass`/`pass_with_risks`.
+- *Failure cannot be reproduced or inspected* — if `reproduce_failure` cannot demonstrate the failure at all, stop; nothing downstream may guess at a fix for something never observed.
+- *Root cause is speculative* — enforced at the `isolate_root_cause` checkpoint, above.
+- *Fix changes scope beyond the defect* — if `apply_minimal_fix`'s or `diff_review`'s report shows changes unrelated to the actual defect, stop and ask whether the expanded scope is genuinely intended.
 
 ## Completion
 
-Do not report the run `completed` until `knowledge_maintenance` reports `pass`/`pass_with_risks` and this process's own `completion.requires` is satisfied item by item: reproduction or inspected-failure evidence recorded, fix evidence recorded, regression validation recorded, and acceptance result recorded. Produce a final summary: every stage's result and evidence, every residual risk still open, explicit completion status.
+Do not report the run `completed` until the live-injected `completion.requires` is satisfied item by item — reproduction evidence, demonstrated root cause, scope-limited fix evidence, the original failure observed passing, the recorded outcome with the status record updated in the same change set, the retrospective's proposals decided by the human, and the run journal genuinely existing. Then produce the final summary: every action's result and evidence, every checkpoint decision, residual risks, the retrospective's proposals and decisions, and the explicit completion status.
 
 ## Meta-skill references
 
-- **`ai-orchestration:reasoning`** — for judging whether a self-reported root cause is actually demonstrated versus merely plausible, and the self-critique pass before declaring the run complete.
-- **`ai-orchestration:delivery-governance`** — for the state contract and the Blind Re-Score practice.
+- **`ai-orchestration:evidence-verification`** — loaded at every checkpoint; owns the gate procedure, the debugging routing row, and the isolate_root_cause contract.
+- **`ai-orchestration:delivery-governance`** — the state contract read at target resolution and updated at every transition.
+- **`ai-orchestration:reasoning`** — for judging demonstrated versus merely plausible, and the self-critique pass before declaring the run complete.
 
 ## Instructions
 
-1. Resolve the bug target and its current recorded state before dispatching anything.
-2. Dispatch each stage in the live-injected sequence per the shared Dispatch mechanics above, requiring the Structured stage result block back.
-3. Apply the shared Deciding whether to advance rules, including the Blind Re-Score check, after every dispatch.
-4. Stop immediately on `blocked` or `failure` — surface exactly what is blocking; do not dispatch the next stage "just to see."
-5. Once `knowledge_maintenance` passes, verify `completion.requires` item by item before reporting the run `completed`.
-6. If you are re-reading this command after `commands/fix-bug.process.yaml` changed, trust what you just read above over memory of a previous run.
+1. Resolve the bug target, read its recorded state, and open the run journal before dispatching anything.
+2. Dispatch `reproduce_failure`; then perform `isolate_root_cause` in-session per the checkpoint section above.
+3. Dispatch each remaining action in the live-injected sequence; at each checkpoint, load `ai-orchestration:evidence-verification` in-session and journal the decision.
+4. Enforce the four stop conditions above as hard rules — especially the speculative-root-cause bar and the defect-scope boundary.
+5. After `record_maintenance_evidence`, dispatch `record_outcome`, then `process_retrospective`; put the retrospective's proposals to the human and record each decision.
+6. Verify `completion.requires` item by item before reporting the run `completed`.
+7. If you are re-reading this command after `commands/fix-bug.process.yaml` or `agents/delivery-lead.md` changed, trust what you just read above over memory of a previous run.

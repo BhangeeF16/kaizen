@@ -20,9 +20,13 @@ Ask the human only when part 2 is genuinely ambiguous after reading the artifact
 
 Every stage in this rulebook gates at minimum score 80, preferred 90, with a blocking unknown always routed as a required question to the human (`continue_without_answer: false`). A result at or above minimum but below preferred advances as pass_with_risks with the risks named.
 
-## The eight checkpoints of /develop, and what each produces
+## The checkpoints, and what each produces
 
-These were formerly dispatched team-lead steps; the delivery-lead now performs them in-session. Two are productive (they create artifacts, then verify); six are verifying only.
+These were formerly dispatched team-lead steps; the delivery-lead now performs them in-session. `/develop` has eight (two productive); `/fix-bug` has five — `isolate_root_cause` (productive, below) plus `implementation_review`, `review_disposition`, `verification_review`, and `final_decision` reused from the shared table. Three are productive (they create artifacts, then verify); the rest are verifying only.
+
+| Checkpoint (fix-bug only) | Inputs read | The delivery-lead produces |
+| --- | --- | --- |
+| isolate_root_cause (after reproduce_failure) — **productive** | failure evidence | root-cause hypothesis (one hypothesis at a time, tested against the evidence — a demonstrated cause, never a speculative one) and the minimal fix target |
 
 | Checkpoint (position) | Inputs read | The delivery-lead produces |
 | --- | --- | --- |
@@ -37,7 +41,7 @@ These were formerly dispatched team-lead steps; the delivery-lead now performs t
 
 ## Routing table (transcribed live from each stage.yaml's transition_defaults — re-verify against those files if they have changed)
 
-A destination naming a worker action means re-dispatch that action; a destination naming a former team-lead step means return to that checkpoint position and re-run this check there after the rework. A destination in the `documentation` or `debugging` stage routes to that stage's own skill (both still exist on disk) dispatched to its named role.
+A destination naming a worker action means re-dispatch that action; a destination naming a former team-lead step means return to that checkpoint position and re-run this check there after the rework. `debugging/reproduce_failure` and `debugging/isolate_root_cause` resolve to the `reproduce-failure` action skill and the `isolate_root_cause` checkpoint. A docs-drift destination (`documentation/canonicalize_documents` in the old rulebook) resolves to dispatching the `documentation-update` action skill, which carries the same harvested canonicalization discipline.
 
 | Stage | on_pass → | on_score_below_minimum → | on_failure → | on_missing_evidence → | on_security_gap → |
 | --- | --- | --- | --- | --- | --- |
@@ -46,6 +50,7 @@ A destination naming a worker action means re-dispatch that action; a destinatio
 | implementation | verification/test_evidence_review | design/delivery_slice | debugging/reproduce_failure | implementation/implementation_review | implementation/security_review |
 | code_review | verification/test_evidence_review | implementation/implementation_review | **implementation/implementation_review** | code_review/diff_review | code_review/security_pattern_review |
 | verification | acceptance/acceptance_audit | implementation/implementation_review | debugging/reproduce_failure | verification/test_evidence_review | verification/security_evidence_review |
+| debugging | verification/test_evidence_review | debugging/isolate_root_cause | debugging/reproduce_failure | debugging/reproduce_failure | verification/security_evidence_review |
 | acceptance | knowledge_maintenance/detect_drift | verification/verification_review | debugging/reproduce_failure | verification/test_evidence_review | verification/security_evidence_review |
 | knowledge_maintenance | acceptance/record_outcome | knowledge_maintenance/detect_drift | debugging/reproduce_failure | knowledge_maintenance/record_maintenance_evidence | verification/security_evidence_review |
 

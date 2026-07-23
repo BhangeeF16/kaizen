@@ -1,28 +1,114 @@
 id: bug_fix
-version: 1
+version: 2
+model: flattened_actions
 applies_to:
   - bug
   - feature
-purpose: Reproduce, isolate, fix, verify, accept, and document a defect.
+purpose: Reproduce, isolate, fix, verify, review, accept, and document a defect as individually dispatched worker actions under one in-session delivery-lead orchestrator — and learn from the run.
 entry:
-  stage: debugging
-  step: reproduce_failure
-stages:
-  - id: debugging
-  - id: implementation
-  - id: code_review
-  - id: verification
-  - id: acceptance
-  - id: knowledge_maintenance
+  action: reproduce_failure
+orchestrator:
+  persona: agents/delivery-lead.md
+  checkpoint_skill: evidence-verification
+  checkpoint_gate:
+    minimum_score: 80
+    preferred_score: 90
+    blocking_unknown_action: ask_user_required_question
+sequence:
+  # -- debugging stretch --
+  - action: reproduce_failure
+    skill: reproduce-failure
+    role: qa-engineer
+  - checkpoint: isolate_root_cause    # productive - the delivery-lead forms and tests one root-cause
+                                      # hypothesis at a time against the evidence, and defines the minimal fix target
+  - action: apply_minimal_fix
+    skill: apply-minimal-fix
+    role: backend-developer
+  - action: verify_fix
+    skill: verify-fix
+    role: qa-engineer
+  - action: record_debugging_evidence
+    skill: record-debugging-evidence
+    role: documentation-steward
+  # -- implementation-evidence stretch (the fix was already applied; these produce the
+  #    surrounding evidence a fix still owes) --
+  - action: security_review
+    skill: security-review
+    role: security-reviewer
+    applicability: only when the fix touched an auth, tenant, permission, or secret-handling surface
+  - action: runtime_validation
+    skill: runtime-validation
+    role: devops-ops
+    applicability: only when the fix touched runtime, container, compose, broker, or startup behavior
+  - action: documentation_update
+    skill: documentation-update
+    role: documentation-steward
+  - checkpoint: implementation_review
+  # -- code-review stretch --
+  - action: diff_review
+    skill: diff-review
+    role: code-reviewer
+    supporting_roles: [db-administrator]
+  - action: security_pattern_review
+    skill: security-pattern-review
+    role: security-reviewer
+    applicability: only when the diff contains security-sensitive changes
+  - checkpoint: review_disposition
+  # -- verification stretch --
+  - action: test_evidence_review
+    skill: test-evidence-review
+    role: qa-engineer
+    supporting_roles: [db-administrator]
+  - action: security_evidence_review
+    skill: security-evidence-review
+    role: security-reviewer
+    applicability: only when the fix touched a security-sensitive surface
+  - action: runtime_evidence_review
+    skill: runtime-evidence-review
+    role: devops-ops
+    applicability: only when runtime_validation ran
+  - action: documentation_evidence_review
+    skill: documentation-evidence-review
+    role: documentation-steward
+  - checkpoint: verification_review
+  # -- acceptance stretch --
+  - action: acceptance_audit
+    skill: acceptance-audit
+    role: qa-engineer
+  - checkpoint: final_decision
+  # -- knowledge-maintenance stretch --
+  - action: detect_drift
+    skill: detect-drift
+    role: documentation-steward
+  - action: repair_manifest_and_links
+    skill: repair-manifest-and-links
+    role: documentation-steward
+  - action: refresh_generated_context
+    skill: refresh-generated-context
+    role: devops-ops
+  - action: record_maintenance_evidence
+    skill: record-maintenance-evidence
+    role: documentation-steward
+  # -- terminal recording and learning --
+  - action: record_outcome
+    skill: record-outcome
+    role: documentation-steward
+  - action: process_retrospective
+    skill: process-retrospective
+    role: process-retrospective
 completion:
   status: completed
   requires:
-    - reproduction or inspected failure evidence recorded
-    - fix evidence recorded
-    - regression validation recorded
-    - acceptance result recorded
+    - reproduction or inspected-failure evidence recorded
+    - demonstrated root cause recorded (a tested hypothesis, never a speculative one)
+    - fix evidence recorded, limited to the defect's scope
+    - regression validation recorded (the original failure observed passing)
+    - acceptance result recorded (record_outcome) and the target's status record updated in the same change set
+    - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
+    - run journal exists for this run under the workspace run-log directory
 stop_conditions:
   - bug artifact does not resolve to a canonical source
   - failure cannot be reproduced or inspected
   - root cause is speculative
   - fix changes scope beyond the defect
+  - material unknown remains unanswered

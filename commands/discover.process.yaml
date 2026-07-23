@@ -1,23 +1,93 @@
 id: discovery
-version: 1
+version: 2
+model: flattened_actions
 applies_to:
   - feature
   - documentation_area
-purpose: Gather or refine requirements and design without entering implementation.
+purpose: Gather or refine requirements — and optionally a technical design — without entering implementation, as individually dispatched worker actions under one in-session delivery-lead orchestrator.
 entry:
-  stage: planning
-  step: gather_requirements
-stages:
-  - id: planning
-  - id: design
+  action: gather_requirements
+orchestrator:
+  persona: agents/delivery-lead.md
+  checkpoint_skill: evidence-verification
+  checkpoint_gate:
+    minimum_score: 80
+    preferred_score: 90
+    blocking_unknown_action: ask_user_required_question
+sequence:
+  # -- planning stretch (identical to /develop's prefix) --
+  - action: gather_requirements
+    skill: gather-requirements
+    role: business-analyst
+  - action: planning_security_scope
+    skill: planning-security-scope
+    role: security-reviewer
+  - action: resolve_open_questions
+    skill: resolve-open-questions
+    role: business-analyst
+    applicability: only when open/blocking questions exist; skipping is recorded at the next checkpoint
+  - action: promote_to_product_knowledge
+    skill: promote-to-product-knowledge
+    role: business-analyst
+    supporting_roles: [documentation-steward]
+  - checkpoint: planning_review       # ALSO the design-in-scope decision - see design_scope below
+  # -- conditional design stretch (runs only when planning_review's recorded scope decision says so) --
+  - action: clarify_requirements
+    skill: clarify-requirements
+    role: solution-architect
+    applicability: design-in-scope runs only
+  - action: finalize_promoted_knowledge
+    skill: finalize-promoted-knowledge
+    role: solution-architect
+    supporting_roles: [business-analyst, documentation-steward]
+    applicability: design-in-scope runs only
+  - action: visual_design
+    skill: visual-design
+    role: ui-ux-developer
+    applicability: design-in-scope AND UI-bearing targets only; ends at a mandatory manual-approval hold
+  - action: detailed_prototypes
+    skill: detailed-prototypes
+    role: ui-ux-developer
+    applicability: design-in-scope AND UI-bearing targets only; requires the recorded manual approval from visual_design
+  - action: technical_design
+    skill: technical-design
+    role: solution-architect
+    supporting_roles: [db-administrator]
+    applicability: design-in-scope runs only
+    stop_condition: a system-wide decision halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file
+  - action: security_architecture_review
+    skill: security-architecture-review
+    role: security-reviewer
+    applicability: design-in-scope runs only
+  - action: testability_review
+    skill: testability-review
+    role: qa-engineer
+    applicability: design-in-scope runs only
+  - checkpoint: design_review
+    applicability: design-in-scope runs only; no delivery_slice checkpoint here - implementation is deliberately out of this process's scope
+design_scope: >
+  This process's central departure from /develop: design is conditional, not mandatory. At
+  planning_review, the delivery-lead explicitly decides - and records in the journal and the
+  running summary - whether the request actually calls for a design pass, or whether requirements
+  alone answer what was asked. When genuinely unsure, this is exactly the judgment call the
+  reasoning skill's materiality discipline exists for; never silently default to either always
+  running or always skipping design. A design-out-of-scope run completes after planning_review.
+continuation: >
+  On completion, offer the human the natural next step: if this discovery's findings warrant
+  building, /develop <target> resumes from the recorded state without repeating the planning
+  stretch. Offer - never auto-start - the continuation.
 completion:
   status: completed
   requires:
     - planning evidence recorded
-    - design evidence recorded when design was in scope
-    - open questions recorded
+    - design evidence recorded, when design was in scope
+    - open questions recorded, explicitly, even if the list is empty
+    - the design-in-scope decision recorded, whichever way it went
+    - run journal exists for this run under the workspace run-log directory
 stop_conditions:
   - target does not resolve uniquely
   - business outcome is unclear
   - target ownership is unclear
   - user approval is required for scope decomposition
+  - material unknown remains unanswered
+  - required manual approval is missing
