@@ -1,6 +1,6 @@
-﻿---
+---
 id: GUIDE-AGENTS
-title: "[GUIDE] AI Orchestration Agent Operating System"
+title: "[GUIDE] Kaizen Agent Operating System"
 type: GUIDE
 status: Approved
 owner: FlockFlow
@@ -9,112 +9,89 @@ tags:
   - documentation
   - governance
 depends_on:
-  - repository.manifest.yaml
-  - manifests/process.manifest.yaml
-  - manifests/stage.manifest.yaml
   - README.md
 related:
   - README.md
-  - scripts/README.md
-last_updated: 2026-07-15
+  - CHANGELOG.md
+last_updated: 2026-07-24
 ---
 
-# AI Orchestration Agent Operating System
+# Kaizen Agent Operating System
 
-This file governs work inside current directory. It answers how an agent or engineer should operate inside the Engineering Knowledge Base. It does not replace capability docs, feature plans, decisions, or backend engineering rules.
+This file governs work inside this repository — `kaizen`, a self-contained Claude Code plugin that runs FlockFlow's SDLC. It answers how an agent or engineer should operate here. It does not replace product knowledge, feature plans, decisions, or backend engineering rules, all of which live in their own repositories, external to this plugin.
 
-> This repository may be one component composed by an external orchestrator on the maintainer's machine. Treat this document as complete and sufficient on its own.
+> This plugin is installed independently of any specific product's workspace and may be composed alongside other, unrelated repositories on the installing machine. Nothing in this document or this plugin's own files assumes a sibling directory, a specific host workspace layout, or any file outside this plugin's own boundary. Treat this document as complete and sufficient on its own.
 
 ## Core Operating Principle
 
 Prioritize correctness, evidence, and repository truth over agreement. Challenge assumptions, separate facts from inferences, and ask only when local context cannot resolve a material decision safely.
 
+## The Model
+
+Three commands run every delivery process, each as a flat sequence of individually dispatched worker actions under one in-session orchestrator:
+
+- `/develop` — one feature target through the full SDLC (29 actions, 8 checkpoints).
+- `/fix-bug` — one defect through reproduce → isolate → minimal fix → verify → review → accept → learn.
+- `/discover` — requirements (and optionally design) without implementation, ending with a `/develop` continuation offer.
+
+Each command live-injects its own `commands/<name>.process.yaml` (the flat action sequence) and `agents/delivery-lead.md` (the orchestrating persona the session itself wears — never dispatched). Worker actions dispatch as one `Agent`-tool call each, with the action's own skill (`skills/<action-id>/SKILL.md`) and the step's named persona as `subagent_type`. At every checkpoint the session loads the `evidence-verification` skill and gates in-session — a mechanical outputs-exist check, then a factual read against acceptance criteria, routed per that checkpoint's own `routing` entry in the currently-injected process definition. Human-in-the-loop is engaged at mandatory approval holds (visual design), at materially ambiguous checkpoint reads, and for every blocking question — relayed verbatim, never answered on the requester's behalf. Every run appends a journal under the workspace run-log directory (`.agent/runs/`), and ends (for `/develop` and `/fix-bug`) with the propose-only `process_retrospective` action reading that journal and proposing process improvements the human explicitly approves or rejects.
+
 ## Startup Algorithm
 
 1. Read this file first.
-2. Read [README](README.md) for the human navigation map.
-3. Read [Repository Manifest](repository.manifest.yaml) for the machine-readable location registry.
-4. If the user asks to develop, fix, discover, document, verify, continue, or otherwise run work against a target, read [Process Manifest](manifests/process.manifest.yaml) as the execution entrypoint.
-5. Resolve the target type and target path from the process manifest rules.
-6. Read the target's own `README.md` `## Status` block before choosing the next stage — see [Delivery Governance](.claude/skills/delivery-governance/SKILL.md).
-7. Read [Stage Manifest](manifests/stage.manifest.yaml) as the stage registry and artifact contract.
-8. If the task belongs to a feature folder, read that feature's README `## Status` block when present.
-9. Load the current stage YAML from [Stage Definitions](stages/README.md).
-10. Resolve the current step, execution role, gate, transitions, and required evidence.
-11. Load [Execution Role Manifest](manifests/execution-role.manifest.yaml) and then the competencies for the current role.
-12. Read [Context Map](README.md) to confirm canonical owners.
-13. Load the relevant capability, feature, architecture, decision, business rule, and reference documents.
-14. Use vector search only after loading canonical handwritten context.
+2. Read [README](README.md) for a friendly introduction and command usage examples.
+3. For delivery work, invoke the matching command (`/develop`, `/fix-bug`, `/discover`) — each resolves its target and reads its recorded state per the `delivery-governance` skill before dispatching anything.
+4. For a single action outside a run, invoke that action's own skill directly with the persona that owns it.
+5. Use the local search index (a deploying project's own `.agent/.vector/`, via `bin/search-vector-db.py`) only after loading canonical context.
+
+## Directory Index
+
+- [commands/](commands/) — the three process orchestrators and their flat process definitions: `develop.md`/`develop.process.yaml`, `fix-bug.md`/`fix-bug.process.yaml`, `discover.md`/`discover.process.yaml`.
+- [agents/](agents/) — the 13 persona files: 11 dispatchable worker personas (business-analyst, solution-architect, ui-ux-developer, backend-developer, frontend-developer, db-administrator, code-reviewer, security-reviewer, qa-engineer, devops-ops, documentation-steward), the propose-only `debrief`, and `delivery-lead` — worn by the orchestrating session itself, never dispatched. Each persona carries its own domain lens: questions to challenge, review rules, stop conditions, required evidence.
+- [skills/](skills/) — two kinds of content:
+  - **Action skills** (one directory per worker verb, e.g. `gather-requirements/`, `implement-slice/`, `reproduce-failure/`) — each defines one dispatchable unit of work: its rules, result contract, and (for merged verbs) an `arguments:`-parameterized body where the action id (and, for `write-document`, a doctype/mode pair) selects the contract. Five are merged verbs serving multiple actions: `implement-slice` (backend/frontend implementation, minimal fixes), `review-diff` (correctness and security-pattern passes), `review-evidence` (the four verification judgments), `record-evidence` (the three durable-recording actions), `write-document` (drafting an ADR, filing a promoted requirement row, updating docs after a slice).
+  - **Meta-skills** — `evidence-verification` (the delivery-lead's in-session checkpoint procedure — reads routing directly off the currently-injected process definition, carries no copy of its own), `delivery-governance` (the state contract), `parallel-tracks` (worktree-parallel dispatch), `reasoning`, `governance`, `agent-conduct`, `documentation-standards`, `exec-plans-standard`, `init-workspace`.
+- [templates/](templates/README.md) — the 17 approved-doctype skeletons `write-document` fills (ADR, feature, business rule, capability, user flow, and so on).
+- [hooks/](hooks/hooks.json) — mechanical guardrails: knowledge-search steering, push authorization, worktree checkout guard, documentation quality gates, session-start nudge. All product-agnostic: no hook hardcodes a specific product's folder names, repository name, or path — see each script's own docstring for what, if anything, it reads from a deploying project's own `.agent/workspace.map.yaml`.
+- [bin/](bin/README.md) — bundled executables: vector index build/search, reference finding, bulk content removal, the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
+- [CHANGELOG](CHANGELOG.md) — the history of every significant change to this plugin.
+
+## Lifecycle Statuses
+
+Allowed statuses for Markdown Knowledge Objects: Idea, Discovery, Requirements, Design, Approved, Implementation, Completed, Deprecated, Archived — enforced mechanically by the documentation quality-gates hook. Delivery-run state is a separate thing, governed by the `delivery-governance` skill's state contract.
 
 ## Knowledge Loading Rules
 
-Search before creating new files. Preserve canonical owners and update links when moving knowledge. Retired documents are deleted only after unique knowledge is moved into the correct canonical owner. Every Markdown document must follow the metadata, taxonomy, naming, Markdown, table, cross-reference, and canonical ownership rules in [Documentation Standard](standards/documentation-standard.md).
+Search before creating new files. Preserve canonical owners and update links when moving knowledge. Retired documents are deleted only after unique knowledge is moved into the correct canonical owner. Every Markdown Knowledge Object must follow [Documentation Standard](skills/documentation-standards/documentation-standard.md) — mechanically checked by the `check-doc-quality-gates.py` hook.
 
 ## Retired Concepts
 
-A concept is not retired until every reference to it is removed — in manifests, process/stage files, competency docs, skills, and prose — in the same change that removes its backing files or folders. Do not leave a manifest, process definition, or document describing a retired concept as still usable. Use [Scripts](scripts/README.md)'s `find-references.ps1` to locate every reference to the retired concept, deleted file, or hardcoded sibling-repo name, `remove-matching-content.ps1` to bulk-remove a repeated retired pattern (line, section, table row, or YAML key) in one pass, and `find-references.ps1` again afterward to confirm none remain before calling the retirement complete.
-
-When two documents disagree, prefer the canonical owner recorded in [Repository Manifest](repository.manifest.yaml). Decisions explain why choices were made. Architecture explains current system shape. Feature docs explain delivery scope. Capability docs explain bounded-context knowledge. Former summary-style documents are not canonical owners.
-
-References are curated stable contracts, not exhaustive source mirrors. Active references currently cover HTTP API and third-party/provider integration readiness only. Internal commands, queries, events, tests, and broker behavior stay canonical in source, architecture, capability, feature, smoke-script, and competency documents unless an approved plan promotes them to an external integration contract.
-
-## Stage And Competency Resolution
-
-Use [Stage Manifest](manifests/stage.manifest.yaml) to identify the required stage YAML. Use [Execution Role Manifest](manifests/execution-role.manifest.yaml) to resolve execution roles into competencies, owned outputs, stop conditions, and required evidence. Competency docs are guidance for the kind of thinking required; they are not personas and they do not override canonical product or architecture decisions.
-
-Stage YAML under [Stage Definitions](stages/README.md) is canonical for orchestration steps, gates, and transitions. Playbooks remain supporting guidance for judgment, examples, and review prompts. Do not create a top-level `stages/` or `workflows/` folder.
+A concept is not retired until every reference to it is removed — in commands, skills, personas, and prose — in the same change that removes its backing files. Use `bin/find-references.py` to locate every reference before and after a retirement, and `bin/remove-matching-content.py` for bulk removal of a repeated retired pattern.
 
 ## Orchestration Rules
 
-Use [Process Manifest](manifests/process.manifest.yaml) to select processes and resolve feature, bug, or documentation targets. Use [Stage Manifest](manifests/stage.manifest.yaml) and [Stage](stages/README.md) (`stages/*.stage.yaml`) only after the process and target are known.
-
-Use the target's own README.md `## Status` block as current stage/step/role memory, per [Delivery Governance](.claude/skills/delivery-governance/SKILL.md). If a `process-state.yaml` or `stage-state.yaml` file is present, treat it only as supplementary — the README `## Status` block is authoritative, and a disagreement between them means the state is stale and the work routes to the documentation stage before advancing.
-
-Use the target's README `## Status` block as the current-state memory for active feature work. Do not rely on chat history when it exists.
-
-A stage transition is not complete unless the target README's `## Status` block is updated in the same change set as the related docs or implementation evidence.
-
-If a stage step reaches `on_blocked` or `on_material_unknown`, ask one focused required question and stop. Do not continue without the answer.
-
-Use only declared stage IDs, step IDs, role IDs, and transition actions. Do not invent prose next steps.
-
-Security-sensitive planning, design, implementation, verification, or acceptance steps must record security evidence before scoring above 80.
-
-For contributor conduct rules (clarification behavior, sub-agent instantiation per role, script-first automation, file-reading and search discipline, terse CLI output, and durable state pointers), see [Agent Conduct](governance/agent-conduct.md).
+The state contract — the README `## Status` block, the `.delivery-status.yaml` sidecar for `product-knowledge/capabilities/` targets, and the same-change-set rule — is owned by the `delivery-governance` skill. Use only declared action ids, checkpoint ids, and persona names from the process definitions; do not invent prose next steps. If an action or checkpoint reaches a blocked or material-unknown route, ask one focused required question and stop — do not continue without the answer. Security-sensitive actions must record security evidence before a checkpoint treats them as passing. Checkpoint gates and routing live directly on each checkpoint's own entry in that command's `commands/*.process.yaml` — there is no separate rulebook file; change routing there, and it takes effect the next time that file is injected.
 
 ## Repository Structure Rules
 
-Do not create top-level templates/ or knowledge-map/ folders. Repository-level templates, maps, standards, playbooks, and governance documents live under `$root/`.
-
-Only [Repository Manifest](repository.manifest.yaml) is a top-level machine-readable manifest; it is the entrypoint registry and stays at the repository root alongside [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md). [Process Manifest](manifests/process.manifest.yaml), [Stage Manifest](manifests/stage.manifest.yaml), and [Execution Role Manifest](manifests/execution-role.manifest.yaml) live under [Manifests](manifests/README.md). Competency documents live under [Competencies](competencies/README.md).
+Plugin content lives in `commands/`, `skills/`, `agents/`, `hooks/`, `bin/`, and `templates/`. Do not recreate the retired `manifests/`, `processes/`, `stages/`, `competencies/`, or `tooling/` directories — their surviving content lives in the command process definitions and the persona files. `templates/` is not retired — it holds the per-doctype skeletons `write-document` fills.
 
 ## Portable Links And Paths
 
-Documentation must not depend on one developer's local filesystem. Use Markdown links for prose references to documentation, reference-style links for repeated references, and anchor links for stable sections. Plain paths are allowed only in command examples and validation scans. Do not add Windows drive-root paths, user-profile paths, or Unix home paths anywhere under `$root/`, including generated indexes. Do not add active links to missing `archive/` documentation paths.
+Documentation must not depend on one developer's local filesystem. Use Markdown links for prose references, reference-style links for repeated references, and anchor links for stable sections. Plain paths are allowed only in command examples and validation scans. Do not add Windows drive-root paths, user-profile paths, or Unix home paths anywhere in tracked content.
 
 ## Critical Reasoning Policy
 
-For every proposed change, identify assumptions, counterpoints, failure modes, and validation evidence. If a request is weak, contradictory, or risky, state that plainly and constructively before implementing it.
-
-Separate:
+For every proposed change, identify assumptions, counterpoints, failure modes, and validation evidence. If a request is weak, contradictory, or risky, state that plainly and constructively before implementing it. Separate:
 
 - Facts: directly observed from files, commands, tests, or user decisions.
 - Inferences: conclusions drawn from facts that could be wrong.
 - Recommendations: proposed actions with tradeoffs.
 
-## Mandatory Acceptance Playbook
+## Mandatory Acceptance Audit
 
-Before accepting documentation or implementation work as complete, include or perform the acceptance audit defined in [Acceptance Playbook](playbooks/acceptance.md):
-
-- Assumptions
-- Missing dependencies
-- Edge cases
-- Alternative designs
-- Risks
-- Validation checklist
-- Confidence assessment
-- Outstanding questions
+Before accepting documentation or implementation work as complete, perform the acceptance audit the [Acceptance Audit skill](skills/acceptance-audit/SKILL.md) formalizes as a dispatched action: assumptions, missing dependencies, edge cases, alternative designs, risks, validation checklist, confidence assessment, outstanding questions.
 
 ## Completion Checklist
 
-A documentation change is not complete until relevant maps, manifests, metadata, cross-references, and vector indexes are refreshed or explicitly reported as not run. Do not claim the knowledge base is accurate without fresh validation evidence.
+A change is not complete until relevant manifests, metadata, cross-references, and generated indexes are refreshed or explicitly reported as not run, and — for a command-orchestrated run — the process definition's own `completion.requires` is satisfied item by item, mechanically checkable via `bin/check-develop-run.py`. Do not claim the knowledge base is accurate without fresh validation evidence.

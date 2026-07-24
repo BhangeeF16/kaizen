@@ -1,0 +1,277 @@
+id: bug_fix
+version: 3
+model: flattened_actions
+applies_to:
+  - bug
+  - feature
+purpose: Reproduce, isolate, fix, verify, review, accept, and document a defect as individually dispatched worker actions under one in-session delivery-lead orchestrator — and learn from the run.
+entry:
+  action: reproduce_failure
+orchestrator:
+  persona: agents/delivery-lead.md
+  checkpoint_skill: evidence-verification
+  checkpoint_gate:
+    minimum_score: 80
+    preferred_score: 90
+    blocking_unknown_action: ask_user_required_question
+sequence:
+  # -- debugging stretch --
+  - action: reproduce_failure
+    skill: reproduce-failure
+    role: qa-engineer
+    required_inputs:
+      - failing command output
+    required_outputs:
+      - reproduced failure or inspected failure evidence
+  - checkpoint: isolate_root_cause    # productive - the delivery-lead forms and tests one root-cause
+                                      # hypothesis at a time against the evidence, and defines the minimal fix target
+    required_inputs:
+      - failure evidence
+    required_outputs:
+      - root-cause hypothesis
+      - minimal fix target
+    routing:
+      on_pass: apply_minimal_fix
+      on_pass_with_risks: apply_minimal_fix
+      on_score_below_minimum: isolate_root_cause
+      on_failure: reproduce_failure
+      on_missing_evidence: reproduce_failure
+      on_security_gap: security_evidence_review
+  - action: apply_minimal_fix
+    skill: implement-slice
+    role: backend-developer
+    role_note: dispatch frontend-developer instead when the isolated cause is client-side — the persona follows the demonstrated cause, not a fixed default
+    required_inputs:
+      - root-cause hypothesis
+    required_outputs:
+      - minimal fix
+      - regression validation target
+  - action: verify_fix
+    skill: verify-fix
+    role: qa-engineer
+    required_inputs:
+      - minimal fix
+    required_outputs:
+      - passing regression validation
+  - action: record_debugging_evidence
+    skill: record-evidence
+    role: documentation-steward
+    required_inputs:
+      - fix validation evidence
+    required_outputs:
+      - updated plan or verification evidence
+  # -- implementation-evidence stretch (the fix was already applied; these produce the
+  #    surrounding evidence a fix still owes) --
+  - action: security_review
+    skill: security-review
+    role: security-reviewer
+    applicability: only when the fix touched an auth, tenant, permission, or secret-handling surface
+    required_inputs:
+      - changed files or documentation
+    required_outputs:
+      - applicable OWASP/OpenSSF/SBOM/security evidence
+      - security residual risk statement
+  - action: runtime_validation
+    skill: runtime-validation
+    role: devops-ops
+    applicability: only when the fix touched runtime, container, compose, broker, or startup behavior
+    required_inputs:
+      - runtime or compose changes
+    required_outputs:
+      - runtime validation evidence
+      - operational risk notes
+  - action: documentation_update
+    skill: write-document
+    dispatch_args: {mode: update, doctype: existing-doc-in-scope}
+    role: documentation-steward
+    required_inputs:
+      - changed behavior
+    required_outputs:
+      - updated docs
+      - updated manifests
+      - vector refresh when needed
+  - checkpoint: implementation_review
+    required_inputs:
+      - implementation evidence
+    required_outputs:
+      - go to verification decision
+      - residual risks
+    routing:
+      on_pass: diff_review
+      on_pass_with_risks: diff_review
+      on_score_below_minimum: apply_minimal_fix   # no design/delivery_slice concept in this process — redefine the unit of work instead
+      on_failure: reproduce_failure
+      on_missing_evidence: implementation_review
+      on_security_gap: security_review
+  # -- code-review stretch --
+  - action: diff_review
+    skill: review-diff
+    role: code-reviewer
+    supporting_roles: [db-administrator]
+    required_inputs:
+      - implementation diff
+      - implementation-plan.md
+    required_outputs:
+      - correctness findings or explicit no-findings
+      - simplification/reuse/efficiency notes
+  - action: security_pattern_review
+    skill: review-diff
+    role: security-reviewer
+    applicability: only when the diff contains security-sensitive changes
+    required_inputs:
+      - security-sensitive changes
+    required_outputs:
+      - security-sensitive findings or explicit no-findings
+  - checkpoint: review_disposition
+    required_inputs:
+      - code review findings
+    required_outputs:
+      - code review score
+      - transition decision
+      - confirmation findings were addressed or explicitly deferred with an owner
+    routing:
+      on_pass: test_evidence_review
+      on_pass_with_risks: test_evidence_review
+      on_score_below_minimum: implementation_review
+      on_failure: implementation_review   # deliberate asymmetry: a failed review means rework, not a defect to reproduce
+      on_missing_evidence: diff_review
+      on_security_gap: security_pattern_review
+  # -- verification stretch --
+  - action: test_evidence_review
+    skill: review-evidence
+    role: qa-engineer
+    supporting_roles: [db-administrator]
+    required_inputs:
+      - implementation evidence
+    required_outputs:
+      - test results
+      - edge cases
+      - failure-path evidence
+  - action: security_evidence_review
+    skill: review-evidence
+    role: security-reviewer
+    applicability: only when the fix touched a security-sensitive surface
+    required_inputs:
+      - security-sensitive changes
+    required_outputs:
+      - authorization or tenant validation evidence
+      - residual security risks
+  - action: runtime_evidence_review
+    skill: review-evidence
+    role: devops-ops
+    applicability: only when runtime_validation ran
+    required_inputs:
+      - runtime validation output
+    required_outputs:
+      - compose or operational evidence
+      - runtime blockers
+  - action: documentation_evidence_review
+    skill: review-evidence
+    role: documentation-steward
+    required_inputs:
+      - changed docs
+    required_outputs:
+      - metadata validation
+      - link validation
+      - vector evidence
+  - checkpoint: verification_review
+    required_inputs:
+      - verification evidence
+    required_outputs:
+      - verification score
+      - transition decision
+    routing:
+      on_pass: acceptance_audit
+      on_pass_with_risks: acceptance_audit
+      on_score_below_minimum: implementation_review
+      on_failure: reproduce_failure
+      on_missing_evidence: test_evidence_review
+      on_security_gap: security_evidence_review
+  # -- acceptance stretch --
+  - action: acceptance_audit
+    skill: acceptance-audit
+    role: qa-engineer
+    required_inputs:
+      - verification evidence
+      - changed files
+      - validation output
+    required_outputs:
+      - assumptions
+      - edge cases
+      - validation checklist
+      - residual risks
+  - checkpoint: final_decision
+    required_inputs:
+      - acceptance audit
+    required_outputs:
+      - accepted, blocked, or returned decision
+      - outstanding questions
+    routing:
+      on_pass: detect_drift
+      on_pass_with_risks: detect_drift
+      on_score_below_minimum: verification_review
+      on_failure: reproduce_failure
+      on_missing_evidence: test_evidence_review
+      on_security_gap: security_evidence_review
+  # -- knowledge-maintenance stretch --
+  - action: detect_drift
+    skill: detect-drift
+    role: documentation-steward
+    required_inputs:
+      - manifests
+      - maps
+      - changed docs
+    required_outputs:
+      - drift report
+      - canonical fact sync check
+  - action: repair_manifest_and_links
+    skill: repair-manifest-and-links
+    role: documentation-steward
+    required_inputs:
+      - drift report
+    required_outputs:
+      - updated manifests
+      - repaired links
+  - action: refresh_generated_context
+    skill: refresh-generated-context
+    role: devops-ops
+    required_inputs:
+      - changed knowledge base
+    required_outputs:
+      - generated index validation
+      - vector refresh output
+  - action: record_maintenance_evidence
+    skill: record-evidence
+    role: documentation-steward
+    required_inputs:
+      - maintenance validation output
+    required_outputs:
+      - evidence in active plan or audit
+  # -- terminal recording and learning --
+  - action: record_outcome
+    skill: record-evidence
+    role: documentation-steward
+    required_inputs:
+      - final decision
+    required_outputs:
+      - updated feature status
+      - evidence links
+  - action: process_retrospective
+    skill: debrief
+    role: debrief
+completion:
+  status: completed
+  requires:
+    - reproduction or inspected-failure evidence recorded
+    - demonstrated root cause recorded (a tested hypothesis, never a speculative one)
+    - fix evidence recorded, limited to the defect's scope
+    - regression validation recorded (the original failure observed passing)
+    - acceptance result recorded (record_outcome) and the target's status record updated in the same change set
+    - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
+    - run journal exists for this run under the workspace run-log directory
+stop_conditions:
+  - bug artifact does not resolve to a canonical source
+  - failure cannot be reproduced or inspected
+  - root cause is speculative
+  - fix changes scope beyond the defect
+  - material unknown remains unanswered

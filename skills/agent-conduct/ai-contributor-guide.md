@@ -1,0 +1,33 @@
+---
+id: GUIDE-AI-CONTRIBUTOR
+title: "[GUIDE] AI Contributor Guide"
+type: GUIDE
+status: Approved
+owner: Documentation Steward
+priority: Medium
+tags:
+  - documentation
+  - governance
+  - ai
+depends_on:
+  - README.md
+related:
+  - AGENTS.md
+last_updated: 2026-07-16
+---
+
+# AI Contributor Guide
+
+Load context in this order: [AGENTS](../../AGENTS.md), [README](../../README.md), the active target's README `## Status` block (see [Delivery Governance](../delivery-governance/delivery-governance.md)), the current process definition (`commands/<process>.process.yaml` — the current action or checkpoint's own entry there is now the complete contract, nothing else to open), the dispatched persona's own file under `agents/`, then the relevant capability, feature, decision, business rule, and reference documents.
+
+When a process action names a role, the persona file under `agents/` is that role's complete definition — its ownership boundaries, questions to challenge, review rules, stop conditions, and required evidence. Execution roles are not product IAM roles or new canonical owners.
+
+When stage automation is active, act only on the current stage step. If the step reaches a blocker or material unknown, ask the required user question and stop until answered.
+
+When process automation is active, use the command process definitions (`commands/*.process.yaml`) to resolve the target and selected process before loading action details — each command's own description plus explicit invocation is the routing mechanism.
+
+When adding or changing knowledge, search first, update the canonical owner, keep metadata valid, and add related links. If a document is superseded, move unique rationale into the canonical owner or the completed implementation plan retrospective, then delete the stale document when its incoming links are updated.
+
+Before accepting work, perform the [Acceptance Playbook](../acceptance/playbook.md) and separate facts, inferences, and recommendations.
+
+When creating or reviewing feature, architecture, integration, auth, messaging, or orchestration docs, apply the [Mermaid Sequence Diagram Rules](../documentation-standards/documentation-standard.md#mermaid-sequence-diagram-rules). If the design includes async messaging, orchestration, authorization evaluation, or external provider delivery, include a sequence diagram or record why prose is clearer.
