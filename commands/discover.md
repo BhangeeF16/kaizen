@@ -19,11 +19,11 @@ The exact action sequence, the conditional-design rule, completion criteria, and
 
 ## Resolving the target
 
-Before dispatching anything: resolve exactly one target (this process's own stop conditions include *target does not resolve uniquely*, *business outcome is unclear*, and *target ownership is unclear* — any one is a reason to stop and ask, not guess). Load **`ai-orchestration:delivery-governance`** and read the target's current state; then open this run's journal under this workspace's run-log directory (`.agent/runs/`).
+Before dispatching anything: resolve exactly one target (this process's own stop conditions include *target does not resolve uniquely*, *business outcome is unclear*, and *target ownership is unclear* — any one is a reason to stop and ask, not guess). Load **`kaizen:delivery-governance`** and read the target's current state; then open this run's journal under this workspace's run-log directory (`.agent/runs/`).
 
 ## The design-in-scope decision — this command's central departure
 
-At the `planning_review` checkpoint, decide explicitly (and record, in the journal and the running summary) whether the request actually calls for a design pass, or whether requirements alone answer what was asked. The live-injected `design_scope` note governs this decision; when genuinely unsure, apply the `ai-orchestration:reasoning` materiality discipline rather than silently defaulting either way. Every dispatch in a discovery run additionally tells the subagent this is a discovery-only run — the dispatched action must not assume implementation follows immediately.
+At the `planning_review` checkpoint, decide explicitly (and record, in the journal and the running summary) whether the request actually calls for a design pass, or whether requirements alone answer what was asked. The live-injected `design_scope` note governs this decision; when genuinely unsure, apply the `kaizen:reasoning` materiality discipline rather than silently defaulting either way. Every dispatch in a discovery run additionally tells the subagent this is a discovery-only run — the dispatched action must not assume implementation follows immediately.
 
 ## Completion, and the continuation offer
 
@@ -31,9 +31,9 @@ Do not report the run `completed` until the live-injected `completion.requires` 
 
 ## Meta-skill references
 
-- **`ai-orchestration:evidence-verification`** — loaded at the checkpoints; owns the gate procedure and routing.
-- **`ai-orchestration:delivery-governance`** — the state contract read at target resolution and updated at every transition.
-- **`ai-orchestration:reasoning`** — for the design-in-scope judgment call and the self-critique pass before declaring the run complete.
+- **`kaizen:evidence-verification`** — loaded at the checkpoints; owns the gate procedure and routing.
+- **`kaizen:delivery-governance`** — the state contract read at target resolution and updated at every transition.
+- **`kaizen:reasoning`** — for the design-in-scope judgment call and the self-critique pass before declaring the run complete.
 
 ## Instructions
 

@@ -17,6 +17,11 @@ last_updated: 2026-07-16
 
 # Knowledge Base Changelog
 
+## 2026-07-24 (rename)
+
+- Type: Process
+- Summary: Renamed the plugin from `ai-orchestration` to `kaizen` (`.claude-plugin/plugin.json`'s `name` field, ~22 hardcoded `ai-orchestration:<skill>` invocation prefixes across `commands/develop.md`/`discover.md`/`fix-bug.md`, and the `AGENTS.md`/`README.md` titles and opening framing). The directory on disk stays named `ai-orchestration/` for now — the maintainer is doing the GitHub-side repository rename and the move out of the FlockFlow workspace (so the intelligence layer becomes an independently installed plugin, no longer a sibling directory) separately. `AGENTS.md`/`README.md` reworded to be usable with zero assumption of a sibling workspace: no hub, no fixed relative path to any other repository. `scripts/` (the pre-port PowerShell originals) and the session's own `.agent/exec-plans/` working notes were removed by the maintainer directly; `check-adr-status.ps1`, the one script never ported to `bin/`, is gone without a Python replacement — git history preserves it if it's ever needed again.
+
 ## 2026-07-24
 
 - Type: Process

@@ -1,6 +1,6 @@
 ---
 id: GUIDE-README
-title: "[GUIDE] Plugin Index & Orchestration Manual"
+title: "[GUIDE] Kaizen Plugin Index & Orchestration Manual"
 type: GUIDE
 status: Approved
 owner: FlockFlow
@@ -16,11 +16,11 @@ related:
 last_updated: 2026-07-24
 ---
 
-# Plugin Index & Orchestration Manual
+# Kaizen Plugin Index & Orchestration Manual
 
-This repository is a self-contained Claude Code plugin: the intelligence layer that governs how FlockFlow's software factory (Claude Code itself) plans, designs, implements, reviews, verifies, accepts, and learns. [AGENTS](AGENTS.md) states the operating rules; this file is the map.
+This repository is `kaizen`, a self-contained Claude Code plugin: the intelligence layer that governs how a software factory (Claude Code itself) plans, designs, implements, reviews, verifies, accepts, and learns. Its commands, skills, and personas describe generic SDLC roles and procedures, not any one product's business logic — it is installed as a plugin, standalone, and does not assume a sibling directory or a specific host workspace layout. [AGENTS](AGENTS.md) states the operating rules; this file is the map.
 
-> This repository may be one component composed by an external orchestrator on the maintainer's machine. Treat this document as complete and sufficient on its own.
+> This plugin is installed independently of any specific product's workspace. Treat this document as complete and sufficient on its own.
 
 ## 1. Directory Index
 

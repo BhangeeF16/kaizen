@@ -1,5 +1,5 @@
 {
-  "name": "ai-orchestration",
+  "name": "kaizen",
   "description": "Portable AI-agent SDLC skills, agents, and hooks: teaches a coding agent how to plan, design, implement, verify, and accept work with evidence-backed gates, independent of any specific product.",
   "version": "0.1.0",
   "author": { "name": "FlockFlow" }

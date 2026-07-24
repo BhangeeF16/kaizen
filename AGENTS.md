@@ -17,11 +17,11 @@ related:
 last_updated: 2026-07-23
 ---
 
-# AI Orchestration Agent Operating System
+# Kaizen Agent Operating System
 
-This file governs work inside this repository — a self-contained Claude Code plugin that runs FlockFlow's SDLC. It answers how an agent or engineer should operate here. It does not replace product knowledge, feature plans, decisions, or backend engineering rules, all of which live in their own repositories.
+This file governs work inside this repository — `kaizen`, a self-contained Claude Code plugin that runs FlockFlow's SDLC. It answers how an agent or engineer should operate here. It does not replace product knowledge, feature plans, decisions, or backend engineering rules, all of which live in their own repositories, external to this plugin.
 
-> This repository may be one component composed by an external orchestrator on the maintainer's machine. Treat this document as complete and sufficient on its own.
+> This plugin is installed independently of any specific product's workspace and may be composed alongside other, unrelated repositories on the installing machine. Nothing in this document or this plugin's own files assumes a sibling directory, a specific host workspace layout, or any file outside this plugin's own boundary. Treat this document as complete and sufficient on its own.
 
 ## Core Operating Principle
 

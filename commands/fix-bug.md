@@ -7,7 +7,7 @@ argument-hint: [bug description or target]
 
 The Bug Fix process runs one defect through reproduce → isolate → minimal fix → verify → review → accept → learn, as a flat sequence of worker-action dispatches under a single orchestrating voice: this session, wearing the delivery-lead persona injected below. It never jumps to a code change on a guessed cause — the root cause is isolated at an in-session checkpoint, one tested hypothesis at a time, before any fix is dispatched.
 
-The exact action sequence, checkpoint positions, completion criteria, and stop conditions are read live from `commands/fix-bug.process.yaml`. The orchestrating persona is read live from `agents/delivery-lead.md`. This command's dispatch mechanics, Structured action result contract, journal duty, and checkpoint handling are identical to `/develop`'s — defined in that command's own text and in the `ai-orchestration:evidence-verification` skill loaded at every checkpoint — and are not restated here beyond what is bug-specific. Follow the injected content exactly, not this framing paragraph.
+The exact action sequence, checkpoint positions, completion criteria, and stop conditions are read live from `commands/fix-bug.process.yaml`. The orchestrating persona is read live from `agents/delivery-lead.md`. This command's dispatch mechanics, Structured action result contract, journal duty, and checkpoint handling are identical to `/develop`'s — defined in that command's own text and in the `kaizen:evidence-verification` skill loaded at every checkpoint — and are not restated here beyond what is bug-specific. Follow the injected content exactly, not this framing paragraph.
 
 ## Process definition (live)
 
@@ -19,7 +19,7 @@ The exact action sequence, checkpoint positions, completion criteria, and stop c
 
 ## Resolving the target
 
-Before dispatching anything: resolve exactly one bug artifact this run is about — a specific observed failure with a canonical source. If the request names no specific failure, or could plausibly mean more than one, stop and ask. Load **`ai-orchestration:delivery-governance`** and read the target's current state; resume at the recorded position if state exists, otherwise begin at `reproduce_failure`. Then open this run's journal under this workspace's run-log directory (`.agent/runs/`), appended live per the persona's Run Journal duty.
+Before dispatching anything: resolve exactly one bug artifact this run is about — a specific observed failure with a canonical source. If the request names no specific failure, or could plausibly mean more than one, stop and ask. Load **`kaizen:delivery-governance`** and read the target's current state; resume at the recorded position if state exists, otherwise begin at `reproduce_failure`. Then open this run's journal under this workspace's run-log directory (`.agent/runs/`), appended live per the persona's Run Journal duty.
 
 ## Dispatch mechanics
 
@@ -27,7 +27,7 @@ Identical to `/develop`: one action at a time from the live-injected sequence (s
 
 ## The isolate_root_cause checkpoint — this command's productive core
 
-After `reproduce_failure` reports, load **`ai-orchestration:evidence-verification`** and perform `isolate_root_cause` in-session: read the failure evidence, form **one hypothesis at a time**, test it against the evidence, and only when the cause is demonstrated — not merely plausible — define the minimal fix target. A cause that cannot be demonstrated from the evidence is a stop condition (*root cause is speculative*), not a license to dispatch a plausible fix. The hypothesis and fix target are carried verbatim in `apply_minimal_fix`'s dispatch prompt.
+After `reproduce_failure` reports, load **`kaizen:evidence-verification`** and perform `isolate_root_cause` in-session: read the failure evidence, form **one hypothesis at a time**, test it against the evidence, and only when the cause is demonstrated — not merely plausible — define the minimal fix target. A cause that cannot be demonstrated from the evidence is a stop condition (*root cause is speculative*), not a license to dispatch a plausible fix. The hypothesis and fix target are carried verbatim in `apply_minimal_fix`'s dispatch prompt.
 
 ## Stop conditions, applied concretely
 
@@ -42,15 +42,15 @@ Do not report the run `completed` until the live-injected `completion.requires` 
 
 ## Meta-skill references
 
-- **`ai-orchestration:evidence-verification`** — loaded at every checkpoint; owns the gate procedure, the debugging routing row, and the isolate_root_cause contract.
-- **`ai-orchestration:delivery-governance`** — the state contract read at target resolution and updated at every transition.
-- **`ai-orchestration:reasoning`** — for judging demonstrated versus merely plausible, and the self-critique pass before declaring the run complete.
+- **`kaizen:evidence-verification`** — loaded at every checkpoint; owns the gate procedure, the debugging routing row, and the isolate_root_cause contract.
+- **`kaizen:delivery-governance`** — the state contract read at target resolution and updated at every transition.
+- **`kaizen:reasoning`** — for judging demonstrated versus merely plausible, and the self-critique pass before declaring the run complete.
 
 ## Instructions
 
 1. Resolve the bug target, read its recorded state, and open the run journal before dispatching anything.
 2. Dispatch `reproduce_failure`; then perform `isolate_root_cause` in-session per the checkpoint section above.
-3. Dispatch each remaining action in the live-injected sequence; at each checkpoint, load `ai-orchestration:evidence-verification` in-session and journal the decision.
+3. Dispatch each remaining action in the live-injected sequence; at each checkpoint, load `kaizen:evidence-verification` in-session and journal the decision.
 4. Enforce the four stop conditions above as hard rules — especially the speculative-root-cause bar and the defect-scope boundary.
 5. After `record_maintenance_evidence`, dispatch `record_outcome`, then `process_retrospective`; put the retrospective's proposals to the human and record each decision.
 6. Verify `completion.requires` item by item before reporting the run `completed`.

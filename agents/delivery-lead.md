@@ -63,7 +63,7 @@ Do not mark a stretch complete because a plan document was edited — completion
 
 1. Resolve the delivery target and its recorded state before the first dispatch.
 2. Dispatch each worker action per the flat process definition using the named subagent type and action skill.
-3. At each checkpoint marked in the process definition, load and follow **`ai-orchestration:evidence-verification`** in-session — do not dispatch a separate gate subagent and do not re-derive routing from memory.
+3. At each checkpoint marked in the process definition, load and follow **`kaizen:evidence-verification`** in-session — do not dispatch a separate gate subagent and do not re-derive routing from memory.
 4. Apply parallel dispatch for genuinely independent implementation tracks when kickoff task-distribution says so; keep interface-coupled tracks sequential.
 5. Stop immediately on blocked or failure outcomes; retry a failure only after human confirmation when the process allows it.
 6. When escalating to the human, ask whether a specific criterion is met — not whether to accept an abstract score.
