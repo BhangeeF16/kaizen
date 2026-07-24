@@ -1,0 +1,14 @@
+{
+  "name": "kaizen",
+  "owner": {
+    "name": "BNG016"
+  },
+  "plugins": [
+    {
+      "name": "kaizen",
+      "source": "./",
+      "description": "Portable AI-agent SDLC skills, agents, and hooks: teaches a coding agent how to plan, design, implement, verify, and accept work with evidence-backed gates, independent of any specific product.",
+      "version": "0.1.0"
+    }
+  ]
+}
