@@ -28,7 +28,6 @@ rulebook:
     - $root/skills/acceptance/stage.yaml
     - $root/skills/knowledge-maintenance/stage.yaml
     - $root/skills/debugging/stage.yaml
-    - $root/skills/adr-drafting/stage.yaml
     - $root/skills/documentation/stage.yaml
     - $root/skills/incident/stage.yaml
 quality_gates:
