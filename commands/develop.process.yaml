@@ -1,5 +1,5 @@
 id: development
-version: 2
+version: 3
 model: flattened_actions
 applies_to:
   - feature
@@ -18,118 +18,410 @@ sequence:
   - action: gather_requirements
     skill: gather-requirements
     role: business-analyst
+    required_inputs:
+      - user request
+      - relevant feature or capability docs
+    required_outputs:
+      - planning.md
+      - requirement register (every atomic requirement/rule/decision/story extracted from the request, classified per Documentation Standard's Canonical Ownership Rules table, each row carrying a status of draft/questioned/resolved/promoted)
+      - assumptions
+      - open questions
+      - acceptance criteria
+    security_checks:
+      - identify actors and protected actions
+      - identify tenant and resource scope
+      - identify abuse cases for sensitive workflows
   - action: planning_security_scope
     skill: planning-security-scope
     role: security-reviewer
+    required_inputs:
+      - planning.md
+    required_outputs:
+      - security-sensitive actors and actions
+      - abuse cases
+      - access assumptions
   - action: resolve_open_questions
     skill: resolve-open-questions
     role: business-analyst
     applicability: only when open/blocking questions exist; skipping is recorded at the next checkpoint
+    required_inputs:
+      - blocking question
+    required_outputs:
+      - answered question recorded in planning.md (interactively with the user and in writing) and blocking_questions cleared in the target README's Status block
+      - every requirement-register row moved from questioned to resolved
   - action: promote_to_product_knowledge
-    skill: promote-to-product-knowledge
+    skill: write-document
+    dispatch_args: {mode: create, doctype: from-requirement-register-row}
     role: business-analyst
     supporting_roles: [documentation-steward]
+    required_inputs:
+      - requirement register with no draft or questioned rows
+    required_outputs:
+      - a created or updated file in the destination canonical folder (business-rules/, decisions/, capabilities/, user-stories/, architecture/) for every resolved row, written with lifecycle status Requirements (draft) — not Approved
+      - the destination folder's README index updated to list the new/changed entry
+      - requirement-register rows marked promoted with a link to the filed document
   - checkpoint: planning_review
+    required_inputs:
+      - planning.md
+      - requirement register with all rows promoted
+    required_outputs:
+      - readiness score
+      - transition decision
+      - residual risks
+    routing:
+      on_pass: clarify_requirements
+      on_pass_with_risks: clarify_requirements
+      on_score_below_minimum: resolve_open_questions
+      on_failure: reproduce_failure
+      on_missing_evidence: gather_requirements
+      on_security_gap: planning_security_scope
   # -- design stretch --
   - action: clarify_requirements
     skill: clarify-requirements
     role: solution-architect
+    required_inputs:
+      - planning.md
+      - requirement register with all rows promoted (draft status)
+    required_outputs:
+      - Solution-Architect open questions recorded in design.md (technical/architectural gaps the Business Analyst would not have surfaced — ownership, integration boundary, NFR feasibility, contradiction with an existing ADR/BR)
+      - every recorded question answered interactively with the user and in writing, or an explicit statement that none were raised
+    routing_override:
+      on_score_below_minimum: clarify_requirements
   - action: finalize_promoted_knowledge
     skill: finalize-promoted-knowledge
     role: solution-architect
     supporting_roles: [business-analyst, documentation-steward]
+    required_inputs:
+      - promoted requirement register in draft status
+      - resolved Solution-Architect open questions from clarify_requirements
+    required_outputs:
+      - each promoted document's lifecycle status flipped from Requirements (draft) to Approved
+      - requirement-register rows marked finalized
+      - target README's Status block Result set to pass or pass_with_risks, with Blocking Questions confirmed empty
+    routing_override:
+      on_score_below_minimum: clarify_requirements
   - action: visual_design
     skill: visual-design
     role: ui-ux-developer
     applicability: UI-bearing targets only; ends at a mandatory manual-approval hold
+    required_inputs:
+      - planning.md
+      - finalize_promoted_knowledge output with no unresolved questions
+      - requirements.md Cross-Cutting Design Constraint and candidate token table
+      - erd.md screen/actor inventory
+    required_outputs:
+      - design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, and Figma file link
+      - wireframe index mapping each in-scope screen to its Figma wireframe node/link
+    routing_override:
+      on_pass: stop_for_manual_approval
+      on_pass_with_risks: stop_for_manual_approval
   - action: detailed_prototypes
     skill: detailed-prototypes
     role: ui-ux-developer
     applicability: UI-bearing targets only; requires the recorded manual approval from visual_design
+    required_inputs:
+      - HITL-approved design-system.md from visual_design
+      - requirements.md FR catalog
+      - relevant user-story documents for in-scope actors
+      - relevant business rules referenced by in-scope screens (e.g. BR-002)
+    required_outputs:
+      - high-fidelity Figma prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
+      - mock/API-gap annotations for any screen designed ahead of its backend contract
   - action: technical_design
     skill: technical-design
     role: solution-architect
     supporting_roles: [db-administrator]
-    stop_condition: a system-wide decision (architecture change, migration, cross-cutting concern) halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file
+    stop_condition: a system-wide decision (architecture change, migration, cross-cutting concern) halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file. To satisfy it, dispatch write-document (dispatch_args mode=create, doctype=adr) to draft adr-draft.md from planning.md and the promoted requirement register, front-matter status Design, body Status Proposed, with a rollback plan when the request reached this stage via the migrate verb; then run an ordinary evidence-verification checkpoint pass over the draft (same global gate — no bespoke threshold) before filing it into product-knowledge/decisions/ under a permanent ADR number with front-matter status flipped to Approved and body Status to Accepted. A below-minimum or failed check returns to the write-document dispatch, never forward.
+    required_inputs:
+      - planning.md
+      - finalize_promoted_knowledge output with no unresolved questions
+      - design-system.md and approved prototypes from detailed_prototypes, when the capability has a UI surface in scope
+    required_outputs:
+      - design.md
+      - integration boundaries
+      - required diagrams
+      - NFR review
+    security_checks:
+      - auth_boundary_review
+      - tenant_isolation_review
+      - owasp_asvs_mapping
   - action: security_architecture_review
     skill: security-architecture-review
     role: security-reviewer
+    required_inputs:
+      - design.md
+    required_outputs:
+      - security NFR evidence
+      - tenant and auth boundary review
+      - security gaps
   - action: testability_review
     skill: testability-review
     role: qa-engineer
+    required_inputs:
+      - design.md
+    required_outputs:
+      - testability notes
+      - failure-path coverage
+      - validation strategy
   - checkpoint: delivery_slice        # productive - the delivery-lead defines the implementation slice here
+    required_inputs:
+      - planning.md
+      - design.md
+    required_outputs:
+      - smallest useful implementation slice
+      - stop conditions
+      - readiness score
+    routing:
+      on_pass: design_review
+      on_pass_with_risks: design_review
+      on_score_below_minimum: resolve_open_questions
+      on_failure: reproduce_failure
+      on_missing_evidence: technical_design
+      on_security_gap: security_architecture_review
   - checkpoint: design_review
+    required_inputs:
+      - design.md
+      - validation strategy
+    required_outputs:
+      - design readiness decision
+      - residual risks
+      - next implementation step
+    routing:
+      on_pass: kickoff_readiness
+      on_pass_with_risks: kickoff_readiness
+      on_score_below_minimum: resolve_open_questions
+      on_failure: reproduce_failure
+      on_missing_evidence: technical_design
+      on_security_gap: security_architecture_review
   # -- implementation stretch --
   - checkpoint: kickoff_readiness     # productive - prerequisites, validation gate, stop conditions, AND the task
                                       # distribution deciding which tracks below run in parallel worktrees
+    required_inputs:
+      - implementation-plan.md
+      - design.md when applicable
+    required_outputs:
+      - prerequisites
+      - validation gate
+      - stop conditions
+    routing:
+      on_pass: backend_implementation
+      on_pass_with_risks: backend_implementation
+      on_score_below_minimum: delivery_slice
+      on_failure: reproduce_failure
+      on_missing_evidence: implementation_review
+      on_security_gap: security_review
   - action: backend_implementation
     skill: implement-slice
     role: backend-developer
     supporting_roles: [db-administrator]
     parallel_group: implementation_tracks
+    required_inputs:
+      - implementation-plan.md
+    required_outputs:
+      - source or documentation changes
+      - targeted backend validation
   - action: frontend_implementation
     skill: implement-slice
     role: frontend-developer
     parallel_group: implementation_tracks
     applicability: only when the slice has frontend work AND an approved frontend execution plan exists
+    required_inputs:
+      - approved frontend plan
+    required_outputs:
+      - UI/API contract mapping
+      - visual or browser validation
   - action: security_review
     skill: security-review
     role: security-reviewer
+    required_inputs:
+      - changed files or documentation
+    required_outputs:
+      - applicable OWASP/OpenSSF/SBOM/security evidence
+      - security residual risk statement
   - action: runtime_validation
     skill: runtime-validation
     role: devops-ops
     applicability: only when the slice touched runtime, container, compose, broker, or startup behavior
+    required_inputs:
+      - runtime or compose changes
+    required_outputs:
+      - runtime validation evidence
+      - operational risk notes
   - action: documentation_update
-    skill: documentation-update
+    skill: write-document
+    dispatch_args: {mode: update, doctype: existing-doc-in-scope}
     role: documentation-steward
+    required_inputs:
+      - changed behavior
+    required_outputs:
+      - updated docs
+      - updated manifests
+      - vector refresh when needed
   - checkpoint: implementation_review
+    required_inputs:
+      - implementation evidence
+    required_outputs:
+      - go to verification decision
+      - residual risks
+    routing:
+      on_pass: diff_review
+      on_pass_with_risks: diff_review
+      on_score_below_minimum: delivery_slice
+      on_failure: reproduce_failure
+      on_missing_evidence: implementation_review
+      on_security_gap: security_review
   # -- code-review stretch --
   - action: diff_review
     skill: review-diff
     role: code-reviewer
     supporting_roles: [db-administrator]
+    required_inputs:
+      - implementation diff
+      - implementation-plan.md
+    required_outputs:
+      - correctness findings or explicit no-findings
+      - simplification/reuse/efficiency notes
   - action: security_pattern_review
     skill: review-diff
     role: security-reviewer
+    required_inputs:
+      - security-sensitive changes
+    required_outputs:
+      - security-sensitive findings or explicit no-findings
   - checkpoint: review_disposition
+    required_inputs:
+      - code review findings
+    required_outputs:
+      - code review score
+      - transition decision
+      - confirmation findings were addressed or explicitly deferred with an owner
+    routing:
+      on_pass: test_evidence_review
+      on_pass_with_risks: test_evidence_review
+      on_score_below_minimum: implementation_review
+      on_failure: implementation_review   # deliberate asymmetry: a failed review means rework, not a defect to reproduce
+      on_missing_evidence: diff_review
+      on_security_gap: security_pattern_review
   # -- verification stretch --
   - action: test_evidence_review
     skill: review-evidence
     role: qa-engineer
     supporting_roles: [db-administrator]
+    required_inputs:
+      - implementation evidence
+    required_outputs:
+      - test results
+      - edge cases
+      - failure-path evidence
   - action: security_evidence_review
     skill: review-evidence
     role: security-reviewer
+    required_inputs:
+      - security-sensitive changes
+    required_outputs:
+      - authorization or tenant validation evidence
+      - residual security risks
   - action: runtime_evidence_review
     skill: review-evidence
     role: devops-ops
+    required_inputs:
+      - runtime validation output
+    required_outputs:
+      - compose or operational evidence
+      - runtime blockers
   - action: documentation_evidence_review
     skill: review-evidence
     role: documentation-steward
+    required_inputs:
+      - changed docs
+    required_outputs:
+      - metadata validation
+      - link validation
+      - vector evidence
   - checkpoint: verification_review
+    required_inputs:
+      - verification evidence
+    required_outputs:
+      - verification score
+      - transition decision
+    routing:
+      on_pass: acceptance_audit
+      on_pass_with_risks: acceptance_audit
+      on_score_below_minimum: implementation_review
+      on_failure: reproduce_failure
+      on_missing_evidence: test_evidence_review
+      on_security_gap: security_evidence_review
   # -- acceptance stretch --
   - action: acceptance_audit
     skill: acceptance-audit
     role: qa-engineer
+    required_inputs:
+      - verification evidence
+      - changed files
+      - validation output
+    required_outputs:
+      - assumptions
+      - edge cases
+      - validation checklist
+      - residual risks
   - checkpoint: final_decision
+    required_inputs:
+      - acceptance audit
+    required_outputs:
+      - accepted, blocked, or returned decision
+      - outstanding questions
+    routing:
+      on_pass: detect_drift
+      on_pass_with_risks: detect_drift
+      on_score_below_minimum: verification_review
+      on_failure: reproduce_failure
+      on_missing_evidence: test_evidence_review
+      on_security_gap: security_evidence_review
   # -- knowledge-maintenance stretch --
   - action: detect_drift
     skill: detect-drift
     role: documentation-steward
+    required_inputs:
+      - manifests
+      - maps
+      - changed docs
+    required_outputs:
+      - drift report
+      - canonical fact sync check
   - action: repair_manifest_and_links
     skill: repair-manifest-and-links
     role: documentation-steward
+    required_inputs:
+      - drift report
+    required_outputs:
+      - updated manifests
+      - repaired links
   - action: refresh_generated_context
     skill: refresh-generated-context
     role: devops-ops
+    required_inputs:
+      - changed knowledge base
+    required_outputs:
+      - generated index validation
+      - vector refresh output
   - action: record_maintenance_evidence
     skill: record-evidence
     role: documentation-steward
+    required_inputs:
+      - maintenance validation output
+    required_outputs:
+      - evidence in active plan or audit
   # -- terminal recording and learning (record_outcome deliberately follows knowledge
-  #    maintenance, matching the stage rulebook's own routing) --
+  #    maintenance, matching this file's own sequence order — there is no separate rulebook
+  #    to keep in sync with it anymore) --
   - action: record_outcome
     skill: record-evidence
     role: documentation-steward
+    required_inputs:
+      - final decision
+    required_outputs:
+      - updated feature status
+      - evidence links
   - action: process_retrospective
     skill: process-retrospective
     role: process-retrospective

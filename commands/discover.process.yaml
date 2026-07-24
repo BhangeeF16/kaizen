@@ -1,5 +1,5 @@
 id: discovery
-version: 2
+version: 3
 model: flattened_actions
 applies_to:
   - feature
@@ -19,52 +19,172 @@ sequence:
   - action: gather_requirements
     skill: gather-requirements
     role: business-analyst
+    required_inputs:
+      - user request
+      - relevant feature or capability docs
+    required_outputs:
+      - planning.md
+      - requirement register (every atomic requirement/rule/decision/story extracted from the request, classified per Documentation Standard's Canonical Ownership Rules table, each row carrying a status of draft/questioned/resolved/promoted)
+      - assumptions
+      - open questions
+      - acceptance criteria
+    security_checks:
+      - identify actors and protected actions
+      - identify tenant and resource scope
+      - identify abuse cases for sensitive workflows
   - action: planning_security_scope
     skill: planning-security-scope
     role: security-reviewer
+    required_inputs:
+      - planning.md
+    required_outputs:
+      - security-sensitive actors and actions
+      - abuse cases
+      - access assumptions
   - action: resolve_open_questions
     skill: resolve-open-questions
     role: business-analyst
     applicability: only when open/blocking questions exist; skipping is recorded at the next checkpoint
+    required_inputs:
+      - blocking question
+    required_outputs:
+      - answered question recorded in planning.md (interactively with the user and in writing) and blocking_questions cleared in the target README's Status block
+      - every requirement-register row moved from questioned to resolved
   - action: promote_to_product_knowledge
-    skill: promote-to-product-knowledge
+    skill: write-document
+    dispatch_args: {mode: create, doctype: from-requirement-register-row}
     role: business-analyst
     supporting_roles: [documentation-steward]
+    required_inputs:
+      - requirement register with no draft or questioned rows
+    required_outputs:
+      - a created or updated file in the destination canonical folder (business-rules/, decisions/, capabilities/, user-stories/, architecture/) for every resolved row, written with lifecycle status Requirements (draft) — not Approved
+      - the destination folder's README index updated to list the new/changed entry
+      - requirement-register rows marked promoted with a link to the filed document
   - checkpoint: planning_review       # ALSO the design-in-scope decision - see design_scope below
+    required_inputs:
+      - planning.md
+      - requirement register with all rows promoted
+    required_outputs:
+      - readiness score
+      - transition decision
+      - residual risks
+    routing:
+      on_pass: clarify_requirements   # only when design_scope's decision below says design is in scope; otherwise the run completes here
+      on_pass_with_risks: clarify_requirements
+      on_score_below_minimum: resolve_open_questions
+      on_failure: ask_user_required_question   # no debugging stretch exists in this process; treat as blocked rather than fabricate a target
+      on_missing_evidence: gather_requirements
+      on_security_gap: planning_security_scope
   # -- conditional design stretch (runs only when planning_review's recorded scope decision says so) --
   - action: clarify_requirements
     skill: clarify-requirements
     role: solution-architect
     applicability: design-in-scope runs only
+    required_inputs:
+      - planning.md
+      - requirement register with all rows promoted (draft status)
+    required_outputs:
+      - Solution-Architect open questions recorded in design.md (technical/architectural gaps the Business Analyst would not have surfaced — ownership, integration boundary, NFR feasibility, contradiction with an existing ADR/BR)
+      - every recorded question answered interactively with the user and in writing, or an explicit statement that none were raised
+    routing_override:
+      on_score_below_minimum: clarify_requirements
   - action: finalize_promoted_knowledge
     skill: finalize-promoted-knowledge
     role: solution-architect
     supporting_roles: [business-analyst, documentation-steward]
     applicability: design-in-scope runs only
+    required_inputs:
+      - promoted requirement register in draft status
+      - resolved Solution-Architect open questions from clarify_requirements
+    required_outputs:
+      - each promoted document's lifecycle status flipped from Requirements (draft) to Approved
+      - requirement-register rows marked finalized
+      - target README's Status block Result set to pass or pass_with_risks, with Blocking Questions confirmed empty
+    routing_override:
+      on_score_below_minimum: clarify_requirements
   - action: visual_design
     skill: visual-design
     role: ui-ux-developer
     applicability: design-in-scope AND UI-bearing targets only; ends at a mandatory manual-approval hold
+    required_inputs:
+      - planning.md
+      - finalize_promoted_knowledge output with no unresolved questions
+      - requirements.md Cross-Cutting Design Constraint and candidate token table
+      - erd.md screen/actor inventory
+    required_outputs:
+      - design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, and Figma file link
+      - wireframe index mapping each in-scope screen to its Figma wireframe node/link
+    routing_override:
+      on_pass: stop_for_manual_approval
+      on_pass_with_risks: stop_for_manual_approval
   - action: detailed_prototypes
     skill: detailed-prototypes
     role: ui-ux-developer
     applicability: design-in-scope AND UI-bearing targets only; requires the recorded manual approval from visual_design
+    required_inputs:
+      - HITL-approved design-system.md from visual_design
+      - requirements.md FR catalog
+      - relevant user-story documents for in-scope actors
+      - relevant business rules referenced by in-scope screens (e.g. BR-002)
+    required_outputs:
+      - high-fidelity Figma prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
+      - mock/API-gap annotations for any screen designed ahead of its backend contract
   - action: technical_design
     skill: technical-design
     role: solution-architect
     supporting_roles: [db-administrator]
     applicability: design-in-scope runs only
-    stop_condition: a system-wide decision halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file
+    stop_condition: a system-wide decision halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file. To satisfy it, dispatch write-document (dispatch_args mode=create, doctype=adr) to draft adr-draft.md, then run an ordinary evidence-verification checkpoint pass over it (same global gate) before filing it into product-knowledge/decisions/ as Approved.
+    required_inputs:
+      - planning.md
+      - finalize_promoted_knowledge output with no unresolved questions
+      - design-system.md and approved prototypes from detailed_prototypes, when the capability has a UI surface in scope
+    required_outputs:
+      - design.md
+      - integration boundaries
+      - required diagrams
+      - NFR review
+    security_checks:
+      - auth_boundary_review
+      - tenant_isolation_review
+      - owasp_asvs_mapping
   - action: security_architecture_review
     skill: security-architecture-review
     role: security-reviewer
     applicability: design-in-scope runs only
+    required_inputs:
+      - design.md
+    required_outputs:
+      - security NFR evidence
+      - tenant and auth boundary review
+      - security gaps
   - action: testability_review
     skill: testability-review
     role: qa-engineer
     applicability: design-in-scope runs only
+    required_inputs:
+      - design.md
+    required_outputs:
+      - testability notes
+      - failure-path coverage
+      - validation strategy
   - checkpoint: design_review
     applicability: design-in-scope runs only; no delivery_slice checkpoint here - implementation is deliberately out of this process's scope
+    required_inputs:
+      - design.md
+      - validation strategy
+    required_outputs:
+      - design readiness decision
+      - residual risks
+      - next implementation step
+    routing:
+      on_pass: null   # run completes here - no implementation stretch in this process
+      on_pass_with_risks: null
+      on_score_below_minimum: resolve_open_questions
+      on_failure: ask_user_required_question   # no debugging stretch exists in this process
+      on_missing_evidence: technical_design
+      on_security_gap: security_architecture_review
 design_scope: >
   This process's central departure from /develop: design is conditional, not mandatory. At
   planning_review, the delivery-lead explicitly decides - and records in the journal and the
