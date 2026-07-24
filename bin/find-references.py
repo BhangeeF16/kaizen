@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Scan a folder for literal terms across Markdown/YAML (or other) files.
 
-Cross-platform rewrite of ai-orchestration/scripts/find-references.ps1.
-
 Usage:
     python3 find-references.py --root <path> --terms <term> [<term> ...] [--extensions .md .yaml] [--excluded-segments \\.git\\ \\.obsidian\\]
 

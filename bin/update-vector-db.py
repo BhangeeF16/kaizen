@@ -2,18 +2,13 @@
 """Build/refresh a local sparse TF-IDF + lexical search index over a set of
 source-root folders.
 
-Cross-platform rewrite of ai-orchestration/scripts/update-vector-db.ps1 (kept
-for reference during the migration; this script's behavior matches it,
-including output file shapes, so it is a drop-in replacement able to read
-and be read by the same index format).
-
 Usage:
     python3 update-vector-db.py --index-dir <path> --sources-config <path> [--chunk-size 2400] [--overlap 300]
 
 This script is portable: it has no knowledge of any specific project's folder
 layout. Callers supply --sources-config (a JSON file listing source roots to
-index) and --index-dir (where to write the generated index). See
-scripts/README.md for the config file shape.
+index) and --index-dir (where to write the generated index). See this
+folder's own README.md for the config file shape.
 """
 
 import argparse
