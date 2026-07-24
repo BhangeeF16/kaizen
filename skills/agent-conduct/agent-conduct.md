@@ -36,7 +36,7 @@ Outside a command-orchestrated run, apply the same discipline by hand: whenever 
 
 ## Use Scripts Where You Can
 
-For repetitive, deterministic, or automatable work, prefer creating or updating a reusable script under this repository's own `bin/` folder (see [bin/README.md](../../bin/README.md)) instead of repeating manual reasoning. Scripts may be written in any language suited to the task (shell, PowerShell, Python, etc.). Examples include but are not limited to: link validation, markdown linting, dead-link detection, and index generation. Always execute the script instead of repeating manual reasoning.
+For repetitive, deterministic, or automatable work, prefer creating or updating a reusable script under this repository's own `bin/` folder (see [bin/README.md](../../bin/README.md)) instead of repeating manual reasoning. Write new scripts in Python — the established convention for this plugin's own tooling, and the one that keeps every script running the same way on any deploying machine, with no shell-specific dependency. Examples include but are not limited to: link validation, markdown linting, dead-link detection, and index generation. Always execute the script instead of repeating manual reasoning.
 
 ## Lazy File Reading
 

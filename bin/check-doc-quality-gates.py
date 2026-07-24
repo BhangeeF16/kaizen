@@ -11,15 +11,13 @@ gates was retired 2026-07-23 along with the conductor CLI it guarded --
 checkpoint-level completeness is now covered by `check-develop-run.py` and
 the evidence-verification skill). This hook owns the documentation side:
 the metadata audit (every active
-Markdown file has valid YAML front matter with an allowed `type`/`status`),
-the manifest path validation audit (every path referenced inside a
-`*.manifest.yaml` file resolves to a real file), and the active old-path
-search (no active document links to a path that doesn't exist). Those three
-are genuinely mechanical -- a script can check them without judgment -- so
-this hook closes that specific gap. Everything else in `quality-gates.md`
-(structure audit against `repository.manifest.yaml`'s registered top-level
-folders, duplicate-canonical-owner detection, quick-load files pointing at
-stale summaries) requires comparing the edited file against the rest of the
+Markdown file has valid YAML front matter with an allowed `type`/`status`)
+and the active old-path search (no active document links to a path that
+doesn't exist). Those two are genuinely mechanical -- a script can check
+them without judgment -- so this hook closes that specific gap. Everything
+else in `quality-gates.md` (duplicate-canonical-owner detection, quick-load
+files pointing at stale summaries) requires comparing the edited file
+against the rest of the
 repository's current state, not just the one file being written -- that is
 a whole-repository question a single-file PreToolUse hook cannot answer
 correctly on every keystroke-level edit without a full repo walk per edit,
@@ -29,21 +27,20 @@ instructs to run before accepting a broad change (see
 Decision Log entry in the governing ExecPlan for the full checkable /
 uncovered / judgment-only classification this scoping is based on.
 
-Scope: this hook only enforces the metadata audit within a repository that
-actually uses this documentation standard (detected by finding a
-`repository.manifest.yaml` walking up from the edited file), and only
-against files this standard was actually written to govern -- the knowledge
-base's own Markdown Knowledge Objects (competencies/, processes/, stages/,
-playbooks/, standards/, manifests/, governance/, product-knowledge content,
-and root-level GUIDE docs). It deliberately excludes `skills/`, `agents/`,
-`bin/`, `hooks/`, and `.agent/` -- those are Claude Code plugin-native or
-session-local content using a different (or no) frontmatter schema
-(`SKILL.md`'s own `name`/`description` shape, or an ExecPlan's explicitly
-frontmatter-free shape per `standards/exec-plans-standard.md`), not this
-standard's `id/title/type/status/...` envelope -- and `templates/` bundled
-skeleton content, which is deliberately generic and uncanonicalized until a
-user copies it into their own project. Denying an edit to any of those would
-be a false positive, not a real documentation-quality problem.
+Scope: this hook only enforces the metadata audit within this plugin's own
+repository (detected by finding `.claude-plugin/plugin.json` walking up from
+the edited file -- the one marker every valid Claude Code plugin always has,
+regardless of what product or workspace it's deployed into), and only
+against this plugin's own root-level Markdown Knowledge Objects (README.md,
+AGENTS.md, CHANGELOG.md, and similar). It deliberately excludes `skills/`,
+`agents/`, `bin/`, `hooks/`, `.agent/`, and `templates/` -- those are Claude
+Code plugin-native or session-local content using a different (or no)
+frontmatter schema (`SKILL.md`'s own `name`/`description` shape, or an
+ExecPlan's explicitly frontmatter-free shape), not this standard's
+`id/title/type/status/...` envelope, or (for `templates/`) deliberately
+generic and uncanonicalized skeleton content meant to be copied into a
+user's own project. Denying an edit to any of those would be a false
+positive, not a real documentation-quality problem.
 
 Payload shape (same contract as the existing hooks in this plugin): JSON on
 stdin, `{"tool_name": "Write"|"Edit", "tool_input": {...}, "cwd": "..."}`.
@@ -68,7 +65,7 @@ from urllib.parse import urlparse
 
 # ---------------------------------------------------------------------------
 # Approved Document Types and Lifecycle Statuses, sourced from
-# standards/documentation-standard.md's own "Approved Document Types" and
+# skills/documentation-standards/documentation-standard.md's own "Approved Document Types" and
 # "Approved Lifecycle Statuses" sections.
 #
 # Statuses are the UNION of documentation-standard.md's own list (Idea,
@@ -115,8 +112,6 @@ OLD_PATH_EXEMPT_FILENAMES = {"changelog.md"}
 FRONT_MATTER_RE = re.compile(r"^---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 FIELD_RE_TEMPLATE = r'(?im)^{field}:\s*"?([^"\r\n]+?)"?\s*$'
 
-MANIFEST_VALUE_RE = re.compile(r"(?m)^\s*[\w.\-]+:\s*(.+?)\s*$")
-
 MD_LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 MD_REF_LINK_RE = re.compile(r"(?m)^\s*\[[^\]]+\]:\s*(\S+)")
 
@@ -137,14 +132,15 @@ def to_native_path(path: str) -> str:
 
 
 def find_repo_root(start_path: Path):
-    """Walks upward from `start_path` (a file or directory) looking for a
-    `repository.manifest.yaml`. Returns the containing directory, or None if
-    none is found within a reasonable number of levels (this hook only
-    applies inside a repository that actually uses this documentation
-    standard's manifest convention)."""
+    """Walks upward from `start_path` (a file or directory) looking for
+    `.claude-plugin/plugin.json` -- the one marker every valid Claude Code
+    plugin always has, regardless of what product or workspace it is
+    deployed into. Returns the containing directory, or None if none is
+    found within a reasonable number of levels (this hook only applies
+    inside this plugin's own repository)."""
     current = start_path if start_path.is_dir() else start_path.parent
     for _ in range(15):
-        if (current / "repository.manifest.yaml").is_file():
+        if (current / ".claude-plugin" / "plugin.json").is_file():
             return current
         if current.parent == current:
             return None
@@ -186,7 +182,7 @@ def check_metadata(content: str, repo_relative: str) -> list:
             f"'{repo_relative}' has no YAML front matter block (a document "
             "starting with '---', a set of fields, then '---'). Every active "
             "Markdown document in this knowledge base requires one -- see "
-            "standards/documentation-standard.md's Required Metadata section "
+            "skills/documentation-standards/documentation-standard.md's Required Metadata section "
             "(id, title, type, status, owner, priority, tags, depends_on, "
             "related, last_updated)."
         ]
@@ -210,28 +206,6 @@ def check_metadata(content: str, repo_relative: str) -> list:
             f"an Approved Lifecycle Status ({', '.join(sorted(APPROVED_STATUSES))})."
         )
 
-    return problems
-
-
-def check_manifest_paths(content: str, repo_root: Path, repo_relative: str) -> list:
-    """Manifest path validation: every `$root/...`-prefixed scalar value in
-    a `*.manifest.yaml` file must resolve to a real file or directory.
-    Values containing '<' or '>' (e.g. `$root/<area>/`) are documented
-    patterns, not literal paths, and are skipped."""
-    problems = []
-    for m in MANIFEST_VALUE_RE.finditer(content):
-        raw = m.group(1).strip().strip('"').strip("'")
-        if not raw.startswith("$root/"):
-            continue
-        if "<" in raw or ">" in raw:
-            continue
-        rel = raw[len("$root/"):]
-        resolved = repo_root / rel
-        if not resolved.exists():
-            problems.append(
-                f"'{repo_relative}' references '{raw}', which does not resolve to "
-                f"a real file or directory under '{repo_root}'."
-            )
     return problems
 
 
@@ -298,7 +272,7 @@ def simulate_final_content(tool_name: str, tool_input: dict, file_path: Path):
 def deny(problems: list):
     header = (
         "check-doc-quality-gates hook: this change fails the documentation "
-        "quality gates (governance/quality-gates.md's Documentation Quality "
+        "quality gates (skills/governance/quality-gates.md's Documentation Quality "
         "Gates section / Stop Conditions):\n"
     )
     print(header + "\n".join(f"  - {p}" for p in problems), file=sys.stderr)
@@ -332,14 +306,13 @@ def main():
 
     suffix = file_path.suffix.lower()
     is_md = suffix == ".md"
-    is_manifest = file_path.name.endswith(".manifest.yaml")
 
-    if not is_md and not is_manifest:
+    if not is_md:
         sys.exit(0)  # nothing this hook checks applies to this file type
 
     repo_root = find_repo_root(file_path)
     if repo_root is None:
-        sys.exit(0)  # not inside a repository using this documentation standard
+        sys.exit(0)  # not inside this plugin's own repository
 
     try:
         repo_relative = str(file_path.relative_to(repo_root))
@@ -352,10 +325,7 @@ def main():
 
     problems = []
 
-    if is_manifest:
-        problems += check_manifest_paths(content, repo_root, repo_relative)
-
-    if is_md and not is_excluded_md_path(repo_relative):
+    if not is_excluded_md_path(repo_relative):
         problems += check_metadata(content, repo_relative)
         if file_path.name.lower() not in OLD_PATH_EXEMPT_FILENAMES:
             problems += check_dangling_links(content, file_path.parent, repo_relative)

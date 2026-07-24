@@ -49,8 +49,8 @@ from push_approval import (  # noqa: E402
     consume_marker,
     extract_branch_from_push_command,
     find_marker,
-    find_workspace_root,
     guarded_command_kind,
+    plugin_state_root,
     resolve_current_branch,
     resolve_repo_name,
 )
@@ -97,20 +97,7 @@ def main():
     if kind is None:
         sys.exit(0)
 
-    workspace_root = find_workspace_root(cwd)
-    if workspace_root is None:
-        # Could not locate the FlockFlow workspace root at all -- fail
-        # closed. A push this hook cannot reason about is not one it
-        # should silently allow.
-        print(
-            "Could not locate the FlockFlow workspace root (a directory "
-            "containing both AGENTS.md and repository.manifest.yaml) above "
-            f"'{cwd}'. Denying this {kind} command rather than allowing an "
-            "unauthorized push through by accident.",
-            file=sys.stderr,
-        )
-        sys.exit(2)
-
+    state_root = plugin_state_root()
     repo_name = resolve_repo_name(cwd)
 
     if kind == "push":
@@ -129,7 +116,7 @@ def main():
         )
         sys.exit(2)
 
-    marker_path, marker = find_marker(workspace_root, repo_name, branch_name)
+    marker_path, marker = find_marker(state_root, repo_name, branch_name)
 
     if marker is None:
         deny(

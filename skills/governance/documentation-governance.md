@@ -23,7 +23,7 @@ This guide defines how this documentation stays trustworthy as the system change
 
 ## Canonical Ownership
 
-[Repository Manifest](../../repository.manifest.yaml) is the sole canonical registry of which folder owns which knowledge area. Do not restate that list here; if it drifts from this document's "Ownership Boundaries" table below, `repository.manifest.yaml` wins for location and this table wins for Owns/Must Not Own semantics.
+This document's "Ownership Boundaries" table below is the canonical registry of which folder owns which knowledge area. A deployed project may additionally keep its own machine-readable registry (a manifest file, a README index, or similar) — when one exists, it wins for *location* (where a fact actually lives), while this table still wins for *Owns/Must Not Own* semantics (what kind of fact belongs where). Neither this skill nor this plugin requires a project to have such a registry at all.
 
 ## Lifecycle Rules
 
@@ -129,7 +129,7 @@ Good governance behavior:
 
 - move a repeated cross-cutting technical rule into the architecture doc and the relevant decision record, then summarize it in the referencing feature/capability document
 - delete a superseded standard only after its useful rules are consolidated into the active canonical standard and the deletion rationale is recorded in the implementation plan
-- update `repository.manifest.yaml` when a new architecture document becomes canonical
+- update the project's own registry or index (whatever form it takes) when a new architecture document becomes canonical
 
 Bad governance behavior:
 
