@@ -8,10 +8,10 @@ program installed on your PATH is available from any terminal.
 
 | Script                       | Purpose                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `update-vector-db.py`         | Builds/refreshes a local search index from a set of source-root folders (paths supplied by the caller). Cross-platform Python replacement for `scripts/update-vector-db.ps1`. |
-| `search-vector-db.py`         | Searches a previously built local search index. Cross-platform Python replacement for `scripts/search-vector-db.ps1`. Reads indexes produced by either the Python or the legacy PowerShell builder. |
-| `find-references.py`          | Scans a folder for literal terms across Markdown/YAML files. Cross-platform Python replacement for `scripts/find-references.ps1`. |
-| `remove-matching-content.py`  | Removes content matching a regex pattern across Markdown/YAML files, at a selectable granularity. Cross-platform Python replacement for `scripts/remove-matching-content.ps1`. |
+| `update-vector-db.py`         | Builds/refreshes a local search index from a set of source-root folders (paths supplied by the caller). |
+| `search-vector-db.py`         | Searches a previously built local search index. |
+| `find-references.py`          | Scans a folder for literal terms across Markdown/YAML files. |
+| `remove-matching-content.py`  | Removes content matching a regex pattern across Markdown/YAML files, at a selectable granularity. |
 | `session-start-nudge.py`      | `SessionStart` hook command (see `hooks/hooks.json`) — prints a short nudge toward the `init-workspace` skill when no `.agent/workspace.map.yaml` exists yet for the current project. Not meant to be run by hand. |
 | `check-doc-quality-gates.py`  | `PreToolUse` hook (see `hooks/hooks.json`, matcher `Write\|Edit`) — mechanically enforces the checkable subset of the quality gates: the metadata audit (front matter present, `type`/`status` on the approved lists), manifest path validation (every `$root/...` value in a `*.manifest.yaml` resolves), and a per-file dangling-link check (active old-path search proxy). Excludes `skills/`, `agents/`, `bin/`, `hooks/`, `.agent/`, and `templates/` — plugin-native or bundled-template content this standard doesn't govern. Not meant to be run by hand. |
 | `check-develop-run.py`        | Mechanical run checker for the flattened commands — the scriptable half of the `evidence-verification` skill's completion check. Given a run-journal file and a `commands/*.process.yaml`, reports which sequence actions were dispatched/skipped, which checkpoints recorded a decision, and what the journal is missing. Run by the delivery-lead at completion, or by hand for an audit. |
@@ -97,8 +97,10 @@ Exits non-zero when a sequence action has neither a journal entry nor a
 recorded skip, or when a checkpoint has no recorded decision — the mechanical
 completion evidence the delivery-lead cites before reporting a run completed.
 
-## Relationship to `scripts/`
+## History
 
-`scripts/*.ps1` are the original PowerShell implementations this folder's
-scripts were ported from; they are left in place for now (see the ExecPlan
-governing this migration) rather than deleted as part of this milestone.
+`update-vector-db.py`, `search-vector-db.py`, `find-references.py`, and
+`remove-matching-content.py` are cross-platform Python ports of PowerShell
+originals that used to live in a `scripts/` folder; that folder is gone now
+(all its scripts were either ported here or, in the case of the one that
+wasn't, removed with no replacement) and this folder is the sole copy.
