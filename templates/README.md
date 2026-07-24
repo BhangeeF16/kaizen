@@ -9,15 +9,15 @@ tags:
   - documentation
   - templates
 depends_on:
-  - $root/standards/documentation-standard.md
+  - $root/skills/documentation-standards/documentation-standard.md
 related:
   - $root/README.md
-last_updated: 2026-07-09
+last_updated: 2026-07-16
 ---
 
 # Templates
 
-This directory holds reusable Knowledge Object templates. Each template is the starting skeleton (Purpose / Scope / Canonical Content / Relationships / Validation) for creating a new document of that type, per [Documentation Standard](../standards/documentation-standard.md)'s approved type taxonomy. Do not add a new template unless a corresponding type is approved there first.
+This directory holds reusable Knowledge Object templates. Each template is the starting skeleton (Purpose / Scope / Canonical Content / Relationships / Validation) for creating a new document of that type, per [Documentation Standard](../skills/documentation-standards/documentation-standard.md)'s approved type taxonomy. Do not add a new template unless a corresponding type is approved there first.
 
 ## Index
 
@@ -40,8 +40,6 @@ This directory holds reusable Knowledge Object templates. Each template is the s
 | [ui-component-template.md](ui-component-template.md)               | Skeleton for a `COMP` UI-component document          | Approved |
 | [ui-page-template.md](ui-page-template.md)                         | Skeleton for a `PAGE` UI-page document               | Approved |
 | [user-flow-template.md](user-flow-template.md)                     | Skeleton for a `FLOW` user-flow document             | Approved |
-| [process-state-template.yaml](process-state-template.yaml)         | Skeleton for a process's state memory                | Approved |
-| [stage-state-template.yaml](stage-state-template.yaml)             | Skeleton for a process's -> stage's state memory     | Approved |
 
 ## Usage Rule
 
