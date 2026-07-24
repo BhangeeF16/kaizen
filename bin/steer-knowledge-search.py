@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """PreToolUse hook: steer Claude away from Grep/Glob/grep-or-find-via-Bash
 and toward the local search index (bin/search-vector-db.py) when the target
-of the call falls under this project's product-knowledge folder or under
-this repository's own ai-orchestration knowledge content.
+of the call falls under this plugin's own knowledge content, or under any
+product-specific knowledge folder the deploying project has explicitly
+configured (see `read_restricted_search_paths` below).
 
-Scope (Milestone 3 of the plugin-conversion ExecPlan): knowledge paths only.
-Source-code paths (toward ast-grep / a language server) are explicitly out
-of scope here and deferred to a later milestone.
+Scope: knowledge paths only. Source-code paths (toward ast-grep / a
+language server) are out of scope here.
+
+This plugin is product-agnostic: it ships with no hardcoded knowledge of
+any specific product's folder names. The only restriction always in effect
+is this plugin's own content (`plugin_root()`, resolved from this file's
+own location, so it's correct wherever the plugin is installed). Anything
+beyond that is opt-in, per-deployment configuration -- a project that
+hasn't configured `restricted-search-paths` simply gets no additional
+steering, which is a safe, valid default, not a missing feature.
 
 Claude Code invokes this once per matching PreToolUse event (see the
 surrounding hooks.json entry, matcher "Grep|Glob|Bash") and passes a JSON
@@ -16,9 +24,8 @@ stderr denies the call and feeds that explanation back to Claude as
 actionable context.
 
 Payload shapes actually observed from a real Claude Code session (captured
-2026-07-18 during Milestone 3 development, see ExecPlan Surprises &
-Discoveries) — this script is written against these, not against
-documentation prose alone:
+2026-07-18, see this plugin's own history) — this script is written against
+these, not against documentation prose alone:
 
   Grep: {"tool_name": "Grep", "tool_input": {"pattern": "...", "path": "product-knowledge", ...}}
   Glob: {"tool_name": "Glob", "tool_input": {"pattern": "product-knowledge/**/*.md"}}
@@ -33,8 +40,6 @@ import os
 import re
 import sys
 
-RESTRICTED_LITERAL_SEGMENTS = ["product-knowledge", "ai-orchestration"]
-
 GREP_FIND_RE = re.compile(r"\b(grep|find)\b")
 GLOB_WILDCARD_RE = re.compile(r"[*?\[]")
 
@@ -46,25 +51,39 @@ def plugin_root() -> str:
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def read_workspace_map_product_knowledge(cwd: str):
-    """Best-effort read of `.agent/workspace.map.yaml`'s product-knowledge
-    value, without taking a hard PyYAML dependency for one scalar field."""
+def read_restricted_search_paths(cwd: str):
+    """Best-effort read of `.agent/workspace.map.yaml`'s
+    `restricted-search-paths:` list — the deploying project's own
+    product-specific knowledge folders to steer Grep/Glob/grep/find away
+    from, in addition to this plugin's own content (always restricted, see
+    `plugin_root()`). No hard PyYAML dependency for one small list; a
+    minimal indented-list reader is enough for this file's own shape.
+    Returns an empty list if the file or key is absent — not configuring
+    this is a valid, safe choice, not an error."""
     map_path = os.path.join(cwd, ".agent", "workspace.map.yaml")
     if not os.path.isfile(map_path):
-        return None
+        return []
 
+    paths = []
     try:
         with open(map_path, "r", encoding="utf-8-sig") as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith("product-knowledge:"):
-                    value = line.split(":", 1)[1].strip()
-                    value = value.strip("'\"")
-                    return value
+            in_list = False
+            for raw_line in f:
+                stripped = raw_line.strip()
+                if stripped.startswith("restricted-search-paths:"):
+                    in_list = True
+                    continue
+                if in_list:
+                    if stripped.startswith("- "):
+                        value = stripped[2:].strip().strip("'\"")
+                        if value:
+                            paths.append(value)
+                        continue
+                    in_list = False  # dedent or a new key ends the list
     except OSError:
-        return None
+        return []
 
-    return None
+    return paths
 
 
 def normalize(path: str) -> str:
@@ -73,19 +92,13 @@ def normalize(path: str) -> str:
 
 def resolve_restricted_roots(cwd: str):
     """Returns a list of normalized absolute paths that count as 'inside a
-    restricted knowledge folder' for this project."""
-    roots = []
+    restricted knowledge folder' for this run: this plugin's own content,
+    always, plus whatever the deploying project has explicitly configured."""
+    roots = [normalize(os.path.normpath(plugin_root()))]
 
-    mapped_pk = read_workspace_map_product_knowledge(cwd)
-    if mapped_pk:
-        abs_pk = mapped_pk if os.path.isabs(mapped_pk) else os.path.join(cwd, mapped_pk)
-        roots.append(normalize(os.path.normpath(abs_pk)))
-    else:
-        # No onboarding recorded yet -- fall back to the conventional default
-        # location Milestone 1's onboarding flow itself offers.
-        roots.append(normalize(os.path.normpath(os.path.join(cwd, "product-knowledge"))))
-
-    roots.append(normalize(os.path.normpath(os.path.join(cwd, "ai-orchestration"))))
+    for configured in read_restricted_search_paths(cwd):
+        abs_path = configured if os.path.isabs(configured) else os.path.join(cwd, configured)
+        roots.append(normalize(os.path.normpath(abs_path)))
 
     return roots
 
@@ -115,13 +128,11 @@ def command_targets_restricted_path(command: str, cwd: str, restricted_roots) ->
     if not GREP_FIND_RE.search(command):
         return False
 
-    for segment in RESTRICTED_LITERAL_SEGMENTS:
-        if segment in command:
-            return True
-
-    # Also cover an absolute/relative path to the mapped product-knowledge
-    # location even when it doesn't literally contain the word
-    # "product-knowledge" (e.g. a custom folder name from onboarding).
+    # Covers an absolute/relative path to a restricted root even when the
+    # command text uses a relative or differently-cased spelling -- matching
+    # on each restricted root's own folder name (dynamic: this plugin's own
+    # folder name, plus whatever the deployment configured) rather than any
+    # list of literal strings baked into this script.
     for root in restricted_roots:
         root_name = root.rsplit("/", 1)[-1]
         if root_name and root_name in command.lower():
@@ -135,8 +146,8 @@ def deny(reason: str):
     update_script = os.path.join(plugin_root(), "bin", "update-vector-db.py")
     message = (
         f"{reason} Grep/Glob/grep/find are disabled here because a local search "
-        "index almost always finds a better answer over product-knowledge and "
-        "ai-orchestration content than a raw text search does.\n\n"
+        "index almost always finds a better answer over this restricted content "
+        "than a raw text search does.\n\n"
         f"Use the bundled search script instead:\n"
         f'  python3 "{search_script}" --query "<your terms>" --index-dir <path-to-index> [--top 8] [--kind <kind>]\n\n'
         "If no index exists yet for this project, build one first:\n"

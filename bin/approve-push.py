@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from push_approval import (  # noqa: E402
     MARKER_TTL_SECONDS,
-    find_workspace_root,
+    plugin_state_root,
     resolve_current_branch,
     resolve_repo_name,
     write_marker,
@@ -50,16 +50,7 @@ def main():
 
     cwd = os.path.abspath(args.cwd)
 
-    workspace_root = find_workspace_root(cwd)
-    if workspace_root is None:
-        print(
-            f"Could not locate the FlockFlow workspace root (a directory containing "
-            f"both AGENTS.md and repository.manifest.yaml) above '{cwd}'. Refusing to "
-            "create an approval marker with an undetermined location.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-
+    state_root = plugin_state_root()
     repo_name = args.repo or resolve_repo_name(cwd)
     branch_name = args.branch or resolve_current_branch(cwd)
 
@@ -71,7 +62,7 @@ def main():
         )
         sys.exit(1)
 
-    path = write_marker(workspace_root, repo_name, branch_name, args.note, args.approved_by)
+    path = write_marker(state_root, repo_name, branch_name, args.note, args.approved_by)
 
     print(
         f"Approval marker created for repo '{repo_name}' branch '{branch_name}':\n"

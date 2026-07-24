@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
 """PreToolUse hook: prevent two concurrent Claude Code sessions from
-colliding on `git checkout` / `git switch` inside the shared primary
-`ai-orchestration` checkout.
+colliding on `git checkout` / `git switch` inside a shared (non-worktree)
+primary checkout.
 
 ## Why this exists
 
 2026-07-19: two background agents were both told to work directly in the
-shared primary `ai-orchestration` checkout (deliberately, to route around a
+same shared primary checkout (deliberately, to route around a
 different, unrelated worktree-isolation bug). Because they ran concurrently
 rather than sequentially, one agent's `git checkout` of its own branch
 happened while the other's uncommitted work sat in the same shared working
 directory -- stranding real work on the wrong branch until a human caught
-and fixed it by hand. See the ExecPlan this hook implements,
-`2026-07-20-plugin-hook-enforcement-layer.md`, Milestone 4.
+and fixed it by hand.
 
 Worktrees (`git worktree add`) are the actual fix for this class of
 collision -- they give each session its own working directory. This hook
 does not replace that; it is a backstop for the case a session is told (or
-chooses) to work in the shared primary checkout anyway, matching how the
+chooses) to work in a shared primary checkout anyway, matching how the
 2026-07-19 incident actually happened.
 
 ## What it does
@@ -26,10 +25,15 @@ Matches `Bash` calls whose command contains a `git checkout` or `git
 switch` invocation that is about to change the checked-out branch (not a
 file-restore form like `git checkout -- path` or `git checkout .`), and
 whose *effective working directory* (see `resolve_effective_dir` below) is
-the shared primary `ai-orchestration` checkout -- not any worktree of it,
-since worktrees are exactly the isolation mechanism that makes this
-collision impossible in the first place, so they are intentionally left
-alone.
+a primary checkout -- not a linked worktree of one, since worktrees are
+exactly the isolation mechanism that makes this collision impossible in
+the first place, so they are intentionally left alone. This hook is
+product-agnostic and repo-agnostic: it does not hardcode any specific
+repository's path. A primary checkout is distinguished from a linked
+worktree the same way git itself does -- a linked worktree's `.git` is a
+*file* pointing at the main repo's `.git/worktrees/<name>`, while a primary
+checkout's `.git` is a real directory (see the `.git`-is-a-directory check
+in `main()` below).
 
 A claim marker file (`<primary-checkout>/.git/claude-agent-claim.json`)
 records which branch the shared checkout is "currently claimed for" and
@@ -49,23 +53,10 @@ Same shape documented in `steer-knowledge-search.py` (this plugin's other
 
 `cwd` and `session_id` are both optional in practice -- this script fails
 open (exits 0, allows the call) whenever it cannot confidently determine
-both an effective directory that is the primary checkout AND a concrete
+both an effective directory that is a primary checkout AND a concrete
 target branch, on the theory that a hook that occasionally misses a real
 collision is far better than one that blocks unrelated, legitimate work.
 
-## Scope decision (deliberate, see ExecPlan Decision Log)
-
-This hook is scoped to `ai-orchestration`'s shared primary checkout only,
-not generalized across all four FlockFlow repositories -- matching the
-ExecPlan's own Decision Log entry for Milestone 4 ("scoped as a prototype
-... not built generically ... the only one of this plan's four milestones
-with no existing precedent ... should be proven small before being asked
-to generalize"). The primary checkout path is intentionally a hardcoded
-default (overridable via the AI_ORCHESTRATION_PRIMARY_CHECKOUT environment
-variable, e.g. for testing against a scratch copy) rather than derived from
-this script's own file location, because this script's own file location
-varies with whichever checkout/worktree it happens to be running from --
-it must not be used to decide what counts as "the primary checkout".
 """
 
 import json
@@ -75,17 +66,12 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-DEFAULT_PRIMARY_CHECKOUT = r"D:\FlockFlow\ai-orchestration"
 CLAIM_MARKER_RELATIVE_PATH = os.path.join(".git", "claude-agent-claim.json")
 DEFAULT_STALE_MINUTES = 30
 
 GIT_CHECKOUT_SWITCH_RE = re.compile(r"\bgit\s+(checkout|switch)\b(.*)", re.DOTALL)
 SEGMENT_SPLIT_RE = re.compile(r"&&|\|\||\||;|\n")
 CD_RE = re.compile(r"^\s*cd\s+(.+?)\s*$")
-
-
-def primary_checkout_path() -> str:
-    return os.environ.get("AI_ORCHESTRATION_PRIMARY_CHECKOUT", DEFAULT_PRIMARY_CHECKOUT)
 
 
 def stale_minutes() -> float:
@@ -98,40 +84,16 @@ def stale_minutes() -> float:
         return DEFAULT_STALE_MINUTES
 
 
-def normalize_path(path: str) -> str:
-    """Normalize a Windows path OR a Git-Bash-style path (e.g.
-    '/d/FlockFlow/ai-orchestration') to a common, case-insensitive,
-    forward-slash form so the two spellings of the same directory compare
-    equal. This hook's own Bash tool calls were observed to report the
-    project directory in git-bash form (`/d/FlockFlow/ai-orchestration`)
-    while Claude Code's own hook payload `cwd` field uses native Windows
-    form (`D:\\FlockFlow\\ai-orchestration`) -- both must resolve the same
-    way here."""
-    if not path:
-        return ""
-
-    p = path.strip().strip('"').strip("'")
-    p = p.replace("\\", "/")
-
-    m = re.match(r"^/([A-Za-z])/(.*)$", p)
-    if m:
-        p = f"{m.group(1)}:/{m.group(2)}"
-
-    p = p.rstrip("/")
-    return p.lower()
-
-
 def to_native_path(path: str) -> str:
     """Convert a Git-Bash-style absolute path ('/d/FlockFlow/...') to native
     Windows form ('D:\\FlockFlow\\...'). Real filesystem operations
     (os.path.isdir, open(), os.makedirs, subprocess's 'git -C', ...) must
     run against this form: a native Windows Python interpreter does not
     understand Git Bash's drive-letter mount convention and silently
-    resolves a path like '/d/FlockFlow/ai-orchestration' relative to the
+    resolves a path like '/d/FlockFlow/kaizen' relative to the
     current drive's root instead (confirmed empirically while validating
-    this hook -- see ExecPlan Surprises & Discoveries). `normalize_path`
-    above is for *comparison only*; this is for anything that touches disk.
-    No-op for paths already in native form."""
+    this hook -- see ExecPlan Surprises & Discoveries). No-op for paths
+    already in native form."""
     if not path:
         return path
     p = path.replace("\\", "/")
@@ -139,14 +101,6 @@ def to_native_path(path: str) -> str:
     if m:
         return f"{m.group(1).upper()}:\\" + m.group(2).replace("/", "\\")
     return path
-
-
-def dir_is_or_is_under(candidate: str, root: str) -> bool:
-    nc = normalize_path(candidate)
-    nr = normalize_path(root)
-    if not nc or not nr:
-        return False
-    return nc == nr or nc.startswith(nr + "/")
 
 
 def resolve_effective_dir(command: str, session_cwd: str, match_start: int) -> str:
@@ -323,7 +277,7 @@ def write_claim(marker_path: str, branch: str, session_id: str):
         "claimed_by": session_id or f"pid:{os.getpid()}",
         "note": (
             "Recorded automatically by guard-worktree-checkout.py on a "
-            "git checkout/switch inside the shared primary ai-orchestration "
+            "git checkout/switch inside the shared primary kaizen "
             "checkout. Safe to delete by hand if stale."
         ),
     }
@@ -377,17 +331,18 @@ def main():
     if not invocations:
         sys.exit(0)
 
-    primary = primary_checkout_path()
     threshold = stale_minutes()
 
     for subcommand, args_text, match_start in invocations:
         effective_dir = resolve_effective_dir(command, session_cwd, match_start)
 
-        if not dir_is_or_is_under(effective_dir, primary):
-            continue  # out of scope: not the shared primary checkout
-
         if not os.path.isdir(os.path.join(effective_dir, ".git")):
-            continue  # not actually a (non-worktree) git repo root -- fail open
+            # Not a primary (non-worktree) git repo root here -- either not a
+            # git repo at all, or a linked worktree (whose .git is a *file*,
+            # not a directory). Either way, out of scope: fail open. No
+            # hardcoded path is checked -- this generalizes to any repo's
+            # primary checkout, on any machine.
+            continue
 
         target_branch = extract_target_branch(subcommand, args_text, effective_dir)
         if not target_branch:

@@ -14,10 +14,9 @@ tags:
   - links
 depends_on:
   - $root/AGENTS.md
-  - $root/repository.manifest.yaml
 related:
-  - $root/standards/README.md
-last_updated: 2026-07-15
+  - $root/skills/governance/documentation-governance.md
+last_updated: 2026-07-24
 ---
 
 # Documentation Standard
@@ -97,7 +96,7 @@ Do not mark a document `Completed` unless acceptance evidence exists. Do not mar
 - Preserve historical ADR filenames as `ADR-###-slug.md`.
 - Keep feature-slice codes two-digit plus letter, such as `04A`; do not use `004A`.
 - Use business rules as `BR-###-slug.md`.
-- Use templates as `<object>-template.md` under `ai-orchestration/templates/`.
+- Use templates as `<object>-template.md` under `templates/`.
 - Do not create folders for tooling concepts that are not canonical knowledge owners.
 - Do not use capability names for shared library or SDK documents.
 
@@ -296,11 +295,10 @@ See a local workstation folder or drive-root path.
 
 Run these checks after meaningful documentation moves:
 
-```powershell
-rg -n "\b[A-Z]:[\\/]|[Ss]ource\s+[Cc]ode\s+-\s+(BE|FE)" "$root" -g "*.md" -g "*.yaml"
-rg -n "ai-orchestration/standards/(cross-reference-guide|document-taxonomy|markdown-style|metadata-standard|naming-conventions|shared-libraries-and-sdk)\\.md" "$root" -g "*.md" -g "*.yaml"
-rg -n "(^|[^A-Za-z])archive[\\/]" "$root" -g "*.md" -g "*.yaml" -g "!vector/indexes/**"
-powershell -ExecutionPolicy Bypass -File "$root/vector/update-vector-db.ps1"
+```bash
+python3 bin/find-references.py --root . --terms "<retired path or term>" --extensions .md .yaml
+python3 bin/find-references.py --root . --terms "archive/" --extensions .md .yaml
+python3 bin/update-vector-db.py --index-dir <path> --sources-config <path>
 ```
 
 Expected:

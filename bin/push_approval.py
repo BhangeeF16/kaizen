@@ -1,19 +1,22 @@
-"""Shared logic for Milestone 1's push/PR-authorization marker: workspace-root
-resolution, repository/branch identification, and marker file read/write/
-consume helpers.
+"""Shared logic for the push/PR-authorization marker: this plugin's own
+state-root resolution, repository/branch identification, and marker file
+read/write/consume helpers.
 
 Used by both `deny-unauthorized-push.py` (the PreToolUse hook -- only ever
 reads and consumes a marker, never creates one) and `approve-push.py` (the
 only script allowed to create one). Factored into one shared module so the
-two enforcement paths cannot silently drift apart, the same reasoning the
-2026-07-20 plugin-hook-enforcement-layer ExecPlan's Milestone 2 uses for
-wrapping `gates.py`'s own `evaluate()` rather than reimplementing it.
+two enforcement paths cannot silently drift apart.
 
-Marker location: `.agent/push-approvals/<repo-name>-<branch-name>.json`,
-relative to the FlockFlow workspace root (`D:\\FlockFlow` on this machine --
-resolved dynamically below, never hardcoded), per the ExecPlan's own
-candidate location. `.agent/` is this workspace's established untracked,
-hub-level location for exactly this kind of local state.
+Marker location: `<this-plugin's-own-root>/.agent/push-approvals/
+<repo-name>-<branch-name>.json`. This plugin is product-agnostic and
+deployable standalone -- it does not assume any host workspace shape (a
+multi-repo hub, a single repo, or anything else) above whatever repository
+a guarded push/PR command happens to run in. Resolving the marker location
+against this plugin's *own* installed root (see `plugin_state_root` below,
+found the same `__file__`-relative way `steer-knowledge-search.py`'s
+`plugin_root()` already does) sidesteps that entirely: the location is
+always the same regardless of what, if anything, sits above the project
+being worked on.
 """
 
 import datetime
@@ -23,13 +26,9 @@ import re
 import subprocess
 
 # A marker is "short-lived": if it sits unconsumed longer than this, treat
-# it as expired rather than valid forever. Matches the same staleness
-# reasoning the ExecPlan's Idempotence and Recovery section applies to
-# Milestone 4's claim marker, and keeps an old, forgotten approval from
-# quietly authorizing an unrelated later push.
+# it as expired rather than valid forever. Keeps an old, forgotten approval
+# from quietly authorizing an unrelated later push.
 MARKER_TTL_SECONDS = 30 * 60  # 30 minutes
-
-WORKSPACE_ROOT_MARKERS = ("AGENTS.md", "repository.manifest.yaml")
 
 PUSH_RE = re.compile(r"\bgit\s+push\b")
 GH_PR_CREATE_RE = re.compile(r"\bgh\s+pr\s+create\b")
@@ -54,45 +53,14 @@ def guarded_command_kind(command: str):
     return None
 
 
-def _is_git_repo_root(path: str) -> bool:
-    """True if `path` is itself inside a git working tree. Every spoke
-    repository's own root (ai-orchestration, and each of its worktrees)
-    happens to *also* carry an AGENTS.md and a repository.manifest.yaml of
-    its own -- each repo documents itself the same way the hub does -- so
-    that pair alone does not uniquely identify the FlockFlow hub root.
-    What does: the hub root, `D:\\FlockFlow`, is explicitly documented
-    (AGENTS.md) as NOT itself a git repository, while every spoke repo
-    root and every worktree of one always is."""
-    try:
-        result = subprocess.run(
-            ["git", "-C", path, "rev-parse", "--is-inside-work-tree"],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return result.returncode == 0 and result.stdout.strip() == "true"
-
-
-def find_workspace_root(start_dir: str):
-    """Walk upward from start_dir looking for the FlockFlow workspace root:
-    the directory that directly contains both AGENTS.md and
-    repository.manifest.yaml (true for exactly D:\\FlockFlow today, and for
-    any machine following the same hub layout) AND is not itself inside a
-    git working tree (ruling out a spoke repository's own root or any
-    worktree of one, which carry the same two filenames but sit one or two
-    levels below the actual hub). Returns None if not found before
-    reaching the filesystem root."""
-    current = os.path.abspath(start_dir)
-    while True:
-        has_markers = all(os.path.isfile(os.path.join(current, name)) for name in WORKSPACE_ROOT_MARKERS)
-        if has_markers and not _is_git_repo_root(current):
-            return current
-        parent = os.path.dirname(current)
-        if parent == current:
-            return None
-        current = parent
+def plugin_state_root() -> str:
+    """This plugin's own root directory, resolved from this file's own
+    location (this module lives at <plugin-root>/bin/push_approval.py) --
+    reliable regardless of which project's repository a guarded push/PR
+    command actually runs in, and independent of any assumption about what,
+    if anything, sits above it. Always succeeds -- there is no "not found"
+    case to handle, unlike the workspace-root sniffing this replaced."""
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _run_git(args, cwd):
@@ -113,8 +81,8 @@ def _run_git(args, cwd):
 
 def resolve_repo_name(repo_dir: str) -> str:
     """Logical repository name, stable across worktrees of the same repo:
-    prefer the `origin` remote's own name (e.g. 'ai-orchestration' from
-    '.../BhangeeF16/ai-orchestration.git'), since multiple worktrees of one
+    prefer the `origin` remote's own name (e.g. 'kaizen' from
+    '.../BhangeeF16/kaizen.git'), since multiple worktrees of one
     repo should share one approval namespace. Falls back to the git
     toplevel folder's own name when no origin remote is configured."""
     origin_url = _run_git(["remote", "get-url", "origin"], repo_dir)
@@ -177,17 +145,17 @@ def _sanitize_for_filename(value: str) -> str:
     return value.replace("/", "__").replace("\\", "__")
 
 
-def marker_path(workspace_root: str, repo_name: str, branch_name: str) -> str:
+def marker_path(state_root: str, repo_name: str, branch_name: str) -> str:
     filename = f"{_sanitize_for_filename(repo_name)}-{_sanitize_for_filename(branch_name)}.json"
-    return os.path.join(workspace_root, ".agent", "push-approvals", filename)
+    return os.path.join(state_root, ".agent", "push-approvals", filename)
 
 
-def find_marker(workspace_root: str, repo_name: str, branch_name: str):
+def find_marker(state_root: str, repo_name: str, branch_name: str):
     """Returns (path, marker_dict_or_None). A marker is considered absent
     (None) if the file doesn't exist, is malformed, doesn't match the exact
     repo/branch it's being checked against, or is older than
     MARKER_TTL_SECONDS."""
-    path = marker_path(workspace_root, repo_name, branch_name)
+    path = marker_path(state_root, repo_name, branch_name)
 
     if not os.path.isfile(path):
         return path, None
@@ -224,8 +192,8 @@ def consume_marker(path: str):
         pass
 
 
-def write_marker(workspace_root: str, repo_name: str, branch_name: str, note: str, approved_by: str) -> str:
-    path = marker_path(workspace_root, repo_name, branch_name)
+def write_marker(state_root: str, repo_name: str, branch_name: str, note: str, approved_by: str) -> str:
+    path = marker_path(state_root, repo_name, branch_name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     data = {
         "repo": repo_name,

@@ -1,6 +1,6 @@
 ---
 id: GUIDE-README
-title: "[GUIDE] Kaizen Plugin Index & Orchestration Manual"
+title: "[GUIDE] Kaizen"
 type: GUIDE
 status: Approved
 owner: FlockFlow
@@ -11,47 +11,80 @@ tags:
 depends_on:
   - AGENTS.md
 related:
-  - repository.manifest.yaml
   - CHANGELOG.md
 last_updated: 2026-07-24
 ---
 
-# Kaizen Plugin Index & Orchestration Manual
+# Kaizen
 
-This repository is `kaizen`, a self-contained Claude Code plugin: the intelligence layer that governs how a software factory (Claude Code itself) plans, designs, implements, reviews, verifies, accepts, and learns. Its commands, skills, and personas describe generic SDLC roles and procedures, not any one product's business logic — it is installed as a plugin, standalone, and does not assume a sibling directory or a specific host workspace layout. [AGENTS](AGENTS.md) states the operating rules; this file is the map.
+A Claude Code plugin that runs a full software delivery lifecycle — planning, design, implementation, code review, verification, acceptance, and knowledge maintenance — as one in-session orchestrator dispatching named specialist personas, with evidence checked at every gate instead of self-reported.
 
-> This plugin is installed independently of any specific product's workspace. Treat this document as complete and sufficient on its own.
+## Overview
 
-## 1. Directory Index
+Kaizen turns Claude Code into a structured software factory. Instead of one agent doing everything from memory, a run breaks the work into individually dispatched actions — requirements gathering, technical design, backend implementation, security review, test verification, and so on — each one going to a subagent wearing a specific persona (Business Analyst, Solution Architect, Backend Developer, Security Reviewer, QA Engineer...). The orchestrating session itself never writes the code or the design; it dispatches, then checks the evidence each dispatch produced against the actual acceptance criteria before moving on.
 
-- [commands/](commands/) — the three process orchestrators and their flat process definitions: `develop.md`/`develop.process.yaml`, `fix-bug.md`/`fix-bug.process.yaml`, `discover.md`/`discover.process.yaml`.
-- [agents/](agents/) — the 13 persona files: 11 dispatchable worker personas (business-analyst, solution-architect, ui-ux-developer, backend-developer, frontend-developer, db-administrator, code-reviewer, security-reviewer, qa-engineer, devops-ops, documentation-steward), the propose-only `debrief`, and `delivery-lead` — worn by the orchestrating session itself, never dispatched. Each persona carries its own domain lens: questions to challenge, review rules, stop conditions, required evidence.
-- [skills/](skills/) — two kinds of content:
-  - **Action skills** (one directory per worker verb, e.g. `gather-requirements/`, `implement-slice/`, `reproduce-failure/`) — each defines one dispatchable unit of work: its rules, result contract, and (for merged verbs) an `arguments:`-parameterized body where the action id (and, for `write-document`, a doctype/mode pair) selects the contract. Five are merged verbs serving multiple actions: `implement-slice` (backend/frontend implementation, minimal fixes), `review-diff` (correctness and security-pattern passes), `review-evidence` (the four verification judgments), `record-evidence` (the three durable-recording actions), `write-document` (drafting an ADR, filing a promoted requirement row, updating docs after a slice).
-  - **Meta-skills** — `evidence-verification` (the delivery-lead's in-session checkpoint procedure — reads routing directly off the currently-injected process definition, carries no copy of its own), `delivery-governance` (the state contract), `parallel-tracks` (worktree-parallel dispatch), `reasoning`, `governance`, `agent-conduct`, `documentation-standards`, `exec-plans-standard`, `init-workspace`.
-- [templates/](templates/README.md) — the 17 approved-doctype skeletons `write-document` fills (ADR, feature, business rule, capability, user flow, and so on).
-- [hooks/](hooks/hooks.json) — mechanical guardrails: knowledge-search steering, push authorization, worktree checkout guard, documentation quality gates, session-start nudge.
-- [bin/](bin/README.md) — bundled executables: vector index build/search, reference finding, bulk content removal, the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
-- [CHANGELOG](CHANGELOG.md) — the history of every significant change to this rulebook.
+Kaizen is product-agnostic: it ships with no knowledge of any specific product's domain, folder names, or business rules. Point it at any git repository and it runs the same disciplined process.
 
-## 2. The Three Commands
+## Philosophy
 
-| Command | What it runs | Ends with |
+A self-reported "done" is not evidence. Every checkpoint in a Kaizen run does two things, in order: confirm the required outputs actually exist as real files or content (mechanical, no judgment), then read that evidence against the accepted acceptance criteria (a factual call, not a quality re-score — the reviewer personas already provide that independence, since the code reviewer didn't write the code, the security reviewer didn't implement anything, and QA judges evidence it didn't produce). A claim with no evidence behind it never counts as passing, regardless of what result field is attached to it.
+
+## Commands
+
+| Command | Runs | Ends with |
 | --- | --- | --- |
-| `/develop` | One feature target through the full SDLC: planning → design → implementation (parallel tracks when independent) → code review → verification → acceptance → knowledge maintenance | Recorded outcome, then a process retrospective |
-| `/fix-bug` | One defect: reproduce → isolate (in-session, demonstrated cause only) → minimal fix → verify → review → accept → knowledge maintenance | Recorded outcome, then a process retrospective |
-| `/discover` | Requirements, and optionally design, with no implementation | Recorded findings and a `/develop` continuation offer |
+| `/develop <target>` | One feature target through the full SDLC: planning → design → implementation (parallel tracks when genuinely independent) → code review → verification → acceptance → knowledge maintenance | A recorded outcome, then a process retrospective |
+| `/fix-bug <target>` | One defect: reproduce → isolate the demonstrated root cause (in-session, one tested hypothesis at a time) → minimal fix → verify → review → accept → knowledge maintenance | A recorded outcome, then a process retrospective |
+| `/discover <target>` | Requirements, and optionally a technical design, with no implementation | Recorded findings and an offer to continue into `/develop` |
 
-Every run: one in-session delivery-lead orchestrator, per-action dispatches to named personas, in-session evidence verification at checkpoints, a live-appended run journal under the workspace `.agent/runs/`, human-in-the-loop at mandatory holds and material ambiguity.
+**Usage:**
 
-## 3. Retrieval and Search Strategy
+```
+/develop Add CSV export to the invoices list
+```
 
-Start with [AGENTS](AGENTS.md), [Repository Manifest](repository.manifest.yaml), and this README, then load the canonical owner for the topic. The generated local search index lives outside this repository (workspace `.agent/.vector/`); build and query it with `bin/update-vector-db.py` / `bin/search-vector-db.py` — see [bin/README](bin/README.md) for flags. Use search only after loading canonical handwritten context.
+```
+/fix-bug Login redirects to a blank page after password reset
+```
 
-## 4. Lifecycle Statuses
+```
+/discover Whether we should support multi-currency invoicing
+```
 
-Allowed statuses for Markdown Knowledge Objects: Idea, Discovery, Requirements, Design, Approved, Implementation, Completed, Deprecated, Archived — enforced mechanically by the documentation quality-gates hook. Delivery-run state is a separate thing, governed by the `delivery-governance` skill's state contract.
+Each command resolves exactly one target first — if the request could mean more than one thing, or names nothing concrete, it stops and asks rather than guessing.
 
-## 5. Where Old Concepts Went
+## How a run works
 
-For anyone returning after the 2026-07 restructuring: processes became command process definitions (`commands/*.process.yaml`); stage step lists became action skills; competencies were folded into the persona files; the team-lead role became the fused `delivery-lead` orchestrator persona; Blind Re-Score became the `evidence-verification` checkpoint practice; the conductor (`tooling/orchestrate/`) and its manifests were retired in favor of the flattened commands and the run journal. The `stage.yaml` rulebook files (one short-lived layer of indirection: contract data shared across up to 8 old per-stage commands) were retired last — their `required_inputs`/`required_outputs`/`security_checks`/routing content now lives directly on each action's and checkpoint's own entry in the three `process.yaml` files, the one file already live-injected every run; `adr-drafting` collapsed entirely into `write-document` plus ordinary checkpoint handling; `process-retrospective` was renamed `debrief` (the `process_retrospective` action id is unchanged). [CHANGELOG](CHANGELOG.md) records each step of that history.
+One in-session **delivery-lead** persona orchestrates the whole run — it never gets dispatched itself, it *is* the orchestrating session. Each action in the sequence goes out as one `Agent`-tool call to a named specialist persona (`subagent_type`), carrying only the context that action needs and the required inputs/outputs quoted verbatim from the process definition. Every dispatch reports back a structured result — pass, pass_with_risks, blocked, or failure — with real evidence locations, never just a claim.
+
+At each checkpoint, the delivery-lead loads the `evidence-verification` skill and judges the stretch in-session: no separate gate reviewer is dispatched. A live-appended journal records every dispatch, checkpoint decision, and human escalation as the run proceeds. When a decision would materially change scope, ownership, a security boundary, or the acceptance outcome, the run stops and asks — a blocking question is always relayed to the human verbatim, never answered on the requester's behalf.
+
+A `/develop` or `/fix-bug` run closes with `debrief`, a propose-only persona that reads the run's own journal and proposes process improvements — never applying one without an explicit human decision.
+
+## Installation
+
+Kaizen is a standard Claude Code plugin (`commands/`, `agents/`, `skills/`, `hooks/`, `bin/`). Install it via `/plugin` inside Claude Code, pointing at this repository, or add it to a marketplace's `plugin.json` list. See the [Claude Code plugin documentation](https://docs.claude.com/en/docs/claude-code/plugins) for the mechanics of installing a plugin from a git source.
+
+## Requirements
+
+- Claude Code installed.
+- A git repository for whatever project you point a command at (branches, worktrees, and commits are part of the delivery model — parallel implementation tracks use isolated worktrees, and the push-approval hooks operate on git state).
+- Python 3 available on `PATH` for the bundled `bin/*.py` scripts the hooks and skills invoke (no PowerShell, no other runtime dependency).
+
+## When to use / when not to
+
+**Use for:** a real feature, a real defect, or a real requirements/design question where a disciplined, evidence-checked process is worth the overhead of dispatching specialist personas instead of one agent working from memory.
+
+**Don't use for:** a single, well-scoped action you already know how to name (invoke that action's own skill directly, e.g. `kaizen:review-diff`, instead of a full command run); a trivial one-line change; a question that doesn't touch delivery at all.
+
+## Learn more
+
+[AGENTS.md](AGENTS.md) is the full operating contract — the directory index, the orchestration model in detail, lifecycle statuses, retired-concept history, and every standing rule a session works under while inside this plugin. Read it before making any change to this plugin itself.
+
+## Author
+
+FlockFlow
+
+## Version
+
+See [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json).

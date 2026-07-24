@@ -309,7 +309,7 @@ def build_index(index_dir: str, sources_config: str, chunk_size: int, overlap: i
 
     manifest = {
         "generatedAtUtc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
-        "generatedBy": "ai-orchestration/bin/update-vector-db.py",
+        "generatedBy": "kaizen",
         "sourcesConfig": os.path.abspath(sources_config),
         "chunkSize": chunk_size,
         "overlap": overlap,

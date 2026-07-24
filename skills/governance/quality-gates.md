@@ -17,14 +17,12 @@ last_updated: 2026-07-16
 
 # Documentation Quality Gates
 
-A documentation change is acceptable only when active links point to active paths, every Markdown file has valid YAML front matter, manifests point to real paths, canonical owners are not duplicated, and related canonical owners were reviewed for status drift.
+A documentation change is acceptable only when active links point to active paths, every Markdown file has valid YAML front matter, canonical owners are not duplicated, and related canonical owners were reviewed for status drift.
 
-After broad changes, run these audits, plus the [Acceptance Playbook](../acceptance/playbook.md):
+After broad changes, run these audits, plus the [Acceptance Audit skill](../acceptance-audit/SKILL.md):
 
-- **Structure audit**: every active top-level folder is registered in `repository.manifest.yaml`; no orphaned or undocumented folders exist.
 - **Metadata audit**: every active Markdown file has complete, valid YAML front matter with an allowed `type` and `status`.
-- **Active old-path search**: grep the full tree for any path that was moved, renamed, or deleted in the change; confirm zero remaining hits outside historical logs such as `CHANGELOG.md`.
-- **Manifest path validation**: every path referenced inside `repository.manifest.yaml` and the command process definitions (`commands/*.process.yaml`) resolves to a real file.
+- **Active old-path search**: grep the full tree (`bin/find-references.py`) for any path that was moved, renamed, or deleted in the change; confirm zero remaining hits outside historical logs such as `CHANGELOG.md`.
 - **Vector refresh**: refresh the generated local search index after meaningful documentation changes, or explicitly record that it was not run.
 
 Reference catalog changes must also prove that active `references/` folders are intentional. The current active model is HTTP API plus integrations only. Do not recreate active command, query, testing, or placeholder event reference folders without an approved plan and a real consumer.
