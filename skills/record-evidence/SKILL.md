@@ -10,11 +10,7 @@ One procedure for making a run's results durable. Evidence or a decision that li
 
 ## Your contract
 
-The dispatch prompt quotes this action's required inputs and required outputs verbatim from the rulebook. If it does not, read them yourself — your contract is the step whose `id` matches `$action` in:
-
-- `record_debugging_evidence` → `skills/debugging/stage.yaml`
-- `record_maintenance_evidence` → `skills/knowledge-maintenance/stage.yaml`
-- `record_outcome` → `skills/acceptance/stage.yaml`
+The dispatch prompt quotes this action's `required_inputs` and `required_outputs` verbatim from the action's own entry in the currently-injected `commands/<name>.process.yaml`. A dispatch that arrives without them is malformed — report `blocked` and name the missing contract rather than guessing at one.
 
 ## Procedure (every action)
 

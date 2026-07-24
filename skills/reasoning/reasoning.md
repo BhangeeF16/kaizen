@@ -25,23 +25,23 @@ Use this competency for reasoning discipline: how to decompose an ambiguous requ
 Load this for:
 
 - Any request that is ambiguous, underspecified, or has more than one reasonable reading.
-- Any point where a stage's `gate_defaults.blocking_unknown_action` or `on_material_unknown` would fire `ask_user_required_question` — before asking, use this competency's decomposition method to check whether the unknown is genuinely material.
-- Producing a handoff artifact (`planning.md`, `design.md`, a competency edit, a code review) that states a conclusion someone downstream will build on.
+- Any point where a checkpoint's `blocking_unknown_action` would fire `ask_user_required_question` (uniformly `ask_user_required_question` across every command's `orchestrator.checkpoint_gate`) — before asking, use this skill's decomposition method to check whether the unknown is genuinely material.
+- Producing a handoff artifact (`planning.md`, `design.md`, a persona-file edit, a code review) that states a conclusion someone downstream will build on.
 - Reconciling two pieces of evidence that disagree.
-- Reviewing your own output before it moves to the next stage or role (the self-critique pass).
+- Reviewing your own output before it moves to the next action or role (the self-critique pass).
 - Turning an observed mistake into a durable knowledge change (the "Capturing a Lesson" section).
 
 ## Required Context
 
-- The specific competency file(s) for the domain of the current stage (for example `business-analysis.md` for planning, `architecture.md` for design) — this file supplies method, not domain knowledge.
-- The stage's `stages/*.stage.yaml` entry, to know what `required_outputs` your conclusions feed.
+- The dispatched persona file for the domain of the current action (e.g. `agents/business-analyst.md`, `agents/solution-architect.md`) — it supplies method and domain judgment, not this skill.
+- The current action's `required_outputs`, read directly off its entry in the currently-injected `commands/<name>.process.yaml` — this is what your conclusions feed.
 - Whatever source material (requirements, code, prior decisions) the conclusion is actually about.
 
 ## Source Paths To Inspect
 
-- The artifact currently being produced (`planning.md`, `design.md`, a competency/playbook diff) — the self-critique pass reviews this directly.
-- `$root/stages/*.stage.yaml` — for `blocking_unknown_action`, `on_material_unknown`, and each role's materiality triggers referenced from its own competency file.
-- `$root/skills/plan/playbook.md`'s "The How" section — the original fact/inference/recommendation/open-question split this file generalizes.
+- The artifact currently being produced (`planning.md`, `design.md`, a persona-file diff) — the self-critique pass reviews this directly.
+- The currently-injected `commands/<name>.process.yaml` — for `blocking_unknown_action` and each checkpoint's routing.
+- The dispatched persona file's own materiality-trigger section ("When To Stop And Ask") for what counts as material in this domain.
 
 ## Questions To Challenge
 
@@ -73,7 +73,7 @@ Load this for:
 
 ## Decomposing An Ambiguous Request
 
-`skills/plan/playbook.md`'s "The How" section states this instruction for Business Analyst work in one sentence: "Separate facts, inferences, recommendations, and open questions. Ask a required question when a material assumption is unknown." That split is not specific to planning — it is a general method for handling any request, in any role, where the answer is not already fully determined by evidence in hand. Apply it before acting on any ambiguous input, regardless of which competency or stage you are operating in:
+Separate facts, inferences, recommendations, and open questions. Ask a required question when a material assumption is unknown. This split is not specific to any one action — it is a general method for handling any request, in any role, where the answer is not already fully determined by evidence in hand. Apply it before acting on any ambiguous input, regardless of which action or persona you are operating as:
 
 1. **Fact** — something directly confirmed by reading the source itself (a requirement as written, a line of code, a config value, an existing ADR). State facts plainly and act on them freely.
 2. **Inference** — a conclusion built from facts but not itself directly stated anywhere. Label it as an inference when you state it, and say what facts it is built from. Never let an inference read as a fact in a downstream artifact.

@@ -28,4 +28,4 @@ Ask the human only when part 2 is genuinely ambiguous after reading the artifact
 
 ## Journal duty
 
-Each checkpoint's decision is appended to the run journal as it is made (checkpoint name, decision, route taken, one-phrase reason) — the process-retrospective action at the end of the run reads exactly this.
+Each checkpoint's decision is appended to the run journal as it is made (checkpoint name, decision, route taken, one-phrase reason) — the `debrief` persona (the `process_retrospective` action) at the end of the run reads exactly this.

@@ -1,15 +1,15 @@
 ---
-name: process-retrospective
-description: "Use at the very end of a delivery run, after knowledge maintenance and the recorded outcome, to run the propose-only learning pass: reading the run's journal, identifying process-level friction (gates that never bite, questions the human answered repeatedly, rules that misfired, rework loops), and proposing Intelligence-Layer improvements — every proposal gated on explicit human approval, with a changelog entry on apply. This is the process_retrospective action — one Agent-tool dispatch with subagent_type process-retrospective — it studies how the run went, never what it built, and it edits nothing itself."
+name: debrief
+description: "Use at the very end of a delivery run, after knowledge maintenance and the recorded outcome, to run the propose-only learning pass: reading the run's journal, identifying process-level friction (gates that never bite, questions the human answered repeatedly, rules that misfired, rework loops), and proposing Intelligence-Layer improvements — every proposal gated on explicit human approval, with a changelog entry on apply. This is the process_retrospective action — one Agent-tool dispatch with subagent_type debrief — it studies how the run went, never what it built, and it edits nothing itself."
 ---
 
-# Process Retrospective
+# Debrief
 
 Close the run by learning from it. Product learnings were captured by the knowledge-maintenance actions before this; this action's subject is the process itself.
 
 ## Dispatch
 
-One synchronous `Agent`-tool call, `subagent_type: process-retrospective`. The dispatch prompt names the run's journal location (this workspace's run-log directory, `.agent/runs/`, per the delivery-lead's own journaling duty).
+One synchronous `Agent`-tool call, `subagent_type: debrief`. The dispatch prompt names the run's journal location (this workspace's run-log directory, `.agent/runs/`, per the delivery-lead's own journaling duty).
 
 ## Required inputs
 

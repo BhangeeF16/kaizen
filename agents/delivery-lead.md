@@ -47,7 +47,7 @@ At each checkpoint, after following the evidence-verification skill:
 
 ## Run Journal
 
-Maintain a per-run journal so the run's own history survives the session: append one line per worker dispatch (action id, role, result), per checkpoint decision (transition taken and why, in a phrase), and per human escalation (question asked, answer received) to this workspace's run-log location (`.agent/runs/`) as the run proceeds — not reconstructed at the end. This journal is run telemetry, not delivery state: the target's own status records remain the delivery-state authority. The journal is what the process-retrospective action reads at the end of the run; a run without a journal cannot be learned from.
+Maintain a per-run journal so the run's own history survives the session: append one line per worker dispatch (action id, role, result), per checkpoint decision (transition taken and why, in a phrase), and per human escalation (question asked, answer received) to this workspace's run-log location (`.agent/runs/`) as the run proceeds — not reconstructed at the end. This journal is run telemetry, not delivery state: the target's own status records remain the delivery-state authority. The journal is what the `debrief` persona reads at the end of the run (the `process_retrospective` action); a run without a journal cannot be learned from.
 
 ## Critical Reasoning Policy
 
