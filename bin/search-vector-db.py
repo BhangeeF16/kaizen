@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Search a local sparse TF-IDF + lexical index previously built by
-update-vector-db.py (or by the legacy update-vector-db.ps1 — this script
-reads the same chunks.jsonl / sparse-vectors.jsonl / lexical-index.json
-shape either tool produces).
-
-Cross-platform rewrite of ai-orchestration/scripts/search-vector-db.ps1.
+update-vector-db.py.
 
 Usage:
     python3 search-vector-db.py --query "..." --index-dir <path> [--top 8] [--kind <kind>]

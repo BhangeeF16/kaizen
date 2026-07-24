@@ -3,8 +3,6 @@
 files, at a selectable granularity (whole line, substring, sentence,
 paragraph, section, table row, or YAML key).
 
-Cross-platform rewrite of ai-orchestration/scripts/remove-matching-content.ps1.
-
 Usage:
     python3 remove-matching-content.py --root <path> --pattern <regex>
         [--mode Line|Substring|Sentence|Paragraph|Section|TableRow|YamlProperty]

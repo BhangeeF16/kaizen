@@ -49,7 +49,7 @@ Mermaid sequence diagram rules are owned by [Documentation Standard](../document
 
 ## Ownership Boundaries
 
-This repository (`ai-orchestration/`) owns standards, governance, playbooks, and review procedures. It does not own product facts or bounded-context business rules.
+This repository (`kaizen`) owns standards, governance, playbooks, and review procedures. It does not own product facts or bounded-context business rules.
 
 ## Knowledge Layers And Reference Direction
 
