@@ -63,7 +63,14 @@ A `/develop` or `/fix-bug` run closes with `debrief`, a propose-only persona tha
 
 ## Installation
 
-Kaizen is a standard Claude Code plugin (`commands/`, `agents/`, `skills/`, `hooks/`, `bin/`). Install it via `/plugin` inside Claude Code, pointing at this repository, or add it to a marketplace's `plugin.json` list. See the [Claude Code plugin documentation](https://docs.claude.com/en/docs/claude-code/plugins) for the mechanics of installing a plugin from a git source.
+Kaizen is a standard Claude Code plugin (`commands/`, `agents/`, `skills/`, `hooks/`, `bin/`) and this repository is also its own marketplace (`.claude-plugin/marketplace.json`). From inside Claude Code:
+
+```
+/plugin marketplace add BhangeeF16/kaizen
+/plugin install kaizen@kaizen
+```
+
+See the [Claude Code plugin documentation](https://docs.claude.com/en/docs/claude-code/plugins) for the mechanics of plugin marketplaces, or add this repository's entry to another marketplace's own `marketplace.json`.
 
 ## Requirements
 
