@@ -18,7 +18,7 @@ last_updated: 2026-07-16
 
 # AI Contributor Guide
 
-Load context in this order: [AGENTS](../../AGENTS.md), [README](../../README.md), [Repository Manifest](../../repository.manifest.yaml), the active target's README `## Status` block (see [Delivery Governance](../delivery-governance/delivery-governance.md)), the current process definition (`commands/<process>.process.yaml`), the current stage rulebook (`skills/<stage>/stage.yaml`), the dispatched persona's own file under `agents/`, then the relevant capability, feature, decision, business rule, and reference documents.
+Load context in this order: [AGENTS](../../AGENTS.md), [README](../../README.md), [Repository Manifest](../../repository.manifest.yaml), the active target's README `## Status` block (see [Delivery Governance](../delivery-governance/delivery-governance.md)), the current process definition (`commands/<process>.process.yaml` — the current action or checkpoint's own entry there is now the complete contract, nothing else to open), the dispatched persona's own file under `agents/`, then the relevant capability, feature, decision, business rule, and reference documents.
 
 When a process action names a role, the persona file under `agents/` is that role's complete definition — its ownership boundaries, questions to challenge, review rules, stop conditions, and required evidence. Execution roles are not product IAM roles or new canonical owners.
 

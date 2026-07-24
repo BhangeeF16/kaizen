@@ -9,7 +9,7 @@ tags:
   - documentation
   - templates
 depends_on:
-  - $root/standards/documentation-standard.md
+  - $root/skills/documentation-standards/documentation-standard.md
 related:
   - $root/README.md
 last_updated: 2026-07-16
@@ -17,7 +17,7 @@ last_updated: 2026-07-16
 
 # Templates
 
-This directory holds reusable Knowledge Object templates. Each template is the starting skeleton (Purpose / Scope / Canonical Content / Relationships / Validation) for creating a new document of that type, per [Documentation Standard](../standards/documentation-standard.md)'s approved type taxonomy. Do not add a new template unless a corresponding type is approved there first.
+This directory holds reusable Knowledge Object templates. Each template is the starting skeleton (Purpose / Scope / Canonical Content / Relationships / Validation) for creating a new document of that type, per [Documentation Standard](../skills/documentation-standards/documentation-standard.md)'s approved type taxonomy. Do not add a new template unless a corresponding type is approved there first.
 
 ## Index
 

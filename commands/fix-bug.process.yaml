@@ -257,8 +257,8 @@ sequence:
       - updated feature status
       - evidence links
   - action: process_retrospective
-    skill: process-retrospective
-    role: process-retrospective
+    skill: debrief
+    role: debrief
 completion:
   status: completed
   requires:

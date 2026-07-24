@@ -10,10 +10,7 @@ One procedure for every code-executing action. The dispatched persona carries th
 
 ## Your contract
 
-The dispatch prompt quotes this action's required inputs and required outputs verbatim from the rulebook. If it does not, read them yourself before starting — your contract is the step whose `id` matches `$action` in:
-
-- `backend_implementation`, `frontend_implementation` → `skills/implementation/stage.yaml`
-- `apply_minimal_fix` → `skills/debugging/stage.yaml`
+The dispatch prompt quotes this action's `required_inputs` and `required_outputs` verbatim from the action's own entry in the currently-injected `commands/<name>.process.yaml`. A dispatch that arrives without them is malformed — report `blocked` and name the missing contract rather than guessing at one.
 
 Produce every required output — none is optional, however redundant it seems.
 

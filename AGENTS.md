@@ -35,7 +35,7 @@ Three commands run every delivery process, each as a flat sequence of individual
 - `/fix-bug` — one defect through reproduce → isolate → minimal fix → verify → review → accept → learn.
 - `/discover` — requirements (and optionally design) without implementation, ending with a `/develop` continuation offer.
 
-Each command live-injects its own `commands/<name>.process.yaml` (the flat action sequence) and `agents/delivery-lead.md` (the orchestrating persona the session itself wears — never dispatched). Worker actions dispatch as one `Agent`-tool call each, with the action's own skill (`skills/<action-id>/SKILL.md`) and the step's named persona as `subagent_type`. At every checkpoint the session loads the `evidence-verification` skill and gates in-session — a mechanical outputs-exist check, then a factual read against acceptance criteria, routed per the transcribed transition table. Human-in-the-loop is engaged at mandatory approval holds (visual design), at materially ambiguous checkpoint reads, and for every blocking question — relayed verbatim, never answered on the requester's behalf. Every run appends a journal under the workspace run-log directory (`.agent/runs/`), and ends (for `/develop` and `/fix-bug`) with the propose-only `process_retrospective` action reading that journal and proposing process improvements the human explicitly approves or rejects.
+Each command live-injects its own `commands/<name>.process.yaml` (the flat action sequence) and `agents/delivery-lead.md` (the orchestrating persona the session itself wears — never dispatched). Worker actions dispatch as one `Agent`-tool call each, with the action's own skill (`skills/<action-id>/SKILL.md`) and the step's named persona as `subagent_type`. At every checkpoint the session loads the `evidence-verification` skill and gates in-session — a mechanical outputs-exist check, then a factual read against acceptance criteria, routed per that checkpoint's own `routing` entry in the currently-injected process definition. Human-in-the-loop is engaged at mandatory approval holds (visual design), at materially ambiguous checkpoint reads, and for every blocking question — relayed verbatim, never answered on the requester's behalf. Every run appends a journal under the workspace run-log directory (`.agent/runs/`), and ends (for `/develop` and `/fix-bug`) with the propose-only `process_retrospective` action reading that journal and proposing process improvements the human explicitly approves or rejects.
 
 ## Startup Algorithm
 
@@ -56,11 +56,11 @@ A concept is not retired until every reference to it is removed — in commands,
 
 ## Orchestration Rules
 
-The state contract — the README `## Status` block, the `.delivery-status.yaml` sidecar for `product-knowledge/capabilities/` targets, and the same-change-set rule — is owned by the `delivery-governance` skill. Use only declared action ids, checkpoint ids, and persona names from the process definitions; do not invent prose next steps. If an action or checkpoint reaches a blocked or material-unknown route, ask one focused required question and stop — do not continue without the answer. Security-sensitive actions must record security evidence before a checkpoint treats them as passing. The stage rulebook (`skills/*/stage.yaml`, registered in the manifest) is the machine-readable source the `evidence-verification` skill transcribes gates and routing from — change routing there and in that skill together.
+The state contract — the README `## Status` block, the `.delivery-status.yaml` sidecar for `product-knowledge/capabilities/` targets, and the same-change-set rule — is owned by the `delivery-governance` skill. Use only declared action ids, checkpoint ids, and persona names from the process definitions; do not invent prose next steps. If an action or checkpoint reaches a blocked or material-unknown route, ask one focused required question and stop — do not continue without the answer. Security-sensitive actions must record security evidence before a checkpoint treats them as passing. Checkpoint gates and routing live directly on each checkpoint's own entry in that command's `commands/*.process.yaml` — there is no separate rulebook file; change routing there, and it takes effect the next time that file is injected.
 
 ## Repository Structure Rules
 
-Plugin content lives in `commands/`, `skills/`, `agents/`, `hooks/`, and `bin/`. Do not recreate the retired `manifests/`, `processes/`, `stages/`, `competencies/`, `tooling/`, or top-level `templates/` directories — their surviving content lives in the command process definitions, the stage rulebook files, and the persona files. Only [Repository Manifest](repository.manifest.yaml) is a top-level machine-readable manifest.
+Plugin content lives in `commands/`, `skills/`, `agents/`, `hooks/`, `bin/`, and `templates/`. Do not recreate the retired `manifests/`, `processes/`, `stages/`, `competencies/`, or `tooling/` directories — their surviving content lives in the command process definitions and the persona files. `templates/` is not retired — it holds the per-doctype skeletons `write-document` fills. Only [Repository Manifest](repository.manifest.yaml) is a top-level machine-readable manifest.
 
 ## Portable Links And Paths
 
@@ -76,7 +76,7 @@ For every proposed change, identify assumptions, counterpoints, failure modes, a
 
 ## Mandatory Acceptance Audit
 
-Before accepting documentation or implementation work as complete, perform the acceptance audit defined in [Acceptance Playbook](skills/acceptance/playbook.md): assumptions, missing dependencies, edge cases, alternative designs, risks, validation checklist, confidence assessment, outstanding questions.
+Before accepting documentation or implementation work as complete, perform the acceptance audit the [Acceptance Audit skill](skills/acceptance-audit/SKILL.md) formalizes as a dispatched action: assumptions, missing dependencies, edge cases, alternative designs, risks, validation checklist, confidence assessment, outstanding questions.
 
 ## Completion Checklist
 

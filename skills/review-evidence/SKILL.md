@@ -10,7 +10,7 @@ One procedure for judging recorded evidence. You prove work that already exists 
 
 ## Your contract
 
-The dispatch prompt quotes this action's required inputs and required outputs verbatim from the rulebook. If it does not, read them yourself — your contract is the step whose `id` matches `$action` in `skills/verification/stage.yaml`.
+The dispatch prompt quotes this action's `required_inputs` and `required_outputs` verbatim from the action's own entry in the currently-injected `commands/<name>.process.yaml`. A dispatch that arrives without them is malformed — report `blocked` and name the missing contract rather than guessing at one.
 
 ## Procedure (every action)
 

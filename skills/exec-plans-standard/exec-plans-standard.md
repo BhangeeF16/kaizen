@@ -13,7 +13,6 @@ depends_on:
   - ../AGENTS.md
 related:
   - ../AGENTS.md
-  - ../skills/implementation/playbook.md
 last_updated: 2026-07-15
 ---
 

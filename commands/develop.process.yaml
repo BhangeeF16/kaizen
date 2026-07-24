@@ -423,8 +423,8 @@ sequence:
       - updated feature status
       - evidence links
   - action: process_retrospective
-    skill: process-retrospective
-    role: process-retrospective
+    skill: debrief
+    role: debrief
 parallel_dispatch:
   group: implementation_tracks
   rule: dispatch group members simultaneously in isolated git worktrees only when the kickoff_readiness task distribution marks them genuinely independent per the parallel-tracks independence test; interface-coupled tracks run sequentially with the contract-owning track first
