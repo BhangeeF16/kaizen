@@ -1,0 +1,82 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Syntax-check every bundled Python script
+        run: |
+          for f in bin/*.py; do
+            python3 -c "import ast; ast.parse(open('$f', encoding='utf-8').read())" || { echo "SYNTAX ERROR: $f"; exit 1; }
+          done
+
+      - name: Validate JSON files parse
+        run: |
+          python3 -c "
+          import json, sys, glob
+          failed = False
+          for f in glob.glob('.claude-plugin/*.json') + glob.glob('hooks/*.json'):
+              try:
+                  json.load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  print(f'INVALID JSON: {f}: {e}')
+                  failed = True
+          sys.exit(1 if failed else 0)
+          "
+
+      - name: Validate YAML files parse
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -c "
+          import yaml, sys, glob
+          failed = False
+          for f in glob.glob('commands/*.yaml'):
+              try:
+                  yaml.safe_load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  print(f'INVALID YAML: {f}: {e}')
+                  failed = True
+          sys.exit(1 if failed else 0)
+          "
+
+      - name: Smoke-test hooks fail open on empty/benign input
+        run: |
+          for f in bin/session-start-nudge.py bin/steer-knowledge-search.py bin/deny-unauthorized-push.py bin/guard-worktree-checkout.py bin/check-doc-quality-gates.py; do
+            echo '{}' | python3 "$f" > /dev/null 2>&1
+            code=$?
+            if [ "$code" -ne 0 ]; then
+              echo "HOOK DID NOT FAIL OPEN ON EMPTY PAYLOAD: $f (exit $code)"
+              exit 1
+            fi
+          done
+
+      - name: Reference sweep for known-retired paths
+        run: |
+          python3 -c "
+          import importlib.util
+          spec = importlib.util.spec_from_file_location('find_references', 'bin/find-references.py')
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+
+          results = m.find_references('.', ['ai-orchestration:', 'stage.yaml'], ['.md', '.yaml'], ['.git'])
+          live = [r for r in results if r[0].lower() != 'changelog.md']
+
+          if live:
+              for path, line_no, term, text in live:
+                  print(f'{path}:{line_no}: {text}')
+              print(f'{len(live)} live reference(s) to a retired concept outside CHANGELOG.md history.')
+              raise SystemExit(1)
+          print('Clean: no live references to retired concepts.')
+          "
