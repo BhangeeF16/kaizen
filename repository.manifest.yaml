@@ -1,5 +1,5 @@
 version: 2
-ai_orchestration:
+kaizen:
   index: $root/README.md
   operating_rules: $root/AGENTS.md
   changelog: $root/CHANGELOG.md
@@ -25,5 +25,3 @@ quality_gates:
   exec_plans_standard: $root/skills/exec-plans-standard/exec-plans-standard.md
   acceptance_audit: $root/skills/acceptance-audit/SKILL.md
   delivery_state_contract: $root/skills/delivery-governance/delivery-governance.md
-scripts:
-  index: $root/scripts/README.md

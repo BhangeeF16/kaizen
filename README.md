@@ -32,7 +32,6 @@ This repository is `kaizen`, a self-contained Claude Code plugin: the intelligen
 - [templates/](templates/README.md) — the 17 approved-doctype skeletons `write-document` fills (ADR, feature, business rule, capability, user flow, and so on).
 - [hooks/](hooks/hooks.json) — mechanical guardrails: knowledge-search steering, push authorization, worktree checkout guard, documentation quality gates, session-start nudge.
 - [bin/](bin/README.md) — bundled executables: vector index build/search, reference finding, bulk content removal, the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
-- [scripts/](scripts/README.md) — legacy PowerShell originals of the `bin/` ports, kept pending final triage.
 - [CHANGELOG](CHANGELOG.md) — the history of every significant change to this rulebook.
 
 ## 2. The Three Commands
