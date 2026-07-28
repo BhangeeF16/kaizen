@@ -12,10 +12,15 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-16
+last_updated: 2026-07-28
 ---
 
 # Knowledge Base Changelog
+
+## 2026-07-28 (graph-native knowledge layer: `.kaizen`, `kaizen.py` CLI, run workspaces)
+
+- Type: Architecture
+- Summary: Replaced the six-folder `product-knowledge/` convention and the README `## Status` block / `.delivery-status.yaml` sidecar state contract with a graph-native knowledge layer and a CLI. Fifteen graph node types (`BR`/`FR`/`NFR`/`ADR`/`US`/`QST`/`AC`/`FLOW`/`API`/`EVT`/`CMD`/`ENT`/`COMP`/`PAGE`/`INT`) each live as one atomic Markdown+YAML file under `graph/nodes/<TYPE>/<ID>.md`, with a generated JSON cache (`graph/index.json`, `graph/edges.jsonl`) rebuilt via `kaizen.py graph reindex`; `CAP`/`FEAT` are retired (their `templates/capability-template.md`/`feature-template.md` deleted). Four non-graph doctypes (`implementation-plan`, `query`, `roadmap`, `test-strategy`) remain plain files. `bin/kaizen.py` (thin CLI) and its libraries `bin/kaizen_graph.py`/`bin/kaizen_run.py` are new — see `bin/README.md`. Delivery-run state now lives at `.kaizen/runs/<run-id>/run.yaml` (a six-field contract: stage/step/role/result/blocking_questions/last_updated, written only via `kaizen.py run advance`) and `.kaizen/runs/<run-id>/journal.md`, inside a fixed run-workspace layout (`discovery/`, `planning/`, `design/{diagrams/}`, `implementation/{evidence/}`, `verification/{evidence/}`, `acceptance/{evidence/}`) matching `kaizen_run.py`'s `SUBDIRS`. `.kaizen/workspace.map.yaml` is the fixed, project-root-relative anchor recording two independent keys, `intelligence-layer:` and `knowledge-graph:` (the latter may point anywhere, including outside the intelligence-layer directory or in a separate repository). A one-way reference guard rejects any graph node field or body that references a run workspace path, enforced by `kaizen_graph.py`, so durable knowledge can never silently point at ephemeral run state. `kaizen graph query --semantic` shells out to `search-vector-db.py --kind graph-node` against a vector index built over `graph/nodes/`, configured automatically by `init-workspace`'s `vector-sources.json` write. `commands/{develop,fix-bug,discover}.process.yaml` and their `.md` wrappers were rewired end to end: every `required_inputs`/`required_outputs` pair now resolves to a real run-workspace path or a real `kaizen graph`/`kaizen run` CLI call, verified with a full producer/consumer audit (every input traced back to an earlier action's own output in the same sequence, not just a path rename). `skills/init-workspace/SKILL.md` migrates an existing `.agent/` project to `.kaizen/` on request, never silently and never deleting the original. Dry-run validation (a disposable scratch project, run for real rather than asserted) caught and fixed one real bug: `kaizen_graph.py`'s `_semantic_ids()` pointed at the wrong vector-index subdirectory, silently returning an empty result for every semantic query; and one real gap surfaced independently by this same doc sweep: `session-start-nudge.py` still checked only the legacy `.agent/workspace.map.yaml` path and would nudge forever on an already-initialized `.kaizen`-based project — both fixed with accompanying `--selftest` coverage.
 
 ## 2026-07-27 (resume-safe checkpoints, compaction cue, vector-index bootstrap)
 

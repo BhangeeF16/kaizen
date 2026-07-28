@@ -8,11 +8,14 @@ program installed on your PATH is available from any terminal.
 
 | Script                       | Purpose                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------- |
+| `kaizen.py`                   | The CLI for the graph-native knowledge layer and run workspaces — thin argparse dispatcher over `kaizen_graph.py` (`graph` verbs) and `kaizen_run.py` (`run` verbs). No business logic lives in this file; run `python3 kaizen.py --help` or `python3 kaizen.py --selftest` (temp-dir smoke test of the dispatcher itself). |
+| `kaizen_graph.py`             | Graph-native knowledge layer library: allocates ids, reads/writes `graph/nodes/<TYPE>/<ID>.md`, rebuilds `graph/index.json`/`graph/edges.jsonl`, enforces the one-way rule that graph nodes may never reference a run workspace, and (`--semantic`) shells out to `search-vector-db.py --kind graph-node` for semantic query ranking. `python3 kaizen_graph.py --selftest`. |
+| `kaizen_run.py`               | Run-workspace library: scaffolds `.kaizen/runs/<run-id>/` (the six stage subfolders, `run.yaml`, `journal.md`), advances/reads `run.yaml`'s six-field contract, and merges graph node ids into `discovery/manifest.yaml`. `python3 kaizen_run.py --selftest`. |
 | `update-vector-db.py`         | Builds/refreshes a local search index from a set of source-root folders (paths supplied by the caller). |
 | `search-vector-db.py`         | Searches a previously built local search index. |
 | `find-references.py`          | Scans a folder for literal terms across Markdown/YAML files. |
 | `remove-matching-content.py`  | Removes content matching a regex pattern across Markdown/YAML files, at a selectable granularity. |
-| `session-start-nudge.py`      | `SessionStart` hook command (see `hooks/hooks.json`) — prints a short nudge toward the `init-workspace` skill when no `.agent/workspace.map.yaml` exists yet for the current project. Not meant to be run by hand. |
+| `session-start-nudge.py`      | `SessionStart` hook command (see `hooks/hooks.json`) — prints a short nudge toward the `init-workspace` skill when neither `.kaizen/workspace.map.yaml` nor a legacy `.agent/workspace.map.yaml` exists yet for the current project. Not meant to be run by hand. |
 | `check-doc-quality-gates.py`  | `PreToolUse` hook (see `hooks/hooks.json`, matcher `Write\|Edit`) — mechanically enforces the checkable subset of the quality gates: the metadata audit (front matter present, `type`/`status` on the approved lists), manifest path validation (every `$root/...` value in a `*.manifest.yaml` resolves), and a per-file dangling-link check (active old-path search proxy). Excludes `skills/`, `agents/`, `bin/`, `hooks/`, `.agent/`, and `templates/` — plugin-native or bundled-template content this standard doesn't govern. Not meant to be run by hand. |
 | `check-develop-run.py`        | Mechanical run checker for the flattened commands — the scriptable half of the `evidence-verification` skill's completion check. Given a run-journal file and a `commands/*.process.yaml`, reports which sequence actions were dispatched/skipped, which checkpoints recorded a decision, and what the journal is missing. Run by the delivery-lead at completion, or by hand for an audit. |
 
@@ -20,6 +23,14 @@ program installed on your PATH is available from any terminal.
 
 All scripts take their inputs as flags — none assumes a fixed local
 filesystem layout. Run any script with `--help` for its full flag list.
+
+`python3 kaizen.py graph --path <graph-root> new <type> --title "..." --field key=value [--related ID ...]`
+
+`python3 kaizen.py graph --path <graph-root> query --semantic "..." [--type T] [--domain D] [--status S]`
+
+`python3 kaizen.py run --path <runs-root> init "<target>"` then `run advance --stage S --step T --role R --result RES`
+
+`--path` on either subcommand defaults to `.kaizen/graph` / `.kaizen/runs` relative to the current directory; pass an absolute path when scripting against a project whose `workspace.map.yaml` records a different location. `--semantic` degrades to an empty result set (never raises) if no vector index has been built yet at `<graph-root>/../.vector/indexes` — build one with `update-vector-db.py` first, pointed at a `vector-sources.json` with a `"kind": "graph-node"` source rooted at the graph path (see `skills/init-workspace/SKILL.md`).
 
 `python3 update-vector-db.py --index-dir <path> --sources-config <path> [--chunk-size 2400] [--overlap 300]`
 

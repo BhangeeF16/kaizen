@@ -9,7 +9,7 @@ Close the run by learning from it. Product learnings were captured by the knowle
 
 ## Dispatch
 
-One synchronous `Agent`-tool call, `subagent_type: debrief`. The dispatch prompt names the run's journal location (this workspace's run-log directory, `.agent/runs/`, per the delivery-lead's own journaling duty).
+One synchronous `Agent`-tool call, `subagent_type: debrief`. The dispatch prompt names the run's journal location (`.kaizen/runs/<run-id>/journal.md`, per the delivery-lead's own journaling duty).
 
 ## Required inputs
 
