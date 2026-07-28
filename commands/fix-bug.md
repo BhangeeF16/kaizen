@@ -19,7 +19,7 @@ The exact action sequence, checkpoint positions, completion criteria, and stop c
 
 ## Resolving the target
 
-Before dispatching anything: resolve exactly one bug artifact this run is about — a specific observed failure with a canonical source. If the request names no specific failure, or could plausibly mean more than one, stop and ask. Load **`kaizen:delivery-governance`** and read the target's current state; resume at the recorded position if state exists, otherwise begin at `reproduce_failure`. Then open this run's journal under this workspace's run-log directory (`.agent/runs/`), appended live per the persona's Run Journal duty.
+Before dispatching anything: resolve exactly one bug artifact this run is about — a specific observed failure with a canonical source. If the request names no specific failure, or could plausibly mean more than one, stop and ask. Load **`kaizen:delivery-governance`** and read the run's current state (`.kaizen/runs/<run-id>/run.yaml`); resume at the recorded position if the run already exists, otherwise run `kaizen.py run init` and begin at `reproduce_failure`. Then open this run's journal at `.kaizen/runs/<run-id>/journal.md`, appended live per the persona's Run Journal duty.
 
 ## Dispatch mechanics
 
@@ -38,7 +38,7 @@ After `reproduce_failure` reports, load **`kaizen:evidence-verification`** and p
 
 ## Completion
 
-Do not report the run `completed` until the live-injected `completion.requires` is satisfied item by item — reproduction evidence, demonstrated root cause, scope-limited fix evidence, the original failure observed passing, the recorded outcome with the status record updated in the same change set, the retrospective's proposals decided by the human, and the run journal genuinely existing. Then produce the final summary: every action's result and evidence, every checkpoint decision, residual risks, the retrospective's proposals and decisions, and the explicit completion status.
+Do not report the run `completed` until the live-injected `completion.requires` is satisfied item by item — reproduction evidence, demonstrated root cause, scope-limited fix evidence, the original failure observed passing, the recorded outcome with `run.yaml` updated in the same change set, the retrospective's proposals decided by the human, and `journal.md` genuinely existing. Then produce the final summary: every action's result and evidence, every checkpoint decision, residual risks, the retrospective's proposals and decisions, and the explicit completion status.
 
 ## Meta-skill references
 

@@ -266,9 +266,9 @@ completion:
     - demonstrated root cause recorded (a tested hypothesis, never a speculative one)
     - fix evidence recorded, limited to the defect's scope
     - regression validation recorded (the original failure observed passing)
-    - acceptance result recorded (record_outcome) and the target's status record updated in the same change set
+    - acceptance result recorded (record_outcome) and run.yaml updated in the same change set (via `kaizen run advance`)
     - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
-    - run journal exists for this run under the workspace run-log directory
+    - journal.md exists for this run under `.kaizen/runs/<run-id>/`
 stop_conditions:
   - bug artifact does not resolve to a canonical source
   - failure cannot be reproduced or inspected
