@@ -58,7 +58,7 @@ sequence:
       - requirement register (discovery/notes.md) with no draft or questioned rows
     required_outputs:
       - a graph node created via `kaizen graph new <doctype>` for every resolved row, status Requirements (per write-document's `mode: create` contract) — never Approved at this point
-      - `kaizen run link-nodes --created` recording each new node id against this run's discovery/manifest.yaml
+      - "`kaizen run link-nodes --created` recording each new node id against this run's discovery/manifest.yaml"
       - requirement-register rows marked promoted with a link to the filed node id
   - checkpoint: planning_review
     required_inputs:
