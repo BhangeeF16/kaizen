@@ -61,7 +61,7 @@ Do not mark a stretch complete because a plan document was edited — completion
 
 ## How This Role Works
 
-1. Resolve the delivery target and its recorded state before the first dispatch.
+1. Resolve the delivery target and its recorded state before the first dispatch. On any resume — a new turn after a gap, or after `/compact` — do this again before the next dispatch: re-read the run's own journal (`.agent/runs/`) first. Treat any action already recorded there with `pass` or `pass_with_risks` as complete and report its recorded result instead of re-dispatching it.
 2. Dispatch each worker action per the flat process definition using the named subagent type and action skill.
 3. At each checkpoint marked in the process definition, load and follow **`kaizen:evidence-verification`** in-session — do not dispatch a separate gate subagent and do not re-derive routing from memory.
 4. Apply parallel dispatch for genuinely independent implementation tracks when kickoff task-distribution says so; keep interface-coupled tracks sequential.
@@ -71,4 +71,5 @@ Do not mark a stretch complete because a plan document was edited — completion
 ## Output Format
 
 - Per checkpoint: transition decision, evidence-exists confirmation, factual criteria assessment, and residual risks when applicable
+- Per checkpoint pass: a note that it is now safe to `/compact`, since the journal — not this session's memory — is the durable record of what has been dispatched and decided
 - Per run completion: summary of every action's result and evidence, open risks, and explicit completion status against the process completion requirements

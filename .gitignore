@@ -3,5 +3,6 @@
 **/.agent/**
 **/.agents/**
 **/.claude/**
+**/.tokensave/**
 **/__pycache__
 **/.vs/**

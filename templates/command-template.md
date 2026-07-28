@@ -12,29 +12,46 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-02
+last_updated: 2026-07-28
 ---
 
 # Command Template
 
-Use this template to create a Knowledge Object of this type.
+Use this template to create a Knowledge Object of type `CMD`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type. A `CMD` node holds exactly one write-command contract — see [Graph Node Schema](graph-schema.md).
 
-## Purpose
+```markdown
+---
+id: CMD-XXX
+title: "[CMD-XXX] <command name>"
+type: CMD
+status: Requirements
+domain: <e.g. checkout, accounting>
+related:
+  - <FR/ENT/EVT IDs this command realizes, writes to, or emits>
+last_updated: <date>
+---
 
-State what this object owns and why it exists.
+# <command name>
 
-## Scope
+<One-sentence description of the intent this command carries out.>
 
-Name what is in scope and out of scope.
+## Payload
 
-## Canonical Content
+| Field | Type | Constraints |
+| --- | --- | --- |
+| <field name> | <type> | <required, format, valid range> |
 
-Write the source-of-truth content here.
+## Preconditions
 
-## Relationships
+- <What must already be true for this command to be accepted.>
 
-List related capabilities, features, decisions, rules, references, and tests.
+## Effects
 
-## Validation
+- <What state changes as a result — which `[[ENT-XXX]]` rows, which `[[EVT-XXX]]` this command emits.>
 
-Describe how a reader proves this object is accurate and current.
+## Failure Modes
+
+- <condition> -> <the error/rejection behavior>
+```
+
+One command per file. A "create" and an "update" on the same entity are two separate `CMD-XXX` files.

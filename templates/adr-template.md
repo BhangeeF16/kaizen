@@ -1,4 +1,4 @@
-﻿---
+---
 id: TEMPLATE-ADR
 title: "[TEMPLATE] Adr"
 type: TEMPLATE
@@ -12,12 +12,12 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-14
+last_updated: 2026-07-28
 ---
 
 # ADR Template
 
-Use this template to create a Knowledge Object of type `ADR` (or `DEC` for a non-architectural decision). Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type.
+Use this template to create a Knowledge Object of type `ADR`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type.
 
 ```markdown
 ---
@@ -25,15 +25,9 @@ id: ADR-XXX
 title: "ADR-XXX: <Decision Title>"
 type: ADR
 status: Requirements
-owner: <owning team or FlockFlow>
-priority: <High|Medium|Low>
-tags:
-  - documentation
-  - decision
-depends_on:
-  - $root/README.md
+domain: <e.g. checkout, accounting>
 related:
-  - <capability docs, business rules, or other ADRs this decision affects or supersedes>
+  - <BR/FR/other ADR IDs this decision affects or supersedes>
 last_updated: <date>
 ---
 
@@ -64,4 +58,4 @@ last_updated: <date>
 - <What this decision commits the product to, including anything that becomes historical/deprecated as a result.>
 ```
 
-When Business Analyst files this document via `promote_to_product_knowledge`, use front-matter `status: Requirements` (draft) — this decision is not yet canonical until Solution Architect's `finalize_promoted_knowledge` step flips it to `status: Approved`. This is separate from the in-body `## Status` section, which tracks supersession/deprecation of an already-canonical decision, not the draft/approval workflow.
+When Business Analyst files this document via `promote_to_product_knowledge`, use front-matter `status: Requirements` (draft) — this decision is not yet canonical until Solution Architect's `finalize_promoted_knowledge` step flips it to `status: Approved`. This is separate from the in-body `## Status` section, which tracks supersession/deprecation of an already-canonical decision, not the draft/approval workflow. To retire a superseded decision, never delete the file: set front-matter `status: Deprecated` and `superseded_by: <ID>` on it, in addition to updating the in-body `## Status` line.

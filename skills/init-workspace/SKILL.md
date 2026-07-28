@@ -9,7 +9,9 @@ This skill runs the one-time setup that lets every other skill in this plugin kn
 
 ## When this skill has already run
 
-Before doing anything else, check whether `.agent/workspace.map.yaml` exists in the current project (relative to the project root — the directory Claude Code was started in, or the nearest parent that looks like the project root if unclear). If it already exists, read it, report the recorded `product-knowledge` path back to the user in one line, and stop — do not ask the onboarding question again or recreate anything.
+Before doing anything else, check whether `.agent/workspace.map.yaml` exists in the current project (relative to the project root — the directory Claude Code was started in, or the nearest parent that looks like the project root if unclear). If it already exists, read it and report the recorded `product-knowledge` path back to the user in one line — do not ask the onboarding question again or recreate anything.
+
+Then check whether `.agent/.vector/vector-sources.json` already exists. If it does, stop here. If it does not — this project was set up before local-index bootstrap existed, or the index was never built — run step 6 of the first-run flow below (build the index over the recorded `product-knowledge` path) as a one-time backfill, then report whether it was built or, if Bash was unavailable, the exact command to build it.
 
 ## First-run flow
 
@@ -27,7 +29,26 @@ If `.agent/workspace.map.yaml` does not exist:
    product-knowledge: /absolute/path/to/product-knowledge
    ```
 
-6. Report back a short, concrete summary: the resolved path, which of the six subfolders were newly created versus already present, and that `.agent/workspace.map.yaml` now records this location so this question will not be asked again in this project.
+6. Build the initial local search index over the resolved `product-knowledge` location, so other skills can query `bin/search-vector-db.py` instead of reading full files:
+   - Create `.agent/.vector/` if it does not exist, and write `.agent/.vector/vector-sources.json` with a single source entry pointing at the resolved `product-knowledge` path:
+
+     ```json
+     {
+       "sources": [
+         { "root": "<resolved product-knowledge path>", "kind": "product-knowledge", "extensions": [".md", ".yaml"] }
+       ]
+     }
+     ```
+
+   - If Bash is available in the current session, run it from the project root:
+
+     ```
+     python3 "${CLAUDE_PLUGIN_ROOT}/bin/update-vector-db.py" --index-dir .agent/.vector/indexes --sources-config .agent/.vector/vector-sources.json
+     ```
+
+   - If Bash is not available (for example, this skill is running inside a persona without Bash tool access), do not attempt to shell out. Instead, carry the exact command above into the step-7 summary so a human or a Bash-capable session can run it, and state plainly that the index has not been built yet.
+   - Never overwrite an existing `.agent/.vector/vector-sources.json` or its index — this step only runs on first-run bootstrap; a project that already has one keeps it untouched.
+7. Report back a short, concrete summary: the resolved path, which of the six subfolders were newly created versus already present, whether the local search index was built (or, if Bash was unavailable, the exact command to build it), and that `.agent/workspace.map.yaml` now records this location so this question will not be asked again in this project.
 
 ## Notes
 

@@ -12,6 +12,7 @@ Use this guidance whenever you need to read or change a delivery target's state:
 Load this for:
 
 - Reading a target's current stage/step/role/result before doing any delivery work.
+- Resuming a run after any gap or `/compact` — re-read the target's state and the run's own journal (`.agent/runs/`) before dispatching or re-dispatching anything; treat an already-recorded `pass`/`pass_with_risks` as complete rather than repeating it.
 - Recording the result of an action or checkpoint (pass, pass_with_risks, blocked, failure) and deciding where that routes next.
 - Any question about how state is written, who owns it, or what "authoritative" means here.
 
