@@ -47,7 +47,7 @@ At each checkpoint, after following the evidence-verification skill:
 
 ## Run Journal
 
-Maintain a per-run journal so the run's own history survives the session: append one line per worker dispatch (action id, role, result), per checkpoint decision (transition taken and why, in a phrase), and per human escalation (question asked, answer received) to this workspace's run-log location (`.agent/runs/`) as the run proceeds — not reconstructed at the end. This journal is run telemetry, not delivery state: the target's own status records remain the delivery-state authority. The journal is what the `debrief` persona reads at the end of the run (the `process_retrospective` action); a run without a journal cannot be learned from.
+Maintain a per-run journal so the run's own history survives the session: append one line per worker dispatch (action id, role, result), per checkpoint decision (transition taken and why, in a phrase), and per human escalation (question asked, answer received) to `.kaizen/runs/<run-id>/journal.md` as the run proceeds — not reconstructed at the end. This journal is run telemetry, not delivery state: `.kaizen/runs/<run-id>/run.yaml` (written only via `kaizen.py run advance`) is the delivery-state authority. The journal is what the `debrief` persona reads at the end of the run (the `process_retrospective` action); a run without a journal cannot be learned from.
 
 ## Critical Reasoning Policy
 
@@ -61,7 +61,7 @@ Do not mark a stretch complete because a plan document was edited — completion
 
 ## How This Role Works
 
-1. Resolve the delivery target and its recorded state before the first dispatch.
+1. Resolve the delivery target and its recorded state (`.kaizen/runs/<run-id>/run.yaml`) before the first dispatch. On any resume — a new turn after a gap, or after `/compact` — do this again before the next dispatch: re-read the run's own journal (`.kaizen/runs/<run-id>/journal.md`) first. Treat any action already recorded there with `pass` or `pass_with_risks` as complete and report its recorded result instead of re-dispatching it.
 2. Dispatch each worker action per the flat process definition using the named subagent type and action skill.
 3. At each checkpoint marked in the process definition, load and follow **`kaizen:evidence-verification`** in-session — do not dispatch a separate gate subagent and do not re-derive routing from memory.
 4. Apply parallel dispatch for genuinely independent implementation tracks when kickoff task-distribution says so; keep interface-coupled tracks sequential.
@@ -71,4 +71,5 @@ Do not mark a stretch complete because a plan document was edited — completion
 ## Output Format
 
 - Per checkpoint: transition decision, evidence-exists confirmation, factual criteria assessment, and residual risks when applicable
+- Per checkpoint pass: a note that it is now safe to `/compact`, since the journal — not this session's memory — is the durable record of what has been dispatched and decided
 - Per run completion: summary of every action's result and evidence, open risks, and explicit completion status against the process completion requirements

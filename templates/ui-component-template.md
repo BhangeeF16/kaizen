@@ -1,6 +1,6 @@
 ---
 id: TEMPLATE-UI-COMPONENT
-title: "[TEMPLATE] Ui Component"
+title: "[TEMPLATE] UI Component"
 type: TEMPLATE
 status: Approved
 owner: Documentation Steward
@@ -12,29 +12,42 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-02
+last_updated: 2026-07-28
 ---
 
-# Ui Component Template
+# UI Component Template
 
-Use this template to create a Knowledge Object of this type.
+Use this template to create a Knowledge Object of type `COMP`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type. A `COMP` node holds exactly one UI component contract — see [Graph Node Schema](graph-schema.md).
 
-## Purpose
+```markdown
+---
+id: COMP-XXX
+title: "[COMP-XXX] <component name>"
+type: COMP
+status: Requirements
+domain: <e.g. checkout, accounting>
+related:
+  - <PAGE/API/US IDs this component appears on or is driven by>
+last_updated: <date>
+---
 
-State what this object owns and why it exists.
+# <component name>
 
-## Scope
+<One-sentence description of what this component is and where it appears.>
 
-Name what is in scope and out of scope.
+## Props / Inputs
 
-## Canonical Content
+| Prop | Type | Required | Notes |
+| --- | --- | --- | --- |
+| <prop name> | <type> | <yes/no> | <meaning, default> |
 
-Write the source-of-truth content here.
+## States
 
-## Relationships
+- <e.g. loading, empty, error, populated — each with the visible difference>
 
-List related capabilities, features, decisions, rules, references, and tests.
+## Behavior
 
-## Validation
+- <interaction> -> <resulting behavior, or the `[[API-XXX]]`/`[[CMD-XXX]]` it calls>
+```
 
-Describe how a reader proves this object is accurate and current.
+One component per file. A form with three independent sub-widgets worth reusing elsewhere is one `COMP` node per reusable sub-widget, not one file describing the whole form.

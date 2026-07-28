@@ -22,8 +22,8 @@ sequence:
       - user request
       - relevant feature or capability docs
     required_outputs:
-      - planning.md
-      - requirement register (every atomic requirement/rule/decision/story extracted from the request, classified per Documentation Standard's Canonical Ownership Rules table, each row carrying a status of draft/questioned/resolved/promoted)
+      - discovery/notes.md (this run's `.kaizen/runs/<run-id>/discovery/notes.md`)
+      - requirement register within that file (every atomic requirement/rule/decision/story extracted from the request, classified per Documentation Standard's Canonical Ownership Rules table, each row carrying a status of draft/questioned/resolved/promoted)
       - assumptions
       - open questions
       - acceptance criteria
@@ -35,7 +35,7 @@ sequence:
     skill: planning-security-scope
     role: security-reviewer
     required_inputs:
-      - planning.md
+      - discovery/notes.md
     required_outputs:
       - security-sensitive actors and actions
       - abuse cases
@@ -47,22 +47,22 @@ sequence:
     required_inputs:
       - blocking question
     required_outputs:
-      - answered question recorded in planning.md (interactively with the user and in writing) and blocking_questions cleared in the target README's Status block
+      - answered question recorded in discovery/notes.md (interactively with the user and in writing) and blocking_questions cleared in run.yaml
       - every requirement-register row moved from questioned to resolved
   - action: promote_to_product_knowledge
     skill: write-document
-    dispatch_args: {mode: create, doctype: from-requirement-register-row}
+    dispatch_args: {mode: create}   # doctype is resolved per row from that row's own classification (business-rule/requirement/nfr/user-story/adr/...) -- one write-document dispatch per resolved row, never a single fixed doctype for the whole action
     role: business-analyst
     supporting_roles: [documentation-steward]
     required_inputs:
-      - requirement register with no draft or questioned rows
+      - requirement register (discovery/notes.md) with no draft or questioned rows
     required_outputs:
-      - a created or updated file in the destination canonical folder (business-rules/, decisions/, capabilities/, user-stories/, architecture/) for every resolved row, written with lifecycle status Requirements (draft) — not Approved
-      - the destination folder's README index updated to list the new/changed entry
-      - requirement-register rows marked promoted with a link to the filed document
+      - a graph node created via `kaizen graph new <doctype>` for every resolved row, status Requirements (per write-document's `mode: create` contract) — never Approved at this point
+      - "`kaizen run link-nodes --created` recording each new node id against this run's discovery/manifest.yaml"
+      - requirement-register rows marked promoted with a link to the filed node id
   - checkpoint: planning_review
     required_inputs:
-      - planning.md
+      - discovery/notes.md
       - requirement register with all rows promoted
     required_outputs:
       - readiness score
@@ -80,10 +80,10 @@ sequence:
     skill: clarify-requirements
     role: solution-architect
     required_inputs:
-      - planning.md
+      - discovery/notes.md
       - requirement register with all rows promoted (draft status)
     required_outputs:
-      - Solution-Architect open questions recorded in design.md (technical/architectural gaps the Business Analyst would not have surfaced — ownership, integration boundary, NFR feasibility, contradiction with an existing ADR/BR)
+      - Solution-Architect open questions recorded in design/design.md (technical/architectural gaps the Business Analyst would not have surfaced — ownership, integration boundary, NFR feasibility, contradiction with an existing ADR/BR)
       - every recorded question answered interactively with the user and in writing, or an explicit statement that none were raised
     routing_override:
       on_score_below_minimum: clarify_requirements
@@ -95,9 +95,9 @@ sequence:
       - promoted requirement register in draft status
       - resolved Solution-Architect open questions from clarify_requirements
     required_outputs:
-      - each promoted document's lifecycle status flipped from Requirements (draft) to Approved
-      - requirement-register rows marked finalized
-      - target README's Status block Result set to pass or pass_with_risks, with Blocking Questions confirmed empty
+      - each promoted graph node's status flipped from Requirements to Approved via `kaizen graph update <id> --status Approved` — never a hand edit
+      - requirement-register rows (in discovery/notes.md) marked finalized
+      - run.yaml result set to pass or pass_with_risks via `kaizen run advance`, with blocking_questions confirmed empty
     routing_override:
       on_score_below_minimum: clarify_requirements
   - action: visual_design
@@ -105,12 +105,12 @@ sequence:
     role: ui-ux-developer
     applicability: UI-bearing targets only; ends at a mandatory manual-approval hold
     required_inputs:
-      - planning.md
+      - discovery/notes.md
       - finalize_promoted_knowledge output with no unresolved questions
-      - requirements.md Cross-Cutting Design Constraint and candidate token table
-      - erd.md screen/actor inventory
+      - NFR graph nodes for cross-cutting design constraints in scope (`kaizen graph query --type NFR`)
+      - screen/actor inventory derived from FR graph nodes (screens implied by in-scope requirements) and US graph nodes (actors) — `kaizen graph query --type FR` / `--type US`; no PAGE graph node exists yet at this point in the sequence, so this is drawn from FR/US, not queried from PAGE
     required_outputs:
-      - design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, and Figma file link
+      - design/design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, candidate token table, and Figma file link
       - wireframe index mapping each in-scope screen to its Figma wireframe node/link
     routing_override:
       on_pass: stop_for_manual_approval
@@ -120,10 +120,10 @@ sequence:
     role: ui-ux-developer
     applicability: UI-bearing targets only; requires the recorded manual approval from visual_design
     required_inputs:
-      - HITL-approved design-system.md from visual_design
-      - requirements.md FR catalog
-      - relevant user-story documents for in-scope actors
-      - relevant business rules referenced by in-scope screens (e.g. BR-002)
+      - HITL-approved design/design-system.md from visual_design
+      - FR graph nodes in scope (`kaizen graph query --type FR --domain <domain>`)
+      - relevant US graph nodes for in-scope actors (`kaizen graph query --type US`)
+      - relevant BR graph nodes referenced by in-scope screens (`kaizen graph get <id>`, e.g. BR-0002)
     required_outputs:
       - high-fidelity Figma prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
       - mock/API-gap annotations for any screen designed ahead of its backend contract
@@ -131,13 +131,13 @@ sequence:
     skill: technical-design
     role: solution-architect
     supporting_roles: [db-administrator]
-    stop_condition: a system-wide decision (architecture change, migration, cross-cutting concern) halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR file. To satisfy it, dispatch write-document (dispatch_args mode=create, doctype=adr) to draft adr-draft.md from planning.md and the promoted requirement register, front-matter status Design, body Status Proposed, with a rollback plan when the request reached this stage via the migrate verb; then run an ordinary evidence-verification checkpoint pass over the draft (same global gate — no bespoke threshold) before filing it into product-knowledge/decisions/ under a permanent ADR number with front-matter status flipped to Approved and body Status to Accepted. A below-minimum or failed check returns to the write-document dispatch, never forward.
+    stop_condition: a system-wide decision (architecture change, migration, cross-cutting concern) halts this action until an ADR reaches Approved lifecycle status, verified by reading the ADR graph node. To satisfy it, dispatch write-document (dispatch_args mode=create, doctype=adr) to create the ADR node from discovery/notes.md and the promoted requirement register, status Design, body Status Proposed, with a rollback plan when the request reached this stage via the migrate verb; then run an ordinary evidence-verification checkpoint pass over the draft (same global gate — no bespoke threshold) before flipping its status to Approved via `kaizen graph update <id> --status Approved` (body Status to Accepted) — never a hand edit. A below-minimum or failed check returns to the write-document dispatch, never forward.
     required_inputs:
-      - planning.md
+      - discovery/notes.md
       - finalize_promoted_knowledge output with no unresolved questions
-      - design-system.md and approved prototypes from detailed_prototypes, when the capability has a UI surface in scope
+      - design/design-system.md and approved prototypes from detailed_prototypes, when the capability has a UI surface in scope
     required_outputs:
-      - design.md
+      - design/design.md
       - integration boundaries
       - required diagrams
       - NFR review
@@ -149,7 +149,7 @@ sequence:
     skill: security-architecture-review
     role: security-reviewer
     required_inputs:
-      - design.md
+      - design/design.md
     required_outputs:
       - security NFR evidence
       - tenant and auth boundary review
@@ -158,17 +158,17 @@ sequence:
     skill: testability-review
     role: qa-engineer
     required_inputs:
-      - design.md
+      - design/design.md
     required_outputs:
       - testability notes
       - failure-path coverage
       - validation strategy
   - checkpoint: delivery_slice        # productive - the delivery-lead defines the implementation slice here
     required_inputs:
-      - planning.md
-      - design.md
+      - discovery/notes.md
+      - design/design.md
     required_outputs:
-      - smallest useful implementation slice
+      - smallest useful implementation slice, written as planning/execplan.md (via write-document, dispatch_args mode=create doctype=implementation-plan, per exec-plans-standard) — this is what backend_implementation/frontend_implementation/diff_review/kickoff_readiness consume downstream
       - stop conditions
       - readiness score
     routing:
@@ -180,7 +180,7 @@ sequence:
       on_security_gap: security_architecture_review
   - checkpoint: design_review
     required_inputs:
-      - design.md
+      - design/design.md
       - validation strategy
     required_outputs:
       - design readiness decision
@@ -197,8 +197,8 @@ sequence:
   - checkpoint: kickoff_readiness     # productive - prerequisites, validation gate, stop conditions, AND the task
                                       # distribution deciding which tracks below run in parallel worktrees
     required_inputs:
-      - implementation-plan.md
-      - design.md when applicable
+      - planning/execplan.md
+      - design/design.md when applicable
     required_outputs:
       - prerequisites
       - validation gate
@@ -216,7 +216,7 @@ sequence:
     supporting_roles: [db-administrator]
     parallel_group: implementation_tracks
     required_inputs:
-      - implementation-plan.md
+      - planning/execplan.md
     required_outputs:
       - source or documentation changes
       - targeted backend validation
@@ -249,12 +249,12 @@ sequence:
       - operational risk notes
   - action: documentation_update
     skill: write-document
-    dispatch_args: {mode: update, doctype: existing-doc-in-scope}
+    dispatch_args: {mode: update}   # doctype/target id or path is resolved per what changed -- a graph node id + field via `kaizen graph update`, or a non-graph run-workspace file, per write-document's own graph-mapped/non-graph split
     role: documentation-steward
     required_inputs:
       - changed behavior
     required_outputs:
-      - updated docs
+      - updated graph node(s) via `kaizen graph update`, or an updated non-graph doc, per what changed
       - updated manifests
       - vector refresh when needed
   - checkpoint: implementation_review
@@ -277,7 +277,7 @@ sequence:
     supporting_roles: [db-administrator]
     required_inputs:
       - implementation diff
-      - implementation-plan.md
+      - planning/execplan.md
     required_outputs:
       - correctness findings or explicit no-findings
       - simplification/reuse/efficiency notes
@@ -431,12 +431,12 @@ parallel_dispatch:
 completion:
   status: completed
   requires:
-    - acceptance result recorded (record_outcome) and the target's status record updated in the same change set
+    - acceptance result recorded (record_outcome) and run.yaml updated in the same change set (via `kaizen run advance`)
     - documentation validation evidence recorded
     - manifest path validation recorded when manifests actually changed
     - vector refresh evidence recorded when meaningful docs actually changed
     - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
-    - run journal exists for this run under the workspace run-log directory
+    - journal.md exists for this run under `.kaizen/runs/<run-id>/`
 stop_conditions:
   - target feature does not resolve uniquely
   - target is larger than one run can meaningfully cover and the user has not approved a split

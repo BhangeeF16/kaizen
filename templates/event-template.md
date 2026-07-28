@@ -12,29 +12,42 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-02
+last_updated: 2026-07-28
 ---
 
 # Event Template
 
-Use this template to create a Knowledge Object of this type.
+Use this template to create a Knowledge Object of type `EVT`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type. An `EVT` node holds exactly one domain event and its payload shape — see [Graph Node Schema](graph-schema.md).
 
-## Purpose
+```markdown
+---
+id: EVT-XXX
+title: "[EVT-XXX] <event name, past tense>"
+type: EVT
+status: Requirements
+domain: <e.g. checkout, accounting>
+related:
+  - <CMD/ENT IDs this event is emitted by or affects>
+last_updated: <date>
+---
 
-State what this object owns and why it exists.
+# <event name, past tense>
 
-## Scope
+<One-sentence description of what happened and why it matters to a consumer.>
 
-Name what is in scope and out of scope.
+## Payload
 
-## Canonical Content
+| Field | Type | Notes |
+| --- | --- | --- |
+| <field name> | <type> | <meaning, or reference to `[[ENT-XXX]]`> |
 
-Write the source-of-truth content here.
+## Emitted By
 
-## Relationships
+- `[[CMD-XXX]]`
 
-List related capabilities, features, decisions, rules, references, and tests.
+## Consumed By
 
-## Validation
+- <known consumers of this event, if any — a service name or another `[[CMD-XXX]]` it triggers>
+```
 
-Describe how a reader proves this object is accurate and current.
+One event per file. A "created" and an "updated" event on the same entity are two separate `EVT-XXX` files.

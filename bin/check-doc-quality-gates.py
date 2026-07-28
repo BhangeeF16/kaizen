@@ -33,7 +33,7 @@ the edited file -- the one marker every valid Claude Code plugin always has,
 regardless of what product or workspace it's deployed into), and only
 against this plugin's own root-level Markdown Knowledge Objects (README.md,
 AGENTS.md, CHANGELOG.md, and similar). It deliberately excludes `skills/`,
-`agents/`, `bin/`, `hooks/`, `.agent/`, and `templates/` -- those are Claude
+`agents/`, `commands/`, `bin/`, `hooks/`, `.agent/`, and `templates/` -- those are Claude
 Code plugin-native or session-local content using a different (or no)
 frontmatter schema (`SKILL.md`'s own `name`/`description` shape, or an
 ExecPlan's explicitly frontmatter-free shape), not this standard's
@@ -86,8 +86,14 @@ APPROVED_TYPES = {
     "CAP", "FEAT", "ADR", "DEC", "ARCH", "BR", "BP", "API", "EVT", "CMD",
     "QRY", "INT", "PAGE", "COMP", "COMPETENCY", "FLOW", "SEC", "NFR", "TEST",
     "AC", "QST", "ASM", "RSK", "CNS", "GUIDE", "STD", "TEMPLATE", "MAP",
-    "MEM", "REF", "RMAP", "PLAN",
+    "MEM", "REF", "RMAP", "PLAN", "FR", "US", "ENT",
 }
+
+# Graph-node types (templates/graph-schema.md) that hold exactly one
+# rule/behavior per file -- the atomicity heuristic below only applies to
+# these two.
+ATOMICITY_TYPES = {"BR", "FR"}
+TOP_LEVEL_BULLET_RE = re.compile(r"(?m)^[-*]\s+\S")
 
 APPROVED_STATUSES = {
     "Idea", "Discovery", "Requirements", "Design", "Approved",
@@ -97,8 +103,8 @@ APPROVED_STATUSES = {
 # Path segments (repo-root-relative, forward-slash-normalized) this hook
 # never enforces the metadata audit against -- see module docstring "Scope".
 EXCLUDED_MD_SEGMENTS = (
-    "/skills/", "/agents/", "/bin/", "/hooks/", "/.agent/", "/templates/",
-    "/node_modules/", "/.git/",
+    "/skills/", "/agents/", "/commands/", "/bin/", "/hooks/", "/.agent/",
+    "/templates/", "/node_modules/", "/.git/",
 )
 
 # CHANGELOG.md is a documented exception to the *old-path* / dangling-link
@@ -207,6 +213,27 @@ def check_metadata(content: str, repo_relative: str) -> list:
         )
 
     return problems
+
+
+def check_atomicity(content: str, repo_relative: str, doc_type) -> list:
+    """Non-blocking atomicity heuristic: a `BR` or `FR` graph node holds
+    exactly one rule/behavior per file (templates/graph-schema.md). Flags --
+    never blocks -- a body with more than one top-level bullet, a common
+    sign several rules got crammed into one node. Returns warning strings,
+    never fed to `deny()`."""
+    if doc_type not in ATOMICITY_TYPES:
+        return []
+    stripped = content[1:] if content.startswith("﻿") else content
+    m = FRONT_MATTER_RE.match(stripped)
+    body = stripped[m.end():] if m else stripped
+    bullets = TOP_LEVEL_BULLET_RE.findall(body)
+    if len(bullets) > 1:
+        return [
+            f"'{repo_relative}' body has {len(bullets)} top-level bullets; "
+            f"`{doc_type}` nodes should hold exactly one rule/behavior per "
+            "templates/graph-schema.md (flag only -- not blocking)."
+        ]
+    return []
 
 
 def check_dangling_links(content: str, file_dir: Path, repo_relative: str) -> list:
@@ -324,17 +351,44 @@ def main():
         sys.exit(0)  # couldn't determine resulting content -- fail open
 
     problems = []
+    warnings = []
 
     if not is_excluded_md_path(repo_relative):
         problems += check_metadata(content, repo_relative)
         if file_path.name.lower() not in OLD_PATH_EXEMPT_FILENAMES:
             problems += check_dangling_links(content, file_path.parent, repo_relative)
+        front_matter = extract_front_matter(content)
+        doc_type = extract_field(front_matter, "type") if front_matter else None
+        warnings += check_atomicity(content, repo_relative, doc_type)
 
     if problems:
         deny(problems)
 
+    if warnings:
+        # Non-blocking: printed to stdout, exit 0, never denies the call.
+        print(
+            "check-doc-quality-gates hook (advisory, not blocking):\n"
+            + "\n".join(f"  - {w}" for w in warnings)
+        )
+
     sys.exit(0)
 
 
+def _selftest():
+    """Minimal assert-based self-check for check_atomicity() and the
+    APPROVED_TYPES additions -- run with `python check-doc-quality-gates.py
+    --selftest`."""
+    one_bullet = "---\ntype: BR\n---\n# Rule\n\n- only bullet\n"
+    two_bullets = "---\ntype: FR\n---\n# Behavior\n\n- first\n- second\n"
+    assert check_atomicity(one_bullet, "x.md", "BR") == []
+    assert len(check_atomicity(two_bullets, "x.md", "FR")) == 1
+    assert check_atomicity(two_bullets, "x.md", "US") == []  # not an atomicity type
+    assert {"FR", "US", "ENT"} <= APPROVED_TYPES
+    print("check-doc-quality-gates.py: selftest OK")
+
+
 if __name__ == "__main__":
-    main()
+    if "--selftest" in sys.argv:
+        _selftest()
+    else:
+        main()

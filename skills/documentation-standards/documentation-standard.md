@@ -174,7 +174,7 @@ A `stateDiagram-v2` block is required in an `erd.md` file for any entity whose d
 
 The state diagram's transitions must match the entity's `technical-design.md` (or equivalent canonical prose) transition rules exactly — same states, same legal edges, same terminal states. If the two ever disagree, that disagreement is a real documentation defect to resolve (pick the actually-implemented behavior as correct and fix the other document), not something to paper over by omitting the diagram.
 
-Example — `FlockBatch.Status` in `product-knowledge/capabilities/farmops/erd.md`:
+Example:
 
 ```mermaid
 stateDiagram-v2

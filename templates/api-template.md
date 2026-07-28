@@ -1,6 +1,6 @@
 ---
 id: TEMPLATE-API
-title: "[TEMPLATE] Api"
+title: "[TEMPLATE] API"
 type: TEMPLATE
 status: Approved
 owner: Documentation Steward
@@ -12,29 +12,52 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-02
+last_updated: 2026-07-28
 ---
 
-# Api Template
+# API Template
 
-Use this template to create a Knowledge Object of this type.
+Use this template to create a Knowledge Object of type `API`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type. An `API` node holds exactly one endpoint/operation contract — see [Graph Node Schema](graph-schema.md).
 
-## Purpose
+```markdown
+---
+id: API-XXX
+title: "[API-XXX] <verb + resource, e.g. Create Invoice>"
+type: API
+status: Requirements
+domain: <e.g. checkout, accounting>
+related:
+  - <CMD/ENT/FR IDs this endpoint realizes or reads/writes>
+last_updated: <date>
+---
 
-State what this object owns and why it exists.
+# <verb + resource>
 
-## Scope
+`<METHOD> <path>`
 
-Name what is in scope and out of scope.
+<One-sentence description of what this endpoint does.>
 
-## Canonical Content
+## Request
 
-Write the source-of-truth content here.
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| <field name> | <type> | <yes/no> | <meaning, format> |
 
-## Relationships
+## Response
 
-List related capabilities, features, decisions, rules, references, and tests.
+| Field | Type | Notes |
+| --- | --- | --- |
+| <field name> | <type> | <meaning, or reference to `[[ENT-XXX]]`> |
 
-## Validation
+## Errors
 
-Describe how a reader proves this object is accurate and current.
+| Status | Condition |
+| --- | --- |
+| <e.g. 404> | <condition> |
+
+## Authorization
+
+<Who/what can call this endpoint — a role, a scope, or "public".>
+```
+
+One endpoint per file. A resource's `GET`, `POST`, and `DELETE` are three separate `API-XXX` files, cross-linked to the same `[[ENT-XXX]]`.

@@ -19,7 +19,7 @@ The exact action sequence, the conditional-design rule, completion criteria, and
 
 ## Resolving the target
 
-Before dispatching anything: resolve exactly one target (this process's own stop conditions include *target does not resolve uniquely*, *business outcome is unclear*, and *target ownership is unclear* — any one is a reason to stop and ask, not guess). Load **`kaizen:delivery-governance`** and read the target's current state; then open this run's journal under this workspace's run-log directory (`.agent/runs/`).
+Before dispatching anything: resolve exactly one target (this process's own stop conditions include *target does not resolve uniquely*, *business outcome is unclear*, and *target ownership is unclear* — any one is a reason to stop and ask, not guess). Load **`kaizen:delivery-governance`** and read the run's current state (`.kaizen/runs/<run-id>/run.yaml`), running `kaizen.py run init` if none exists yet; then open this run's journal at `.kaizen/runs/<run-id>/journal.md`.
 
 ## The design-in-scope decision — this command's central departure
 

@@ -12,29 +12,44 @@ depends_on:
   - $root/README.md
 related:
   - $root/README.md
-last_updated: 2026-07-02
+last_updated: 2026-07-28
 ---
 
 # Integration Template
 
-Use this template to create a Knowledge Object of this type.
+Use this template to create a Knowledge Object of type `INT`. Do not use the generic Purpose/Scope/Canonical Content/Relationships/Validation shell for this type. An `INT` node holds exactly one external integration contract — see [Graph Node Schema](graph-schema.md).
 
-## Purpose
+```markdown
+---
+id: INT-XXX
+title: "[INT-XXX] <external system name>"
+type: INT
+status: Requirements
+domain: <e.g. checkout, accounting>
+related:
+  - <FR/API/CMD IDs that depend on this integration>
+last_updated: <date>
+---
 
-State what this object owns and why it exists.
+# <external system name>
 
-## Scope
+<One-sentence description of what this external system provides and why the product depends on it.>
 
-Name what is in scope and out of scope.
+## Contract
 
-## Canonical Content
+<The actual interface used — endpoint, SDK method, or protocol — and the shape of data exchanged.>
 
-Write the source-of-truth content here.
+## Authentication
 
-## Relationships
+<How the product authenticates to this system, in terms of the mechanism, not the actual secret value.>
 
-List related capabilities, features, decisions, rules, references, and tests.
+## Failure Handling
 
-## Validation
+<What happens when this integration is unavailable or returns an error — degrade, retry, queue, fail the request.>
 
-Describe how a reader proves this object is accurate and current.
+## Owner
+
+<Which team or vendor contact owns this integration on the external side, if known.>
+```
+
+One external system per file. A vendor exposing both a payments API and a webhook callback is one `INT` node if both are the same contract, or two if they are genuinely independent failure domains — use judgment, but never merge two unrelated vendors into one file.

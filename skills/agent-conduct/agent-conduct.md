@@ -14,7 +14,7 @@ depends_on:
 related:
   - ai-contributor-guide.md
   - ../AGENTS.md
-last_updated: 2026-07-16
+last_updated: 2026-07-28
 ---
 
 # Agent Conduct
@@ -45,6 +45,15 @@ For files longer than approximately 150 lines, read only the relevant range rath
 ## Narrow Grep Search
 
 Scope searches with specific file-type or path filters rather than searching the entire repository broadly.
+
+## Structural Search Before Text Search
+
+Reach for text search last, not first — pick the tool that understands the thing you're looking for:
+
+- **Symbol navigation, type lookup, "where is X defined/used"**: prefer your environment's language-server or code-graph tool, when one is connected. Trust its answer rather than re-reading files to double-check it.
+- **Syntax patterns, structural queries, multi-file mechanical refactors**: prefer a structural/AST-pattern tool over line-based text search when one is connected.
+- **Literal text or comment matches explicitly asked for, or no structural tool is connected**: fall back to grep/rg.
+- **This repository's own graph nodes (`graph/nodes/`)**: never grep them for anything beyond a literal string. Grep sees raw YAML/Markdown; it cannot resolve edges, statuses, or semantic rank. Use `kaizen.py graph query`/`get`/`context` (see [bin/README.md](../../bin/README.md)) instead — that is what those verbs exist for. Grep stays the right tool for this repository's own source (`bin/`, `skills/`, `commands/`, `agents/`).
 
 ## Precision Code Edits
 

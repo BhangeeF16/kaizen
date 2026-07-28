@@ -21,9 +21,9 @@ The exact action sequence, checkpoint positions, completion criteria, and stop c
 
 Before dispatching anything: resolve exactly one feature target this run is about (matching this workspace's feature-slug naming convention, or whatever unambiguous identifier the requester actually gave you). If the request could plausibly mean more than one feature, or names no feature at all, stop and ask. If the target turns out to be larger than one run can meaningfully cover, stop and ask how to split it — never silently narrow scope.
 
-Once resolved, load **`kaizen:delivery-governance`** and read the target's current state (README `## Status` block, `.delivery-status.yaml`, or `process-state.yaml`). No recorded state: begin at the process's own `entry` action. Existing state: resume at the recorded position — never restart from the beginning and never skip past a stretch whose own state does not show a passing result.
+Once resolved, load **`kaizen:delivery-governance`** and read the run's current state (`.kaizen/runs/<run-id>/run.yaml`). No such run yet: run `kaizen.py run init` and begin at the process's own `entry` action. Existing run: resume at the recorded position — never restart from the beginning and never skip past a stretch whose own state does not show a passing result.
 
-Then open this run's journal: one file for this run under this workspace's run-log directory (`.agent/runs/`), appended to live per the persona's Run Journal duty — one line per dispatch, checkpoint decision, and human escalation, written as they happen, not reconstructed at the end.
+Then open this run's journal: `.kaizen/runs/<run-id>/journal.md`, appended to live per the persona's Run Journal duty — one line per dispatch, checkpoint decision, and human escalation, written as they happen, not reconstructed at the end.
 
 ## Dispatch mechanics — one action at a time
 
