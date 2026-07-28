@@ -339,7 +339,7 @@ def _semantic_ids(graph_root: Path, semantic_text: str, top: int = 20) -> list:
     ranked node ids out of its human-readable stdout in rank order. Degrades
     to an empty list (never raises) if no vector index has been built yet --
     a missing index is a setup gap, not a query error."""
-    index_dir = graph_root.parent / ".vector"
+    index_dir = graph_root.parent / ".vector" / "indexes"
     script = Path(__file__).resolve().parent / "search-vector-db.py"
     if not index_dir.is_dir() or not script.is_file():
         return []
