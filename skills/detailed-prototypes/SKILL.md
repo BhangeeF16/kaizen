@@ -20,7 +20,7 @@ One synchronous `Agent`-tool call, `subagent_type: ui-ux-developer`. Do not disp
 
 ## Required outputs (all mandatory)
 
-- High-fidelity Figma prototypes per in-scope screen, each tracing to a functional requirement, user story, or acceptance criterion.
+- High-fidelity prototypes per in-scope screen, each tracing to a functional requirement, user story, or acceptance criterion.
 - Mock/API-gap annotations for any screen designed ahead of its backend contract.
 
 ## Result

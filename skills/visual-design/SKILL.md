@@ -1,6 +1,6 @@
 ---
 name: visual-design
-description: "Use when a UI-bearing target needs its visual design system produced or confirmed current: design tokens, palette, typography, spacing, iconography, component style guide, Figma file link, and a wireframe index mapping each in-scope screen to its wireframe. This is the visual_design action of the design stretch — one Agent-tool dispatch with subagent_type ui-ux-developer — applicable to UI-bearing capabilities/features only (skip for backend-only design passes), and it ends at a mandatory human-approval checkpoint: detailed-prototypes must not begin until the human has approved this action's output."
+description: "Use when a UI-bearing target needs its visual design system produced or confirmed current: design tokens, palette, typography, spacing, iconography, component style guide, design-tool file link, and a wireframe index mapping each in-scope screen to its wireframe. This is the visual_design action of the design stretch — one Agent-tool dispatch with subagent_type ui-ux-developer — applicable to UI-bearing capabilities/features only (skip for backend-only design passes), and it ends at a mandatory human-approval checkpoint: detailed-prototypes must not begin until the human has approved this action's output."
 ---
 
 # Visual Design
@@ -20,8 +20,8 @@ One synchronous `Agent`-tool call, `subagent_type: ui-ux-developer`. Skip this a
 
 ## Required outputs (all mandatory)
 
-- `design-system.md` created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, and Figma file link.
-- A wireframe index mapping each in-scope screen to its Figma wireframe node/link.
+- `design-system.md` created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, and the design-tool file link.
+- A wireframe index mapping each in-scope screen to its wireframe node/link in the design tool.
 
 ## Rules — mandatory approval gate
 

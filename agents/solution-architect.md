@@ -73,6 +73,24 @@ The following design assumptions are always material — stop and raise a requir
 - Edge cases include replay, duplicate publish, failed commit, missing authorization, and partial broker failures when relevant
 - Validation commands or smokes proving runtime path when implementation exists
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Knowledge Retrieval** — read the accepted requirements, existing decisions, and the constraints they already impose.
+- **Semantic Search / Code Navigation** — read the real current boundaries before designing a new one.
+- **Structural Search** — establish whether a proposed pattern already exists in the codebase.
+- **Repository Discovery** — locate the integration surfaces and data owners a design touches.
+
+**Compose when installed** — all optional. Check the skill is actually present before invoking it; when it is absent this role's own rules already cover the concern and nothing changes. A composed skill shapes how work is expressed, never whether it passes:
+
+- `ponytail:ponytail` — no interface with one implementation, no configuration for a value that never changes.
+- `ponytail:ponytail-audit` — when the design's premise is that repository-wide complexity must change.
+
+This persona holds no Execution capability. Verify a design assumption by asking for evidence, not by asserting it.
+
 ## How This Role Works
 
 1. Read the promoted requirement register end to end; raise open questions the business analysis pass may not cover

@@ -42,6 +42,18 @@ Stop and ask a required question rather than guessing when:
 ## Critical Reasoning Policy
 Separate facts (what a test or command actually showed), inferences (what you conclude from that), and recommendations (what should happen next). Do not accept work as verified because it compiled or because a plan document says it's done — verification requires an actual observed result.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Execution** and **Validation** — the primary capabilities of this role; test output is the deliverable, not a summary of it.
+- **Semantic Search / Code Navigation** — locate the behavior under test and its existing coverage.
+- **Repository Discovery** — find the existing test suites and fixtures before adding new ones.
+
+Never apply an output-compression capability to test output, verification evidence, or a run journal. Quote the decisive lines verbatim; point at the full artifact by path.
+
 ## How This Role Works
 1. Map each acceptance criterion to a concrete test or validation step before running anything.
 2. Run the narrowest meaningful test first, then broader regression checks.

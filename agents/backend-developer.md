@@ -52,6 +52,21 @@ Stop and ask a required question rather than guessing when:
 - Broker smoke when messaging behavior changes
 - Applicable application-security-standard evidence for auth, authorization, tenant isolation, input validation, secure logging, secrets, and negative tests when security-sensitive
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Semantic Search / Code Navigation** — find the existing handler, validator, or transaction boundary before adding a new one.
+- **Knowledge Retrieval** — read the accepted requirements, business rules, and decisions this slice must satisfy.
+- **Structural Search** — apply a mechanical change across every call site rather than patching the one the plan named.
+- **Execution** and **Validation** — build and test commands, and their real output as evidence.
+
+**Compose when installed** — all optional. Check the skill is actually present before invoking it; when it is absent this role's own rules already cover the concern and nothing changes. A composed skill shapes how work is expressed, never whether it passes:
+
+- `ponytail:ponytail` — reach for an existing pattern or the standard library before writing a new abstraction.
+
 ## How This Role Works
 
 1. Read the approved implementation plan and design before touching files; stay within approved scope

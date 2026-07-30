@@ -41,6 +41,16 @@ Stop and ask a required question rather than guessing when:
 - Manifest and index path validation when manifests or indexes changed.
 - An acceptance audit — assumptions, edge cases, validation strategy, residual gaps — when the change is being accepted as complete.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Knowledge Retrieval** — establish the canonical owner of a fact before writing it anywhere.
+- **Text Search** and **Repository Discovery** — find every incoming reference to a path before moving or deleting it.
+- **Execution** — rebuild the generated index after knowledge-graph nodes change.
+
 ## How This Role Works
 1. Identify the canonical owner of the topic before writing or editing anything — search first, don't assume none exists.
 2. When a fact is duplicated across documents, collapse it to one owner and link the rest.

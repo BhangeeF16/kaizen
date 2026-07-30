@@ -48,6 +48,21 @@ Stop and ask a required question rather than guessing when:
 - Unknown API gaps recorded as questions, not silently filled in
 - Acceptance criteria exist before implementation begins when the project gates frontend delivery
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Semantic Search / Code Navigation** — find the existing component, hook, or client-state pattern before adding one.
+- **Repository Discovery** — locate the accepted API contract and the design artifacts this screen implements.
+- **Knowledge Retrieval** — read the accepted user story and acceptance criteria the UI must satisfy.
+- **Execution** and **Validation** — build and test commands, and their real output as evidence.
+
+**Compose when installed** — all optional. Check the skill is actually present before invoking it; when it is absent this role's own rules already cover the concern and nothing changes. A composed skill shapes how work is expressed, never whether it passes:
+
+- `ponytail:ponytail` — a native platform feature or existing component before a new dependency.
+
 ## How This Role Works
 
 1. Confirm the accepted API contract exists before writing code

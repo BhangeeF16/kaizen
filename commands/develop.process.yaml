@@ -110,8 +110,8 @@ sequence:
       - NFR graph nodes for cross-cutting design constraints in scope (`kaizen graph query --type NFR`)
       - screen/actor inventory derived from FR graph nodes (screens implied by in-scope requirements) and US graph nodes (actors) — `kaizen graph query --type FR` / `--type US`; no PAGE graph node exists yet at this point in the sequence, so this is drawn from FR/US, not queried from PAGE
     required_outputs:
-      - design/design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, candidate token table, and Figma file link
-      - wireframe index mapping each in-scope screen to its Figma wireframe node/link
+      - design/design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, candidate token table, and the design-tool file link
+      - wireframe index mapping each in-scope screen to its wireframe node/link in the design tool
     routing_override:
       on_pass: stop_for_manual_approval
       on_pass_with_risks: stop_for_manual_approval
@@ -125,7 +125,7 @@ sequence:
       - relevant US graph nodes for in-scope actors (`kaizen graph query --type US`)
       - relevant BR graph nodes referenced by in-scope screens (`kaizen graph get <id>`, e.g. BR-0002)
     required_outputs:
-      - high-fidelity Figma prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
+      - high-fidelity prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
       - mock/API-gap annotations for any screen designed ahead of its backend contract
   - action: technical_design
     skill: technical-design
