@@ -64,7 +64,7 @@ When the `kickoff_readiness` task distribution marks the `parallel_group` tracks
 
 ## Completion
 
-Do not report the run `completed` until the live-injected `completion.requires` is satisfied item by item — including the conditional items (manifest validation only when manifests actually changed; vector refresh evidence only when meaningful docs actually changed), the terminal ordering (`record_outcome` after knowledge maintenance, `process_retrospective` closing the run), and the run journal genuinely existing. Then produce the final summary: every action's result and evidence, every checkpoint decision, every residual risk still open, the retrospective's proposals and the human's decisions on them, and the explicit completion status.
+Do not report the run `completed` until the live-injected `completion.requires` is satisfied item by item — including the conditional items (manifest validation only when manifests actually changed; graph reindex evidence only when knowledge-graph nodes actually changed), the terminal ordering (`record_outcome` after knowledge maintenance, `process_retrospective` closing the run), and the run journal genuinely existing. Then produce the final summary: every action's result and evidence, every checkpoint decision, every residual risk still open, the retrospective's proposals and the human's decisions on them, and the explicit completion status.
 
 ## Meta-skill references
 

@@ -16,7 +16,7 @@ kaizen is a Claude Code plugin: commands, agent personas, skills, and a small se
 
 - The push/PR-approval hooks (`deny-unauthorized-push.py`, `approve-push.py`, `push_approval.py`) — anything that would let an unauthorized `git push`, `gh pr create`, or `gh pr merge` slip through the marker-based approval gate.
 - The worktree-checkout guard (`guard-worktree-checkout.py`) — anything that would let it fail to detect a real collision, or misidentify a directory as a primary checkout vs. a linked worktree.
-- The knowledge-search steering and documentation-quality hooks (`steer-knowledge-search.py`, `check-doc-quality-gates.py`) — a bypass that lets restricted content leak through unintended, or a false-positive/false-negative severe enough to be a real trust issue rather than a usability one.
+- The documentation-quality hook (`check-doc-quality-gates.py`) — a bypass that lets restricted content leak through unintended, or a false-positive/false-negative severe enough to be a real trust issue rather than a usability one.
 - Anything that would let a hook execute arbitrary code from untrusted input (a crafted tool-call payload, a crafted `.agent/workspace.map.yaml`, or similar) beyond what it's designed to read.
 
 Ordinary bugs that aren't security-relevant (a skill giving bad advice, a persona missing a rule, a broken doc link) belong in a regular GitHub issue, not a security report.

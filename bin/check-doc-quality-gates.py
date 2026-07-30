@@ -33,7 +33,9 @@ the edited file -- the one marker every valid Claude Code plugin always has,
 regardless of what product or workspace it's deployed into), and only
 against this plugin's own root-level Markdown Knowledge Objects (README.md,
 AGENTS.md, CHANGELOG.md, and similar). It deliberately excludes `skills/`,
-`agents/`, `commands/`, `bin/`, `hooks/`, `.agent/`, and `templates/` -- those are Claude
+`agents/`, `commands/`, `bin/`, `hooks/`, `.agent/`, `templates/`, and the
+GitHub-convention files (`.github/`, CONTRIBUTING.md, SECURITY.md and
+siblings, which GitHub renders raw) -- those are Claude
 Code plugin-native or session-local content using a different (or no)
 frontmatter schema (`SKILL.md`'s own `name`/`description` shape, or an
 ExecPlan's explicitly frontmatter-free shape), not this standard's
@@ -46,7 +48,7 @@ Payload shape (same contract as the existing hooks in this plugin): JSON on
 stdin, `{"tool_name": "Write"|"Edit", "tool_input": {...}, "cwd": "..."}`.
 Exit 0 with no output to allow the call. Exit 2 with an explanation on
 stderr to deny it -- Claude Code feeds that explanation back to Claude as
-actionable context, matching `steer-knowledge-search.py`'s established
+actionable context, matching this plugin's established
 contract. Fails open (exits 0) on any infrastructure gap it cannot resolve
 (file unreadable, repo root not found, front-matter unparseable in a way
 that suggests a tooling bug rather than a real violation) -- per this
@@ -104,8 +106,15 @@ APPROVED_STATUSES = {
 # never enforces the metadata audit against -- see module docstring "Scope".
 EXCLUDED_MD_SEGMENTS = (
     "/skills/", "/agents/", "/commands/", "/bin/", "/hooks/", "/.agent/",
-    "/templates/", "/node_modules/", "/.git/",
+    "/templates/", "/node_modules/", "/.git/", "/.github/",
 )
+
+# GitHub renders these by convention and shows YAML front matter as literal
+# text (worst in a PR template, which is pasted verbatim into every PR body),
+# so they cannot carry the metadata envelope this hook otherwise requires.
+EXCLUDED_MD_FILENAMES = {
+    "contributing.md", "security.md", "code_of_conduct.md", "license.md",
+}
 
 # CHANGELOG.md is a documented exception to the *old-path* / dangling-link
 # check specifically (quality-gates.md's own "Active old-path search" bullet
@@ -156,13 +165,15 @@ def find_repo_root(start_path: Path):
 
 def is_excluded_md_path(repo_relative: str) -> bool:
     normalized = "/" + repo_relative.replace("\\", "/").lower()
+    if normalized.rsplit("/", 1)[-1] in EXCLUDED_MD_FILENAMES:
+        return True
     return any(seg in normalized for seg in EXCLUDED_MD_SEGMENTS)
 
 
 def extract_front_matter(content: str):
     """Returns the raw front-matter block text, or None if the document
     doesn't start with one (content is checked after stripping a possible
-    UTF-8 BOM, matching this codebase's own `find-references.py` precedent
+    UTF-8 BOM, matching this codebase's own long-standing precedent
     of reading files as `utf-8-sig`)."""
     if content.startswith("﻿"):
         content = content[1:]

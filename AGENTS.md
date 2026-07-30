@@ -42,7 +42,7 @@ Each command live-injects its own `commands/<name>.process.yaml` (the flat actio
 2. Read [README](README.md) for a friendly introduction and command usage examples.
 3. For delivery work, invoke the matching command (`/develop`, `/fix-bug`, `/discover`) — each resolves its target and reads its recorded state per the `delivery-governance` skill before dispatching anything.
 4. For a single action outside a run, invoke that action's own skill directly with the persona that owns it.
-5. Use the local search index (a deploying project's own `.agent/.vector/`, via `bin/search-vector-db.py`) only after loading canonical context.
+5. Search a deploying project's own knowledge with `Grep`/`Glob` (and `graph/index.json` for structured node lookup) only after loading canonical context.
 
 ## Directory Index
 
@@ -52,8 +52,8 @@ Each command live-injects its own `commands/<name>.process.yaml` (the flat actio
   - **Action skills** (one directory per worker verb, e.g. `gather-requirements/`, `implement-slice/`, `reproduce-failure/`) — each defines one dispatchable unit of work: its rules, result contract, and (for merged verbs) an `arguments:`-parameterized body where the action id (and, for `write-document`, a doctype/mode pair) selects the contract. Five are merged verbs serving multiple actions: `implement-slice` (backend/frontend implementation, minimal fixes), `review-diff` (correctness and security-pattern passes), `review-evidence` (the four verification judgments), `record-evidence` (the three durable-recording actions), `write-document` (drafting an ADR, filing a promoted requirement row, updating docs after a slice).
   - **Meta-skills** — `evidence-verification` (the delivery-lead's in-session checkpoint procedure — reads routing directly off the currently-injected process definition, carries no copy of its own), `delivery-governance` (the state contract), `parallel-tracks` (worktree-parallel dispatch), `reasoning`, `governance`, `agent-conduct`, `documentation-standards`, `exec-plans-standard`, `init-workspace`.
 - [templates/](templates/README.md) — the 19 approved-doctype skeletons `write-document` fills: fifteen graph-node types (ADR, business rule, functional/non-functional requirement, user story, entity, and so on — see [templates/graph-schema.md](templates/graph-schema.md)) plus four non-graph doctypes (implementation plan, query, roadmap, test strategy).
-- [hooks/](hooks/hooks.json) — mechanical guardrails: knowledge-search steering, push authorization, worktree checkout guard, documentation quality gates, session-start nudge. All product-agnostic: no hook hardcodes a specific product's folder names, repository name, or path — see each script's own docstring for what, if anything, it reads from a deploying project's own `.agent/workspace.map.yaml`.
-- [bin/](bin/README.md) — bundled executables: `kaizen.py` (the CLI for the graph-native knowledge layer and run workspaces — `graph {init,new,get,update,remove,deprecate,link,unlink,query,context,reindex}` and `run {init,advance,status,link-nodes}`, thin argparse wrappers over `kaizen_graph.py`/`kaizen_run.py`), vector index build/search, reference finding, bulk content removal, the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
+- [hooks/](hooks/hooks.json) — mechanical guardrails: push authorization, worktree checkout guard, documentation quality gates, session-start nudge. All product-agnostic: no hook hardcodes a specific product's folder names, repository name, or path — see each script's own docstring for what, if anything, it reads from a deploying project's own `.agent/workspace.map.yaml`.
+- [bin/](bin/README.md) — bundled executables: `kaizen.py` (the CLI for the graph-native knowledge layer and run workspaces — `graph {init,new,get,update,remove,deprecate,link,unlink,query,context,reindex}` and `run {init,advance,status,link-nodes}`, thin argparse wrappers over `kaizen_graph.py`/`kaizen_run.py`), the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
 - [CHANGELOG](CHANGELOG.md) — the history of every significant change to this plugin.
 
 ## Lifecycle Statuses
@@ -66,7 +66,7 @@ Search before creating new files. Preserve canonical owners and update links whe
 
 ## Retired Concepts
 
-A concept is not retired until every reference to it is removed — in commands, skills, personas, and prose — in the same change that removes its backing files. Use `bin/find-references.py` to locate every reference before and after a retirement, and `bin/remove-matching-content.py` for bulk removal of a repeated retired pattern.
+A concept is not retired until every reference to it is removed — in commands, skills, personas, and prose — in the same change that removes its backing files. Grep the full tree for the retired term before and after the retirement; the "after" pass returning nothing is the evidence that the retirement is complete.
 
 ## Orchestration Rules
 

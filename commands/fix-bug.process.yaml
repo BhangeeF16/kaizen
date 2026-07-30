@@ -89,7 +89,7 @@ sequence:
     required_outputs:
       - updated docs
       - updated manifests
-      - vector refresh when needed
+      - graph reindex when needed
   - checkpoint: implementation_review
     required_inputs:
       - implementation evidence
@@ -173,7 +173,7 @@ sequence:
     required_outputs:
       - metadata validation
       - link validation
-      - vector evidence
+      - reindex evidence
   - checkpoint: verification_review
     required_inputs:
       - verification evidence
@@ -239,7 +239,7 @@ sequence:
       - changed knowledge base
     required_outputs:
       - generated index validation
-      - vector refresh output
+      - graph reindex output
   - action: record_maintenance_evidence
     skill: record-evidence
     role: documentation-steward

@@ -10,7 +10,7 @@ verbs) and kaizen_run.py (`run` verbs). No business logic lives here.
     kaizen.py graph deprecate <id> [--superseded-by ID]
     kaizen.py graph link <id> <id>
     kaizen.py graph unlink <id> <id>
-    kaizen.py graph query [--type T] [--domain D] [--status S] [--semantic "text"]
+    kaizen.py graph query [--type T] [--domain D] [--status S]
     kaizen.py graph context <id>
     kaizen.py graph reindex
 
@@ -111,7 +111,7 @@ def _cmd_graph_unlink(args) -> int:
 
 def _cmd_graph_query(args) -> int:
     graph_root = Path(args.path or DEFAULT_GRAPH_PATH)
-    results = kaizen_graph.query(graph_root, args.type, args.domain, args.status, args.semantic)
+    results = kaizen_graph.query(graph_root, args.type, args.domain, args.status)
     _print_json(results)
     return 0
 
@@ -214,7 +214,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--type", default=None)
     p.add_argument("--domain", default=None)
     p.add_argument("--status", default=None)
-    p.add_argument("--semantic", default=None)
     p.set_defaults(func=_cmd_graph_query)
 
     p = graph_sub.add_parser("context")

@@ -46,8 +46,8 @@ to record the newly-claimed branch.
 
 ## Payload shape
 
-Same shape documented in `steer-knowledge-search.py` (this plugin's other
-`PreToolUse` hook, captured from a real session 2026-07-18):
+The standard `PreToolUse` payload for a Bash-matched hook (captured from a
+real session 2026-07-18):
 
   {"tool_name": "Bash", "tool_input": {"command": "..."}, "cwd": "...", "session_id": "..."}
 
@@ -107,9 +107,8 @@ def resolve_effective_dir(command: str, session_cwd: str, match_start: int) -> s
     """Walk the command's `&&`/`;`/`|`-separated segments in order, tracking
     the working directory implied by any `cd <path>` segments, up to (and
     including) the segment that contains the git checkout/switch
-    invocation. This is a heuristic, not a real shell parser (matches this
-    plugin's existing `steer-knowledge-search.py` convention of accepting
-    simple heuristics for this class of hook) -- good enough for the
+    invocation. This is a heuristic, not a real shell parser (this plugin
+    accepts simple heuristics for this class of hook) -- good enough for the
     `cd <path> && git checkout <branch>` shape the real 2026-07-19 incident
     actually used, and for the common case of no `cd` at all (effective dir
     == session cwd)."""

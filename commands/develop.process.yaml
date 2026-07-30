@@ -256,7 +256,7 @@ sequence:
     required_outputs:
       - updated graph node(s) via `kaizen graph update`, or an updated non-graph doc, per what changed
       - updated manifests
-      - vector refresh when needed
+      - graph reindex when needed
   - checkpoint: implementation_review
     required_inputs:
       - implementation evidence
@@ -337,7 +337,7 @@ sequence:
     required_outputs:
       - metadata validation
       - link validation
-      - vector evidence
+      - reindex evidence
   - checkpoint: verification_review
     required_inputs:
       - verification evidence
@@ -403,7 +403,7 @@ sequence:
       - changed knowledge base
     required_outputs:
       - generated index validation
-      - vector refresh output
+      - graph reindex output
   - action: record_maintenance_evidence
     skill: record-evidence
     role: documentation-steward
@@ -434,7 +434,7 @@ completion:
     - acceptance result recorded (record_outcome) and run.yaml updated in the same change set (via `kaizen run advance`)
     - documentation validation evidence recorded
     - manifest path validation recorded when manifests actually changed
-    - vector refresh evidence recorded when meaningful docs actually changed
+    - graph reindex evidence recorded when knowledge-graph nodes actually changed
     - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
     - journal.md exists for this run under `.kaizen/runs/<run-id>/`
 stop_conditions:

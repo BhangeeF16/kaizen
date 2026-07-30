@@ -13,8 +13,7 @@ deployable standalone -- it does not assume any host workspace shape (a
 multi-repo hub, a single repo, or anything else) above whatever repository
 a guarded push/PR command happens to run in. Resolving the marker location
 against this plugin's *own* installed root (see `plugin_state_root` below,
-found the same `__file__`-relative way `steer-knowledge-search.py`'s
-`plugin_root()` already does) sidesteps that entirely: the location is
+resolved `__file__`-relative) sidesteps that entirely: the location is
 always the same regardless of what, if anything, sits above the project
 being worked on.
 """

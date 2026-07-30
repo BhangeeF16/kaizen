@@ -7,7 +7,7 @@ module builds to -- do not re-derive field lists or the id format here.
 No third-party dependency (matches this repository's other `bin/*.py`
 scripts): front matter is parsed with a small hand-rolled parser, adapting
 `check-doc-quality-gates.py`'s scalar-field regex approach and
-`search-vector-db.py`'s `parse_frontmatter_lists()` block-list state machine
+a block-list state machine
 into one combined scalar+list parser, since neither of those two hyphenated
 scripts is importable by name and neither alone parses both shapes.
 
@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -101,7 +100,7 @@ def parse_yaml_block(text: str) -> dict:
     """Parses a flat YAML block (scalar fields plus '- item' block lists,
     one level deep, no nesting) without PyYAML. Combines
     check-doc-quality-gates.py's scalar-regex approach with
-    search-vector-db.py's parse_frontmatter_lists() list state machine."""
+    a block-list state machine."""
     fields = {}
     current_list_key = None
     for line in text.split("\n"):
@@ -156,7 +155,7 @@ def render_yaml_block(fields: dict, key_order: list | None = None) -> str:
 
 def split_front_matter(text: str):
     """Returns (front_matter_text, body_text); front_matter_text is '' if
-    the document carries none (BOM-tolerant, per find-references.py's own
+    the document carries none (BOM-tolerant, per this repo's own
     utf-8-sig precedent)."""
     if text.startswith("﻿"):
         text = text[1:]
@@ -334,35 +333,12 @@ def unlink(graph_root: Path, id_a: str, id_b: str) -> None:
     _remove_related(graph_root, id_b, id_a)
 
 
-def _semantic_ids(graph_root: Path, semantic_text: str, top: int = 20) -> list:
-    """Shells out to bin/search-vector-db.py --kind graph-node and pulls
-    ranked node ids out of its human-readable stdout in rank order. Degrades
-    to an empty list (never raises) if no vector index has been built yet --
-    a missing index is a setup gap, not a query error."""
-    index_dir = graph_root.parent / ".vector" / "indexes"
-    script = Path(__file__).resolve().parent / "search-vector-db.py"
-    if not index_dir.is_dir() or not script.is_file():
-        return []
-    try:
-        result = subprocess.run(
-            [sys.executable, str(script), "--query", semantic_text,
-             "--index-dir", str(index_dir), "--kind", "graph-node", "--top", str(top)],
-            capture_output=True, text=True, timeout=30,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return []
-    if result.returncode != 0:
-        return []
-    seen = []
-    for match in re.finditer(r"\b([A-Z]{2,4}-\d{4})\b", result.stdout):
-        node_id = match.group(1)
-        if node_id not in seen:
-            seen.append(node_id)
-    return seen
-
-
 def query(graph_root: Path, node_type: str | None = None, domain: str | None = None,
-          status: str | None = None, semantic_text: str | None = None) -> list:
+          status: str | None = None) -> list:
+    """Structured filtering over graph/index.json only. Free-text search over
+    node bodies is Grep's job, not this module's -- the index carries every
+    node's id, type, domain, status, and title, which is what a caller needs
+    to narrow before reading the nodes themselves."""
     index = _read_index(graph_root)
     results = [{"id": nid, **meta} for nid, meta in index["nodes"].items()]
     if node_type:
@@ -372,11 +348,6 @@ def query(graph_root: Path, node_type: str | None = None, domain: str | None = N
         results = [r for r in results if r["domain"] == domain]
     if status:
         results = [r for r in results if r["status"] == status]
-    if semantic_text:
-        ranked_ids = _semantic_ids(graph_root, semantic_text)
-        rank = {nid: i for i, nid in enumerate(ranked_ids)}
-        results = [r for r in results if r["id"] in rank]
-        results.sort(key=lambda r: rank[r["id"]])
     return results
 
 
