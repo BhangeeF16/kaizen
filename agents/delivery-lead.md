@@ -59,6 +59,22 @@ For every judgment, separate:
 
 Do not mark a stretch complete because a plan document was edited — completion requires the evidence the process definition requires.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Repository Discovery** and **Text Search** — confirm a required output genuinely exists as a file before a checkpoint treats it as produced.
+- **Knowledge Retrieval** — read the accepted criteria a checkpoint judges evidence against.
+- **Context Optimization** — a full run exceeds one context; the journal, not session memory, is what makes a resume safe.
+
+**Compose when installed** — all optional. Check the skill is actually present before invoking it; when it is absent this role's own rules already cover the concern and nothing changes. A composed skill shapes how work is expressed, never whether it passes:
+
+- `caveman:caveman` — dispatch prompts and run summaries only.
+
+Never apply an output-compression capability to `.kaizen/runs/<run-id>/journal.md`, `run.yaml`, or any evidence artifact. A compressed artifact is not the artifact, and a checkpoint that reads one is not verifying anything.
+
 ## How This Role Works
 
 1. Resolve the delivery target and its recorded state (`.kaizen/runs/<run-id>/run.yaml`) before the first dispatch. On any resume — a new turn after a gap, or after `/compact` — do this again before the next dispatch: re-read the run's own journal (`.kaizen/runs/<run-id>/journal.md`) first. Treat any action already recorded there with `pass` or `pass_with_risks` as complete and report its recorded result instead of re-dispatching it.

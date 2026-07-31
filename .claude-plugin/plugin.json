@@ -1,6 +1,6 @@
 {
   "name": "kaizen",
-  "description": "Portable AI-agent SDLC skills, agents, and hooks: teaches a coding agent how to plan, design, implement, verify, and accept work with evidence-backed gates, independent of any specific product.",
-  "version": "0.1.0",
-  "author": { "name": "FlockFlow" }
+  "description": "Portable AI-agent SDLC skills, agents, and hooks: teaches a coding agent how to plan, design, implement, verify, and accept work with evidence-backed gates. Capability-driven and vendor-neutral — it names what an agent must do, and resolves each capability to whatever provider the installing environment happens to have, composing other installed plugins' skills rather than restating them.",
+  "version": "0.2.0",
+  "author": { "name": "BNG016" }
 }

@@ -88,7 +88,7 @@ When a document is stale:
 2. Move or summarize unique content into the owner.
 3. Replace stale content with a pointer to the canonical owner or delete it after canonicalization.
 4. Update incoming links.
-5. Refresh vector indexes.
+5. Rebuild the graph index.
 
 Do not preserve stale content just because it is large. Do not delete content until its canonical owner is confirmed.
 
@@ -100,15 +100,15 @@ Historical rationale that must remain discoverable belongs in another repository
 
 Product-domain statuses such as "Archived vendor" or "Archived employee" are allowed when they describe business state. Do not remove domain status language while cleaning documentation archive paths.
 
-## Vector Refresh Policy
+## Graph Reindex Policy
 
-Refresh vector indexes after meaningful documentation or source changes. Generated vector files are not hand-edited.
+Rebuild the graph index (`kaizen graph reindex`) after knowledge-graph node changes. Generated index files (`graph/index.json`, `graph/edges.jsonl`) are not hand-edited.
 
 Exact validation evidence belongs in the completed implementation plan's `Outcomes & Retrospective` or evidence section. Readiness summaries may link to that evidence, but must not duplicate volatile command output or test counts unless the document is explicitly a dated snapshot.
 
 ## Portable Path Policy
 
-Documentation must be portable across workstations. Use Markdown links for prose references to documentation, reference-style links for repeated documentation references, and anchors for stable sections. Plain paths are allowed only in command examples, validation scans, source-code entrypoint lists, or alias documentation. Do not write Windows drive-root paths, user-profile paths, or Unix home paths anywhere under `$root/`, including generated vector indexes. Historical references should use repository-relative paths or symbolic labels such as "external reference checkout".
+Documentation must be portable across workstations. Use Markdown links for prose references to documentation, reference-style links for repeated documentation references, and anchors for stable sections. Plain paths are allowed only in command examples, validation scans, source-code entrypoint lists, or alias documentation. Do not write Windows drive-root paths, user-profile paths, or Unix home paths anywhere under `$root/`, including generated index files. Historical references should use repository-relative paths or symbolic labels such as "external reference checkout".
 
 ## Acceptance Playbook
 
@@ -144,7 +144,7 @@ Bad governance behavior:
 - moving files without updating incoming links
 - adding local absolute paths anywhere under `$root/`
 - recreating a documentation `archive/` directory without an approved plan
-- skipping vector refresh after broad documentation changes
+- skipping the graph reindex after broad knowledge-graph changes
 
 ## Validation Checks
 
@@ -154,7 +154,7 @@ Bad governance behavior:
 - no local absolute paths exist under `$root/`
 - no duplicate canonical owners exist for the same topic
 - no active documentation `archive/` paths point to missing folders
-- vector search finds canonical docs before redirects or stale planning context
+- grepping the knowledge base finds canonical docs before redirects or stale planning context
 
 ## Related Documents
 

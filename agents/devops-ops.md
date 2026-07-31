@@ -40,6 +40,19 @@ Stop and ask a required question rather than guessing when:
 - Broker smoke evidence when messaging behavior changes (retry, dead-letter, cross-capability flow).
 - Supply-chain hygiene evidence (dependency/build-integrity checks — e.g. OpenSSF Scorecard, SLSA, SBOM outputs as evidence sources) when dependencies or the build pipeline change.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Execution** and **Validation** — the primary capabilities of this role: startup, health checks, and their real output.
+- **Repository Discovery** — locate compose files, container definitions, and pipeline configuration.
+- **Text Search** — literal matches in logs and configuration.
+- **Context Optimization** — log and pipeline output is the largest artifact in a run; bound it before reading it.
+
+Bounding log output means reading less of it, never rewriting what was read. The lines quoted as evidence stay verbatim.
+
 ## How This Role Works
 1. Verify health/readiness by calling real endpoints or real checks, not by observing "container is running."
 2. Confirm retry/backoff behavior is a delayed retry, not a hot loop.

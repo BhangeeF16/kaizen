@@ -1,11 +1,11 @@
 ---
 name: refresh-generated-context
-description: "Use when the knowledge base changed during a delivery run and its generated artifacts must be rebuilt: refreshing the search/vector index and validating generated indexes against the changed content. This is the refresh_generated_context action of the knowledge-maintenance stretch — one Agent-tool dispatch with subagent_type devops-ops — the tooling-execution step, distinct from the documentation-steward actions around it that decide what changed and record the evidence."
+description: "Use when the knowledge base changed during a delivery run and its generated artifacts must be rebuilt: rebuilding the graph index and validating generated indexes against the changed content. This is the refresh_generated_context action of the knowledge-maintenance stretch — one Agent-tool dispatch with subagent_type devops-ops — the tooling-execution step, distinct from the documentation-steward actions around it that decide what changed and record the evidence."
 ---
 
 # Refresh Generated Context
 
-Rebuild the generated layer so search finds what the run just changed. Generated artifacts are never hand-edited — they are regenerated or their failure is recorded.
+Rebuild the generated layer so the graph index reflects what the run just changed. Generated artifacts are never hand-edited — they are regenerated or their failure is recorded.
 
 ## Dispatch
 
@@ -18,7 +18,7 @@ One synchronous `Agent`-tool call, `subagent_type: devops-ops`.
 ## Required outputs (all mandatory)
 
 - Generated index validation — the regenerated artifacts checked against the changed content.
-- Vector/search refresh output — the actual tooling output, with a search smoke proving retrieval works against the new content.
+- Graph reindex output — the actual tooling output, with a grep smoke proving the changed content is discoverable.
 
 ## Rules — harvested documentation discipline
 

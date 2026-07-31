@@ -43,6 +43,23 @@ Stop and ask a required question rather than guessing when:
 - A route scan for anonymous-access and permission-bypass annotations, confirming each is intentional.
 - Proof (smoke or integration) that services actually call the central authorization evaluator, not a local shortcut.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Semantic Search / Code Navigation** — trace an authorization path end to end instead of inspecting the endpoint in isolation.
+- **Structural Search** — find every route, handler, or query matching an unguarded shape, not just the one in the diff.
+- **Text Search** — literal secret, token, and credential patterns.
+- **Execution** and **Validation** — negative tests actually run, with their real output.
+
+**Compose when installed** — all optional. Check the skill is actually present before invoking it; when it is absent this role's own rules already cover the concern and nothing changes. A composed skill shapes how work is expressed, never whether it passes:
+
+- `caveman:caveman-review` — finding density only.
+
+Never apply an output-compression capability to a security finding, a residual-risk statement, or negative-test output. Those are evidence and are recorded verbatim.
+
 ## How This Role Works
 1. Enumerate the auth/tenant/permission boundaries the change touches before judging anything else about it.
 2. For each boundary, look for both the positive proof (right user allowed) and the negative proof (wrong user/tenant denied) — a missing negative case is itself a finding.

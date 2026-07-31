@@ -32,8 +32,8 @@ Design (see the ExecPlan's Decision Log, "marker-based approval gate"):
     in chat, per this workspace's own standing safety rules (pushing code is
     "Explicit permission required," not something a hook grants on its own).
 
-Payload shape (same contract as the existing steer-knowledge-search.py hook,
-also matched on Bash): {"tool_name": "Bash", "tool_input": {"command": "..."},
+Payload shape (the standard PreToolUse contract for a Bash-matched hook):
+{"tool_name": "Bash", "tool_input": {"command": "..."},
 "cwd": "..."}. Exiting 0 with no output allows the call through unmodified.
 Exiting 2 and printing an explanation to stderr denies the call and feeds
 that explanation back to Claude as actionable context.

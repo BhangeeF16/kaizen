@@ -110,8 +110,8 @@ sequence:
       - NFR graph nodes for cross-cutting design constraints in scope (`kaizen graph query --type NFR`)
       - screen/actor inventory derived from FR graph nodes (screens implied by in-scope requirements) and US graph nodes (actors) — `kaizen graph query --type FR` / `--type US`; no PAGE graph node exists yet at this point in the sequence, so this is drawn from FR/US, not queried from PAGE
     required_outputs:
-      - design/design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, candidate token table, and Figma file link
-      - wireframe index mapping each in-scope screen to its Figma wireframe node/link
+      - design/design-system.md created (first run for this capability) or confirmed still current (later runs) — tokens, palette, typography, spacing, iconography, component style guide, candidate token table, and the design-tool file link
+      - wireframe index mapping each in-scope screen to its wireframe node/link in the design tool
     routing_override:
       on_pass: stop_for_manual_approval
       on_pass_with_risks: stop_for_manual_approval
@@ -125,7 +125,7 @@ sequence:
       - relevant US graph nodes for in-scope actors (`kaizen graph query --type US`)
       - relevant BR graph nodes referenced by in-scope screens (`kaizen graph get <id>`, e.g. BR-0002)
     required_outputs:
-      - high-fidelity Figma prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
+      - high-fidelity prototypes per in-scope screen, each tracing to an FR/user-story/acceptance-criterion
       - mock/API-gap annotations for any screen designed ahead of its backend contract
   - action: technical_design
     skill: technical-design
@@ -256,7 +256,7 @@ sequence:
     required_outputs:
       - updated graph node(s) via `kaizen graph update`, or an updated non-graph doc, per what changed
       - updated manifests
-      - vector refresh when needed
+      - graph reindex when needed
   - checkpoint: implementation_review
     required_inputs:
       - implementation evidence
@@ -337,7 +337,7 @@ sequence:
     required_outputs:
       - metadata validation
       - link validation
-      - vector evidence
+      - reindex evidence
   - checkpoint: verification_review
     required_inputs:
       - verification evidence
@@ -403,7 +403,7 @@ sequence:
       - changed knowledge base
     required_outputs:
       - generated index validation
-      - vector refresh output
+      - graph reindex output
   - action: record_maintenance_evidence
     skill: record-evidence
     role: documentation-steward
@@ -434,7 +434,7 @@ completion:
     - acceptance result recorded (record_outcome) and run.yaml updated in the same change set (via `kaizen run advance`)
     - documentation validation evidence recorded
     - manifest path validation recorded when manifests actually changed
-    - vector refresh evidence recorded when meaningful docs actually changed
+    - graph reindex evidence recorded when knowledge-graph nodes actually changed
     - process retrospective completed - a proposal list with human decisions, or an explicit no-proposals record
     - journal.md exists for this run under `.kaizen/runs/<run-id>/`
 stop_conditions:

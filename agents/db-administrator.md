@@ -40,6 +40,17 @@ Stop and ask a required question rather than guessing when:
 - Migration and index review for every new query path.
 - A targeted integration test or smoke with a realistic list/report shape when query behavior changes.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Structural Search** — find every migration, query, or index definition matching a shape, not just the one under review.
+- **Semantic Search / Code Navigation** — trace which code paths actually reach a table or column.
+- **Knowledge Retrieval** — read the recorded entity definitions and data-ownership boundaries.
+- **Execution** and **Validation** — migration runs and query plans, with their real output.
+
 ## How This Role Works
 1. Read the approved technical design (or implementation plan) before touching any schema, migration, or query; keep changes scoped to what was approved.
 2. Search for an existing pattern (existing migration style, index convention, ownership boundary) before introducing a new one.

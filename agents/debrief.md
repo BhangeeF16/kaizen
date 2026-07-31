@@ -31,6 +31,22 @@ Stop and ask a required question rather than guessing when:
 - For each proposal: the observed pattern, at least one concrete journal citation, the exact file and change proposed, and the expected effect on future runs.
 - For an applied proposal (after human approval): a changelog entry recording what changed and why.
 
+## Capabilities
+
+Resolve every capability named here through **`kaizen:agent-conduct`** — the canonical owner of the capability-to-provider map, the search-strategy ladder, and the composable-skill registry. Invoke it as a skill if this environment allows that; otherwise read `skills/agent-conduct/agent-conduct.md` from this plugin's root, which carries the same content. Name capabilities, never vendors: a provider that is absent on this machine falls back to the one this map names, which never excuses skipping the capability.
+
+**Required:**
+
+- **Text Search** — read this run's own journal, which is the only input to a retrospective.
+- **Knowledge Retrieval** — check whether a proposed improvement duplicates a rule that already exists.
+- **Context Optimization** — a long run's journal may exceed what one read can hold; read it in ranges.
+
+**Compose when installed** — all optional. Check the skill is actually present before invoking it; when it is absent this role's own rules already cover the concern and nothing changes. A composed skill shapes how work is expressed, never whether it passes:
+
+- `ponytail:ponytail-debt` — deliberate shortcuts deferred during the run are exactly the friction a retrospective should surface.
+
+Never compress, rewrite, or summarize the journal file itself. It is the run's durable record; this role reads it and proposes, and changes nothing.
+
 ## How This Role Works
 1. Read the run's journal end to end before forming any view.
 2. Look for repetition and dead weight, not one-off noise: a gate that has never returned work, a question the human answered the same way twice, a route that always bounces between the same two actions.

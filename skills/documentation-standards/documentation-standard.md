@@ -296,9 +296,9 @@ See a local workstation folder or drive-root path.
 Run these checks after meaningful documentation moves:
 
 ```bash
-python3 bin/find-references.py --root . --terms "<retired path or term>" --extensions .md .yaml
-python3 bin/find-references.py --root . --terms "archive/" --extensions .md .yaml
-python3 bin/update-vector-db.py --index-dir <path> --sources-config <path>
+grep -rn "<retired path or term>" --include="*.md" --include="*.yaml" .
+grep -rn "archive/" --include="*.md" --include="*.yaml" .
+python3 bin/kaizen.py graph --path <graph-root> reindex
 ```
 
 Expected:
@@ -306,7 +306,7 @@ Expected:
 - no active local physical path references;
 - no active links to deleted split standards;
 - no active documentation `archive/` path references;
-- vector refresh completes after meaningful documentation changes.
+- graph reindex completes after knowledge-graph node changes.
 
 ## Related Documents
 

@@ -18,7 +18,7 @@ last_updated: 2026-07-24
 
 # Kaizen Agent Operating System
 
-This file governs work inside this repository — `kaizen`, a self-contained Claude Code plugin that runs FlockFlow's SDLC. It answers how an agent or engineer should operate here. It does not replace product knowledge, feature plans, decisions, or backend engineering rules, all of which live in their own repositories, external to this plugin.
+This file governs work inside this repository — `kaizen`, a self-contained Claude Code plugin that runs a full software delivery lifecycle for whatever project it is pointed at. It answers how an agent or engineer should operate here. It does not replace product knowledge, feature plans, decisions, or backend engineering rules, all of which live in their own repositories, external to this plugin.
 
 > This plugin is installed independently of any specific product's workspace and may be composed alongside other, unrelated repositories on the installing machine. Nothing in this document or this plugin's own files assumes a sibling directory, a specific host workspace layout, or any file outside this plugin's own boundary. Treat this document as complete and sufficient on its own.
 
@@ -42,19 +42,33 @@ Each command live-injects its own `commands/<name>.process.yaml` (the flat actio
 2. Read [README](README.md) for a friendly introduction and command usage examples.
 3. For delivery work, invoke the matching command (`/develop`, `/fix-bug`, `/discover`) — each resolves its target and reads its recorded state per the `delivery-governance` skill before dispatching anything.
 4. For a single action outside a run, invoke that action's own skill directly with the persona that owns it.
-5. Use the local search index (a deploying project's own `.agent/.vector/`, via `bin/search-vector-db.py`) only after loading canonical context.
+5. Search a deploying project's own knowledge with `Grep`/`Glob` (and `graph/index.json` for structured node lookup) only after loading canonical context.
 
 ## Directory Index
 
 - [commands/](commands/) — the three process orchestrators and their flat process definitions: `develop.md`/`develop.process.yaml`, `fix-bug.md`/`fix-bug.process.yaml`, `discover.md`/`discover.process.yaml`.
-- [agents/](agents/) — the 13 persona files: 11 dispatchable worker personas (business-analyst, solution-architect, ui-ux-developer, backend-developer, frontend-developer, db-administrator, code-reviewer, security-reviewer, qa-engineer, devops-ops, documentation-steward), the propose-only `debrief`, and `delivery-lead` — worn by the orchestrating session itself, never dispatched. Each persona carries its own domain lens: questions to challenge, review rules, stop conditions, required evidence.
+- [agents/](agents/) — the 13 persona files: 11 dispatchable worker personas (business-analyst, solution-architect, ui-ux-developer, backend-developer, frontend-developer, db-administrator, code-reviewer, security-reviewer, qa-engineer, devops-ops, documentation-steward), the propose-only `debrief`, and `delivery-lead` — worn by the orchestrating session itself, never dispatched. Each persona carries its own domain lens: questions to challenge, review rules, stop conditions, required evidence, and a `## Capabilities` section naming the tool-provider capabilities that role requires plus any optional composed skills.
 - [skills/](skills/) — two kinds of content:
   - **Action skills** (one directory per worker verb, e.g. `gather-requirements/`, `implement-slice/`, `reproduce-failure/`) — each defines one dispatchable unit of work: its rules, result contract, and (for merged verbs) an `arguments:`-parameterized body where the action id (and, for `write-document`, a doctype/mode pair) selects the contract. Five are merged verbs serving multiple actions: `implement-slice` (backend/frontend implementation, minimal fixes), `review-diff` (correctness and security-pattern passes), `review-evidence` (the four verification judgments), `record-evidence` (the three durable-recording actions), `write-document` (drafting an ADR, filing a promoted requirement row, updating docs after a slice).
-  - **Meta-skills** — `evidence-verification` (the delivery-lead's in-session checkpoint procedure — reads routing directly off the currently-injected process definition, carries no copy of its own), `delivery-governance` (the state contract), `parallel-tracks` (worktree-parallel dispatch), `reasoning`, `governance`, `agent-conduct`, `documentation-standards`, `exec-plans-standard`, `init-workspace`.
+  - **Meta-skills** — `evidence-verification` (the delivery-lead's in-session checkpoint procedure — reads routing directly off the currently-injected process definition, carries no copy of its own), `delivery-governance` (the state contract), `parallel-tracks` (worktree-parallel dispatch), `agent-conduct` (the canonical capability-to-provider map, search strategy, and composable-skill registry — see [Capability Model](#capability-model)), `reasoning`, `governance`, `documentation-standards`, `exec-plans-standard`, `init-workspace`.
 - [templates/](templates/README.md) — the 19 approved-doctype skeletons `write-document` fills: fifteen graph-node types (ADR, business rule, functional/non-functional requirement, user story, entity, and so on — see [templates/graph-schema.md](templates/graph-schema.md)) plus four non-graph doctypes (implementation plan, query, roadmap, test strategy).
-- [hooks/](hooks/hooks.json) — mechanical guardrails: knowledge-search steering, push authorization, worktree checkout guard, documentation quality gates, session-start nudge. All product-agnostic: no hook hardcodes a specific product's folder names, repository name, or path — see each script's own docstring for what, if anything, it reads from a deploying project's own `.agent/workspace.map.yaml`.
-- [bin/](bin/README.md) — bundled executables: `kaizen.py` (the CLI for the graph-native knowledge layer and run workspaces — `graph {init,new,get,update,remove,deprecate,link,unlink,query,context,reindex}` and `run {init,advance,status,link-nodes}`, thin argparse wrappers over `kaizen_graph.py`/`kaizen_run.py`), vector index build/search, reference finding, bulk content removal, the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
+- [hooks/](hooks/hooks.json) — mechanical guardrails: push authorization, worktree checkout guard, documentation quality gates, session-start nudge. All product-agnostic: no hook hardcodes a specific product's folder names, repository name, or path — see each script's own docstring for what, if anything, it reads from a deploying project's own `.agent/workspace.map.yaml`.
+- [bin/](bin/README.md) — bundled executables: `kaizen.py` (the CLI for the graph-native knowledge layer and run workspaces — `graph {init,new,get,update,remove,deprecate,link,unlink,query,context,reindex}` and `run {init,advance,status,link-nodes}`, thin argparse wrappers over `kaizen_graph.py`/`kaizen_run.py`), the hook scripts, and `check-develop-run.py` (mechanical run-journal verification).
 - [CHANGELOG](CHANGELOG.md) — the history of every significant change to this plugin.
+
+## Capability Model
+
+This plugin names **capabilities**, never vendors. A capability is a thing an agent needs to *do*; a provider is whatever tool happens to supply it on the machine the plugin was installed on. The two are deliberately separated, because a provider that is absent on one machine must never make a rule unfollowable there.
+
+The [`agent-conduct` skill](skills/agent-conduct/agent-conduct.md) is the single canonical owner of three things, and the only place in this plugin where an outside tool or plugin may be named:
+
+- **The capability-to-provider map** — Repository Discovery, Semantic Search / Code Navigation, Structural Search, Text Search, Knowledge Retrieval, Execution, Context Optimization, Validation, each with preferred providers and an always-available fallback.
+- **The search strategy** — the order to climb (Knowledge Retrieval, Semantic, Structural, Text, minimal retrieval), stopping at the first rung that answers.
+- **The composable-skill registry** — reusable skills from *other* installed plugins that this plugin composes rather than restates. Every entry is optional; kaizen is fully functional with none of them installed.
+
+Two axes get confused constantly and are kept apart deliberately. **Tool-provider capabilities** (the list above) select a *tool*, and `agent-conduct` owns them. **Delivery capabilities** — planning, implementation, refactoring, code review, security review, testing, documentation, architecture analysis — select a *persona*, and are owned by the files under `agents/` and the action sequences in `commands/*.process.yaml`. Do not create a second taxonomy that mixes them.
+
+Each persona under `agents/` carries a `## Capabilities` section naming only the capabilities that role actually requires, plus any optional composed skills. A persona never names a provider. Two rules bind every composition: a composed skill may shape *how* work is expressed but never overrides a stop condition, a required output, or a gate decision; and no output-compression capability is ever applied to evidence — run journals, `run.yaml`, verification output, and security findings are recorded verbatim.
 
 ## Lifecycle Statuses
 
@@ -66,7 +80,7 @@ Search before creating new files. Preserve canonical owners and update links whe
 
 ## Retired Concepts
 
-A concept is not retired until every reference to it is removed — in commands, skills, personas, and prose — in the same change that removes its backing files. Use `bin/find-references.py` to locate every reference before and after a retirement, and `bin/remove-matching-content.py` for bulk removal of a repeated retired pattern.
+A concept is not retired until every reference to it is removed — in commands, skills, personas, and prose — in the same change that removes its backing files. Grep the full tree for the retired term before and after the retirement; the "after" pass returning nothing is the evidence that the retirement is complete.
 
 ## Orchestration Rules
 

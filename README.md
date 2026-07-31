@@ -61,6 +61,14 @@ At each checkpoint, the delivery-lead loads the `evidence-verification` skill an
 
 A `/develop` or `/fix-bug` run closes with `debrief`, a propose-only persona that reads the run's own journal and proposes process improvements — never applying one without an explicit human decision.
 
+## Capabilities, not vendors
+
+Kaizen never tells an agent to run a specific tool. It names the **capability** — Semantic Search, Structural Search, Text Search, Repository Discovery, Knowledge Retrieval, Execution, Context Optimization, Validation — and each capability resolves to whatever provider your environment actually has, with a fallback that is always available. A language server, an AST-pattern tool, or a token-filtering command proxy makes a run faster and cheaper when present; nothing breaks when it is absent.
+
+The same principle applies to other plugins. Where an installed plugin already owns a rule, kaizen composes it instead of restating it — a dedicated over-engineering review pass, a compressed finding format, a deferred-shortcut ledger. Every one of those is optional, and a persona's own rules stand alone without it. Two limits are absolute: a composed skill shapes how work is *expressed* and never decides whether it *passes*, and no compression is ever applied to evidence — journals, run state, verification output, and security findings are recorded verbatim.
+
+One file owns all of this: [`skills/agent-conduct/agent-conduct.md`](skills/agent-conduct/agent-conduct.md). It is the only place in the plugin where an outside tool or plugin is named, so adding support for a new provider is a one-file change.
+
 ## Installation
 
 Kaizen is a standard Claude Code plugin (`commands/`, `agents/`, `skills/`, `hooks/`, `bin/`) and this repository is also its own marketplace (`.claude-plugin/marketplace.json`). From inside Claude Code:

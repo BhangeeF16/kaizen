@@ -22,8 +22,8 @@ A documentation change is acceptable only when active links point to active path
 After broad changes, run these audits, plus the [Acceptance Audit skill](../acceptance-audit/SKILL.md):
 
 - **Metadata audit**: every active Markdown file has complete, valid YAML front matter with an allowed `type` and `status`.
-- **Active old-path search**: grep the full tree (`bin/find-references.py`) for any path that was moved, renamed, or deleted in the change; confirm zero remaining hits outside historical logs such as `CHANGELOG.md`.
-- **Vector refresh**: refresh the generated local search index after meaningful documentation changes, or explicitly record that it was not run.
+- **Active old-path search**: grep the full tree for any path that was moved, renamed, or deleted in the change; confirm zero remaining hits outside historical logs such as `CHANGELOG.md`.
+- **Graph reindex**: rebuild the generated graph index (`kaizen graph reindex`) after knowledge-graph node changes, or explicitly record that it was not run.
 
 Reference catalog changes must also prove that active `references/` folders are intentional. The current active model is HTTP API plus integrations only. Do not recreate active command, query, testing, or placeholder event reference folders without an approved plan and a real consumer.
 
@@ -38,7 +38,7 @@ Minimum gates:
 - build or documentation validation command identified
 - unit/integration/smoke evidence recorded when behavior is claimed
 - Docker/Testcontainers availability recorded before claiming integration tests passed
-- vector indexes refreshed after meaningful docs/source changes
+- graph index rebuilt after knowledge-graph node changes
 - assumptions, edge cases, and residual risks captured
 - required Mermaid sequence diagrams included for cross-capability, messaging, orchestration, auth, external-provider, or multi-state flows, or an explicit reason recorded for using prose instead
 
@@ -55,7 +55,7 @@ Before moving or deleting documentation:
 
 ## Retrieval Gates
 
-After broad knowledge-base changes, run vector searches that prove canonical owners are discoverable. Stale planning context may appear, but it must not be the only or primary source for current truth.
+After broad knowledge-base changes, grep the knowledge base for the topic's own key terms and confirm the canonical owner is what turns up. Stale planning context may appear, but it must not be the only or primary source for current truth.
 
 ## Evidence Gates
 
