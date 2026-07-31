@@ -13,7 +13,7 @@ depends_on:
 related:
   - README.md
   - CHANGELOG.md
-last_updated: 2026-07-24
+last_updated: 2026-07-31
 ---
 
 # Kaizen Agent Operating System
@@ -72,7 +72,7 @@ Each persona under `agents/` carries a `## Capabilities` section naming only the
 
 ## Lifecycle Statuses
 
-Allowed statuses for Markdown Knowledge Objects: Idea, Discovery, Requirements, Design, Approved, Implementation, Completed, Deprecated, Archived — enforced mechanically by the documentation quality-gates hook. Delivery-run state is a separate thing, governed by the `delivery-governance` skill's state contract.
+Allowed statuses for Markdown Knowledge Objects: Idea, Discovery, Requirements, Design, Approved, Implementation, Completed, Deprecated, Superseded, Archived — enforced mechanically by the documentation quality-gates hook. `Superseded` is for a decision record a later decision has replaced; `Deprecated` is for any other document being phased out without a named successor — see [Documentation Governance](skills/governance/documentation-governance.md). Delivery-run state is a separate thing, governed by the `delivery-governance` skill's state contract.
 
 ## Knowledge Loading Rules
 
